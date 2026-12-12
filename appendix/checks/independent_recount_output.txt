@@ -1,0 +1,19 @@
+figure                                  stdlib recount      summary  match
+raw rows                                       494,235      494,235  yes
+closed-hour bars dropped                             0            0  yes
+flat bars dropped                                5,191        5,191  yes
+clean rows                                     489,044      489,044  yes
+clean bars, asia_early                          42,917       42,917  yes
+clean bars, tokyo                              128,200      128,200  yes
+clean bars, london_open                         43,518       43,518  yes
+clean bars, london_mid                          65,146       65,146  yes
+clean bars, ldn_ny_overlap                      87,756       87,756  yes
+clean bars, ny_pm                              102,158      102,158  yes
+clean bars, ny_late                             19,349       19,349  yes
+H1 bars                                        124,873               n/a
+ldn_ny_overlap ATR% P90 (full)                  0.4559       0.4559  yes
+ldn_ny_overlap ATR% P97 (full)                  0.6461       0.6461  yes
+median ATR% 2023                                0.2115       0.2115  yes
+median ATR% 2024                                0.2401       0.2401  yes
+median ATR% 2025                                0.2907       0.2907  yes
+median ATR% 2026                                0.4389       0.4389  yes

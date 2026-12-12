@@ -759,15 +759,25 @@ md(r"""
 md(r"""
 ## 12. Freeze and write the summary
 
-The summary gains the placebo rate per session for both histories (mean of 5 seeds) and is marked frozen. From here on, a change to any figure in it is a new `summary_version` with a reason, in the same way as a threshold change (rule 7).
+The summary gains the placebo rate per session for both histories (mean of 5 seeds) and is marked frozen. Version 1.1 (12 Dec 2026) adds context for the tool's big-data questions: median ATR by year, support vs resistance rates and the full-history median range (the dollar-range trap). No v1.0 figure changed. From here on, a change to any figure in it is a new `summary_version` with a reason, in the same way as a threshold change (rule 7).
 """)
 code(r"""
 plf = cmp_pl.set_index(["history", "session_id"])
 for srow in summary["sessions"]:
     for tag in ("full", "last_3y"):
         srow[tag]["placebo_hit_rate"] = r(plf.loc[(tag, srow["session_id"]), "placebo_hit_rate"])
+# v1.1 (12 Dec 2026): context the tool needs for the big-data questions in the test log. No v1.0 figure changes.
+for srow in summary["sessions"]:
+    srow["median_15m_range_usd_full"] = r(med_full[srow["session_id"]], 2)
+res = touches[touches.outcome != "unresolved"]
+summary["zone_kind_hit_rate_full"] = {k: r((g.outcome == "reversal").mean()) for k, g in res.groupby("kind")}
+summary["atr_by_year"] = [{"year": int(y), "median_atr_pct": r(v.median_atr_pct), "median_atr_usd": r(v.median_atr_usd, 2),
+                           "partial_year": bool(y in (2004, 2026))} for y, v in yr.iterrows()]
+summary["summary_version"] = "1.1"
 summary["frozen"] = True
-summary["frozen_note"] = "Gate passed 12 Dec 2026: summary frozen after checks 1-3 and the controlled change test."
+summary["frozen_note"] = ("Gate passed 12 Dec 2026: summary frozen after checks 1-3 and the controlled change test. "
+                          "v1.1 (12 Dec 2026) adds context fields for the tool's big-data questions (ATR by year, "
+                          "support/resistance rates, full-history median range); no v1.0 figure changed.")
 (OUT / "session_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
 flat_rows = []

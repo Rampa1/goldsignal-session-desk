@@ -99,17 +99,23 @@ async function getSummary(env) {
   });
 }
 
-// Compact the summary to what the policy uses: the policy history per session, plus labels and limits.
+// The summary as the model sees it: both histories per session (the policy uses summary.policy_history), plus the
+// big-data context for insight questions. Computed results only, no rows.
 function summaryFacts(s) {
-  const h = s.policy_history || "full";
+  const pick = (x) => ({ zone_touches: x.zone_touches, hit_rate: x.hit_rate, placebo_hit_rate: x.placebo_hit_rate,
+    atr_pct_p50: x.atr_pct_p50, atr_pct_p90: x.atr_pct_p90, atr_pct_p97: x.atr_pct_p97 });
   return {
     source: "docs/data/session_summary.json (frozen notebook output)",
-    summary_version: s.summary_version, built_utc: s.built_utc, policy_history: h,
+    summary_version: s.summary_version, built_utc: s.built_utc, policy_history: s.policy_history,
+    histories: s.histories, clean_rows: s.source && s.source.clean_rows,
     hit_rate_label: s.hit_rate_label, hit_rate_limit: s.hit_rate_limit,
     sessions: s.sessions.map((x) => ({
-      session_id: x.session_id, zone_touches: x[h].zone_touches, hit_rate: x[h].hit_rate, placebo_hit_rate: x[h].placebo_hit_rate,
-      atr_pct_p90: x[h].atr_pct_p90, atr_pct_p97: x[h].atr_pct_p97, median_15m_range_usd_l3: x.median_15m_range_usd_l3,
+      session_id: x.session_id, clean_15m_bars: x.clean_15m_bars,
+      median_15m_range_usd_last_3y: x.median_15m_range_usd_l3, median_15m_range_usd_full: x.median_15m_range_usd_full,
+      full: pick(x.full), last_3y: pick(x.last_3y),
     })),
+    zone_kind_hit_rate_full: s.zone_kind_hit_rate_full,
+    atr_by_year: s.atr_by_year,
   };
 }
 

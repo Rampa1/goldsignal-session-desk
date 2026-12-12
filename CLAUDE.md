@@ -141,7 +141,9 @@ Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `doc
 
 **Model (12 Dec, user):** briefly switched to Claude Sonnet 5.5 (one check question `S0`, $0.025, correct answer with one wording slip), then **switched back to Claude Opus 5.5** the same evening. The brain stays `claude-opus-5-5`; all test questions run on Opus 5.5 (about $0.05-0.06 each, $0.40-0.50 for the 8).
 
-Next: **Day 4 (Tue 15)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
+**Decision (12 Dec, user): run the Day 4 tests on Monday 14 Dec evening**, when the live ATR is fresh. Start about 20:00 UTC (= London) so all 8 questions, the two rehearsal edits (published CSV can lag ~5 min) and the clearing are done before the 22:45 London deadline; after 22:45 the plan for that day switches to decided/re-check mode. Day 4 prep is done: `appendix/test_log.md` (questions, rehearsal cells, expected answers), `appendix/checks/expected_plan.py` (independent Python policy; run it before each plan question), `appendix/checks/ask.py` (sends + logs), `appendix/checks/independent_recount.py` (stdlib recount, all match). Summary v1.1 (context fields only, no v1.0 figure changed).
+
+Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 

@@ -11,8 +11,8 @@ expected answer was worked out **before** asking, from the Decision Policy, the 
 - **Asking:** each question is sent with `appendix/checks/ask.py`, the same call the page makes. The full reply,
   including `facts_sent` (exactly what Claude received), is saved in `appendix/test_runs/<id>_*.json`.
 
-Status: **planned, not yet run.** Run it while the next trading day is a real one. That is from Saturday 23:00 UTC
-(the Monday plan from Friday's last bar) or on a weekday evening, when the live ATR is fresh.
+Status: **planned, not yet run.** Scheduled for **Monday 14 December 2026, from about 20:00 London (UTC)**, when the
+live ATR is fresh, so that every question, rehearsal edit and clearing is done before the 22:45 London decision deadline.
 
 ## Rehearsal values (Sheet `sessions` tab)
 

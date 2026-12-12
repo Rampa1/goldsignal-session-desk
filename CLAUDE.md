@@ -9,7 +9,7 @@ Read this file first in every session. The full brief and the tutor's feedback a
 1. **Never touch the existing GoldSignal Portal** (a separate claude.ai artifact). This project is a new, separate tool. Portal ideas or code may be copied in; nothing is ever sent back to it.
 2. **No key in any file in this repository, or in any page source.** The Twelve Data key and the Anthropic key live only as Cloudflare Worker secrets (`npx wrangler secret put ...`). Local development keys go in `worker/.dev.vars`, which is git-ignored. Check `git diff --cached` for anything key-like before every commit.
 3. **Never cut rows to make a tool cope.** Work on the full 15-minute file. Every deliberate filter is a preparation step, logged with row counts and totals before and after.
-4. **Code computes, the model explains.** The page and the Worker fetch data and apply the policy in code. Claude Opus 5.5 receives only the computed results plus the policy text, never raw rows.
+4. **Code computes, the model explains.** The page and the Worker fetch data and apply the policy in code. Claude Sonnet 5.5 receives only the computed results plus the policy text, never raw rows.
 5. **The raw data is never committed** (the 1-minute file alone is 348 MB). `data/raw/` is git-ignored.
 6. This is Windows with PowerShell. Use PowerShell syntax in commands and `py` (or `python`) for Python.
 
@@ -60,7 +60,7 @@ Fixed UTC windows; the start is inclusive and the end exclusive. A bar is assign
 ## Architecture
 
 - **Page:** GitHub Pages, served from `docs/` on `main`. It reads the Sheet CSV, `docs/data/session_summary.json` and the Worker at every question, and shows the source and timestamp beside every number. It carries the line "AI can make mistakes; a person makes the final decision", and answers out-of-scope questions honestly.
-- **Worker** (Cloudflare, in `worker/`): fetches Twelve Data XAU/USD 1h bars and the quote, with a 60-second cache. It sends the computed results and the policy to the Anthropic API, model **`claude-opus-5-5`** (Claude Opus 5.5). It keeps secrets `TWELVEDATA_API_KEY` and `ANTHROPIC_API_KEY`, and allows CORS only from the github.io origin.
+- **Worker** (Cloudflare, in `worker/`): fetches Twelve Data XAU/USD 1h bars and the quote, with a 60-second cache. It sends the computed results and the policy to the Anthropic API, model **`claude-sonnet-5-5`** (Claude Sonnet 5.5; switched from Opus 5.5 on 12 Dec 2026). It keeps secrets `TWELVEDATA_API_KEY` and `ANTHROPIC_API_KEY`, and allows CORS only from the github.io origin.
 - **Twelve Data free plan:** 8 credits a minute, 800 a day.
 - **Notebook** (`notebook/analysis.ipynb`): rerunnable end to end, with outputs saved. It writes `docs/data/session_summary.json` and a CSV copy.
 
@@ -119,7 +119,7 @@ Results so far (hit rate full / last 3 yrs): asia_early 0.482/0.466, tokyo 0.493
 
 **Sat 12 Dec, session 3: Day 2 started early.**
 - Repo: https://github.com/Rampa1/goldsignal-session-desk (public, user-approved), Pages from `main` `/docs` → https://rampa1.github.io/goldsignal-session-desk/. `reference/` is git-ignored (decision: tutor feedback not published).
-- Worker (`worker/`): `src/market.js` (NY-clock closed test, open-market-minutes staleness, cleaning, Wilder ATR; `npm test` passes, matches 0.526 % for Fri 11 Dec), `src/index.js` (`/health`, `/live` with 60 s cache / 10 min when closed, `/ask` → Claude `claude-opus-5-5`, effort medium, server-side fallbacks "default", returns usage + cost estimate + `facts_sent`), `src/prompt.js` (system prompt = policy text + answer rules), `src/csv.js`. Twelve Data called with `timezone=UTC`. Quote's `is_market_open` is TRUE at weekends → ignored. Prices in `wrangler.toml` vars ($4/$20/$5/$0.20, cached 3 Nov 2026 – re-check on the test day). Local run verified with key-free `.dev.vars` (CORS refusal, stale fallback, SDK reached).
+- Worker (`worker/`): `src/market.js` (NY-clock closed test, open-market-minutes staleness, cleaning, Wilder ATR; `npm test` passes, matches 0.526 % for Fri 11 Dec), `src/index.js` (`/health`, `/live` with 60 s cache / 10 min when closed, `/ask` → Claude `claude-opus-5-5` (at the time; now Sonnet 5.5, see the 12 Dec decision below), effort medium, server-side fallbacks "default", returns usage + cost estimate + `facts_sent`), `src/prompt.js` (system prompt = policy text + answer rules), `src/csv.js`. Twelve Data called with `timezone=UTC`. Quote's `is_market_open` is TRUE at weekends → ignored. Prices in `wrangler.toml` vars ($4/$20/$5/$0.20, cached 3 Nov 2026 – re-check on the test day). Local run verified with key-free `.dev.vars` (CORS refusal, stale fallback, SDK reached).
 - Page (`docs/`): reads Sheet CSV, summary JSON, Worker `/live`; source + time on every figure; rehearsal banner; stale/closed banner; ask box showing model, tokens, cost, and exactly what the model received; change_log table. `docs/js/config.js` holds the public URLs (Worker + Sheet still empty).
 - `sheet/sessions.csv`, `sheet/change_log.csv`: templates to import into the Google Sheet.
 - `plan: null` in `/ask` for now: the policy engine is Day 3 (put it in one shared module used by page and Worker).
@@ -139,11 +139,13 @@ Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `doc
 - Tests: `npm test` in worker/ = market + 10 policy scenarios (7,000 calm / 5,000 at 0.42 % / 1,500 at 0.60 % / weekend / Sunday-from-Friday / re-check lowers & never raises / stale rehearsal / override number / risk override / STOP-CAP / min_hit 0.55 -> 3,000 / stale feed / break).
 - Live check: simulated Sunday-noon plan from the real feed (ATR 0.519 %) = london_open, london_mid, overlap all Trade reduced, GBP 3,500. A live `/ask` explained the weekend Stand aside from the reasons (6,065 in / 936 out tokens, est. $0.053).
 
-Next: **Day 4 (Tue 15)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
+**Decision (12 Dec, user): the brain is Claude Sonnet 5.5 (`claude-sonnet-5-5`)**, replacing Opus 5.5. Same call settings (server-side fallbacks "default", effort medium); prices in `wrangler.toml` now $2 in / $10 out / $2.50 cache write / $0.10 cache read per MTok. The 2 build-phase questions ($0.090) ran on Opus 5.5; all test questions run on Sonnet 5.5.
+
+Next: **Day 4 (Tue 15)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Sonnet 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 
-- The Anthropic API price for `claude-opus-5-5`: check it on the day of testing and record it with the date.
+- The Anthropic API price for `claude-sonnet-5-5`: check it on the day of testing and record it with the date.
 - Twelve Data's terms on displaying data on a public page.
 - The paragraph number in the SEC order.
 - The brief's "sixth part" (the PDF lists five).

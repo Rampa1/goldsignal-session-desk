@@ -7,7 +7,7 @@ Decision-support page for the Head of Trading Operations of a fictional small UK
 | Part | Where | What it does |
 |---|---|---|
 | Page | `docs/` (GitHub Pages) | Reads the Sheet CSV, `docs/data/session_summary.json` and the Worker at every question; shows source and time beside every figure |
-| Worker | `worker/` (Cloudflare) | Twelve Data XAU/USD 1h bars + quote → live ATR(H1) % (60 s cache); sends computed results + policy text to Claude Opus 5.5 |
+| Worker | `worker/` (Cloudflare) | Twelve Data XAU/USD 1h bars + quote → live ATR(H1) % (60 s cache); sends computed results + policy text to Claude Sonnet 5.5 |
 | Notebook | `notebook/analysis.ipynb` | Big-data analysis of 489,044 clean 15-minute bars (2004–2026); writes the frozen session summary |
 | Sheet | `sheet/*.csv` | Templates for the Google Sheet tabs `sessions` and `change_log` |
 | Appendix | `appendix/` | Insight register and other evidence |

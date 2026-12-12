@@ -1,0 +1,27 @@
+{
+  "source": "Twelve Data, XAU/USD 1h time series (timezone UTC) and quote",
+  "computed_utc": "2026-12-12T22:00:19.227Z",
+  "new_york_time": "Sat 17:00 New York",
+  "status": "closed",
+  "status_reason": "weekend: market closed from Friday 17:00 to Sunday 18:00 New York",
+  "atr_h1_usd": 19.3588,
+  "atr_h1_pct": 0.5191,
+  "atr_bar_open_utc": "2026-12-11T21:00:00.000Z",
+  "newest_closed_bar_close_utc": "2026-12-11T22:00:00.000Z",
+  "newest_bar_age_open_minutes": 0,
+  "bars": {
+    "received": 500,
+    "dropped_incomplete": 0,
+    "dropped_closed_hours": 155,
+    "dropped_flat": 0,
+    "kept": 345
+  },
+  "quote": {
+    "price": 3729.51,
+    "last_quote_utc": "2026-12-12T22:00:00.000Z",
+    "age_minutes": 0,
+    "twelve_data_is_market_open": true,
+    "note": "Twelve Data reports is_market_open true and keeps quoting at weekends, so the market state is decided by the New York clock instead."
+  },
+  "cache": "miss"
+}

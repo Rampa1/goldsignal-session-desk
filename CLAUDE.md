@@ -149,14 +149,15 @@ Tutor feedback traced comment by comment in `appendix/feedback_trace.md` (12 Dec
 Session 5 options, in order: (a) Day 5 work, which needs no market: deck, technical appendix (incl. Sheet data dictionary with UTC windows + "exactly one session" check, Decision Policy page, architecture picture, brain/price/key section, AI-use log), memo; (b) Day 4 tests Mon 14 Dec from ~20:00 UTC (user edits the Sheet and takes screenshots; run `expected_plan.py` before each plan question, then `ask.py`); (c) Day 6: Two Sigma case study, handover note (point to change_log). Still open: change_log may sit in a separate spreadsheet (ask the user); recommend an Anthropic Console spend limit.
 
 **Session 5 (Sat 12 Dec, from 21:35 UTC):**
-- **Decision (user): Twelve Data stays, page unchanged, terms disclosed as a limit.** Terms (updated 28 Nov 2026): the free Basic plan is "for personal or internal use"; public display "needs a business plan" (pricing FAQ; terms §2.3(l), §2.2(b),(e)). No attribution line required. Recorded in the appendix (A1); the memo must mention it (a real desk needs the business plan).
+- **Decision (user): Twelve Data stays, page unchanged, terms disclosed as a limit.** Terms (updated 28 Nov 2026): the free Basic plan is "for personal or internal use"; public display "needs a business plan" (pricing FAQ; terms §2.3(l), §2.2(b),(e)). No attribution line required. Recorded in the appendix (A1); the memo must mention it (a real desk needs the business plan). Grow ($29/mo) does NOT fix it (internal display only); cheapest external-display plan = Venture $149/mo ($124 yearly), XAU/USD coverage unconfirmed. **User decision: keep the free plan.** Deck format: **PDF** (user, 12 Dec).
 - Opus 5.5 price re-checked 12 Dec 2026 (platform.claude.com pricing): $4 in / $20 out / $5 cache write 5 min / $8 1 h / $0.20 cache read; unchanged.
 - `appendix/technical_appendix.md` written (A1-A13): source records, Sheet data dictionary (UTC windows + exactly-one check), metric card, final Decision Policy, prep steps with totals, checks + change test, architecture (mermaid), brain/key, AI-use log. Still to fill: A10 test results (Mon), A11 case study (Day 6).
+- SEC sources read and quoted with locations in `appendix/case_study_sources.md`: order 34-102207 (16 Jan 2025, 13 pp.) ¶2 p.2 (unfettered access, changes "without review or approval"), ¶3 p.2 (Modeler A, 14 live models, Nov 2021-Aug 2023, undetected), ¶4-5 p.3 (no written policies; s.206(2), 206(4), Rule 206(4)-7); press release 2025-15 second paragraph opening quoted; $90m penalty, $165m repaid.
+- Deck: `deck/build_deck.py` -> `deck/deck.html` -> `node deck/print_pdf.mjs` (Edge on port 9333) -> `deck/GoldSignal_Session_Desk_deck.pdf`. Title + 8 slides. Slide 7 screenshot `deck/assets/plan.png` (retake for the Monday plan / after the tests); `deck/assets/live.json` = /live at build.
 
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 
 - The Anthropic API price for `claude-opus-5-5`: check it on the day of testing and record it with the date.
-- The paragraph number in the SEC order.
 - The brief's "sixth part" (the PDF lists five).

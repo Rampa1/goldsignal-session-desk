@@ -1,0 +1,603 @@
+{
+  "test_id": "B2",
+  "asked_utc": "2026-12-12T18:12Z (from the facts computed_utc)",
+  "question": "What is the plan for the next trading day that actually trades, and why is London open not at full size?",
+  "reply": {
+    "answer": "**Every session is Stand aside under rule 3 for tonight's trading day, and the results do not contain a plan for the next day that actually trades.**\n\n**Tonight's trading day:** This is the day opening 23:00 UTC 12 Dec (plan.next_day, computed 18:12 UTC 12 Dec). Its reason is \"market closed: this trading day has no trading (weekend)\". The New York clock shows the market closed from Friday 17:00 to Sunday 18:00 New York. Twelve Data still quotes at weekends: the last quote was 18:11 UTC 12 Dec, 1 minute old (Twelve Data). Budget committed is \u00a30 of \u00a310,000 (plan, 18:12 UTC 12 Dec).\n\n**The next day that trades:** That day opens after the Sunday reopen, and no plan for it is in these results. It will be computed nearer its 22:45 decision deadline. I can't give its levels.\n\n**Why London open is not at full size:** It isn't reduced; it is Stand aside. Its reasons, in order:\n1. It qualifies. Its session reversal rate under the desk's rule is 0.5005 against a minimum of 0.50, and its typical range is $2.80 against $1.20 (summary, built 16:05 UTC 12 Dec). The placebo check found the zones did no better than random price levels, so this rate describes how the outcome rule behaves in this session, not zone skill.\n2. The market is closed (weekend), which forces Stand aside.\n\nNo live ATR was applied to it, because the closure came first.\n\nAI can make mistakes; a person makes the final decision.",
+    "stop_reason": "end_turn",
+    "truncated": false,
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 6065,
+      "cache_creation_input_tokens": 2078,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 2078,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 6065,
+          "output_tokens": 936,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 2078,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 2078,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message",
+          "model": null
+        }
+      ],
+      "output_tokens": 936,
+      "output_tokens_details": {
+        "thinking_tokens": 407
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "cost_usd_estimate": 0.05337,
+    "price_basis": "claude-opus-5-5 at $4 in / $20 out / $5 cache write / $0.20 cache read per MTok (Anthropic list price as cached 3 Nov 2026; to be re-checked on the test day)",
+    "facts_sent": {
+      "asked_utc": "2026-12-12T18:12:02.499Z",
+      "sheet": {
+        "source": "Google Sheet, sessions tab (published CSV)",
+        "read_utc": "2026-12-12T18:12:02.499Z",
+        "rows": [
+          {
+            "session_id": "asia_early",
+            "session_name": "Asia early",
+            "start_utc": "23:00",
+            "end_utc": "01:00",
+            "risk_full_gbp": "1000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.40",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "tokyo",
+            "session_name": "Tokyo",
+            "start_utc": "01:00",
+            "end_utc": "07:00",
+            "risk_full_gbp": "1500",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.35",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "london_open",
+            "session_name": "London open",
+            "start_utc": "07:00",
+            "end_utc": "09:00",
+            "risk_full_gbp": "2000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "london_mid",
+            "session_name": "London mid-morning",
+            "start_utc": "09:00",
+            "end_utc": "12:00",
+            "risk_full_gbp": "2000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ldn_ny_overlap",
+            "session_name": "London\u2013New York overlap",
+            "start_utc": "12:00",
+            "end_utc": "16:00",
+            "risk_full_gbp": "3000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.25",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ny_pm",
+            "session_name": "New York afternoon",
+            "start_utc": "16:00",
+            "end_utc": "21:00",
+            "risk_full_gbp": "1500",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ny_late",
+            "session_name": "New York late / break",
+            "start_utc": "21:00",
+            "end_utc": "23:00",
+            "risk_full_gbp": "0",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.50",
+            "enabled": "FALSE",
+            "notes": "Daily break and rollover",
+            "live_override": "",
+            "risk_budget_override": ""
+          }
+        ]
+      },
+      "summary": {
+        "source": "docs/data/session_summary.json (frozen notebook output)",
+        "summary_version": "1.0",
+        "built_utc": "2026-12-12T16:05:52+00:00",
+        "policy_history": "full",
+        "hit_rate_label": "session reversal rate under the desk's rule",
+        "hit_rate_limit": "Placebo check (notebook section 11): zones shifted 1-3 x ATR score as high or higher, so the rate reflects how the outcome rule behaves in each session, not zone skill. Kept as the qualifier by decision of the Head of Trading Operations, 12 Dec 2026.",
+        "sessions": [
+          {
+            "session_id": "asia_early",
+            "zone_touches": 1590,
+            "hit_rate": 0.4824,
+            "placebo_hit_rate": 0.5118,
+            "atr_pct_p90": 0.4321,
+            "atr_pct_p97": 0.6189,
+            "median_15m_range_usd_l3": 1.73
+          },
+          {
+            "session_id": "tokyo",
+            "zone_touches": 4917,
+            "hit_rate": 0.493,
+            "placebo_hit_rate": 0.5315,
+            "atr_pct_p90": 0.4056,
+            "atr_pct_p97": 0.573,
+            "median_15m_range_usd_l3": 2.25
+          },
+          {
+            "session_id": "london_open",
+            "zone_touches": 1932,
+            "hit_rate": 0.5005,
+            "placebo_hit_rate": 0.5749,
+            "atr_pct_p90": 0.3985,
+            "atr_pct_p97": 0.56,
+            "median_15m_range_usd_l3": 2.8
+          },
+          {
+            "session_id": "london_mid",
+            "zone_touches": 2933,
+            "hit_rate": 0.5367,
+            "placebo_hit_rate": 0.5724,
+            "atr_pct_p90": 0.4025,
+            "atr_pct_p97": 0.5637,
+            "median_15m_range_usd_l3": 2.47
+          },
+          {
+            "session_id": "ldn_ny_overlap",
+            "zone_touches": 5709,
+            "hit_rate": 0.6108,
+            "placebo_hit_rate": 0.6059,
+            "atr_pct_p90": 0.4559,
+            "atr_pct_p97": 0.6461,
+            "median_15m_range_usd_l3": 4.4
+          },
+          {
+            "session_id": "ny_pm",
+            "zone_touches": 3121,
+            "hit_rate": 0.4954,
+            "placebo_hit_rate": 0.498,
+            "atr_pct_p90": 0.4701,
+            "atr_pct_p97": 0.6734,
+            "median_15m_range_usd_l3": 2.3
+          },
+          {
+            "session_id": "ny_late",
+            "zone_touches": 566,
+            "hit_rate": 0.4929,
+            "placebo_hit_rate": 0.4912,
+            "atr_pct_p90": 0.44,
+            "atr_pct_p97": 0.6294,
+            "median_15m_range_usd_l3": 1.44
+          }
+        ]
+      },
+      "live": {
+        "source": "Twelve Data, XAU/USD 1h time series (timezone UTC) and quote",
+        "computed_utc": "2026-12-12T18:12:01.550Z",
+        "new_york_time": "Sat 13:12 New York",
+        "status": "closed",
+        "status_reason": "weekend: market closed from Friday 17:00 to Sunday 18:00 New York",
+        "atr_h1_usd": 19.3588,
+        "atr_h1_pct": 0.5191,
+        "atr_bar_open_utc": "2026-12-11T21:00:00.000Z",
+        "newest_closed_bar_close_utc": "2026-12-11T22:00:00.000Z",
+        "newest_bar_age_open_minutes": 0,
+        "bars": {
+          "received": 500,
+          "dropped_incomplete": 1,
+          "dropped_closed_hours": 154,
+          "dropped_flat": 0,
+          "kept": 345
+        },
+        "quote": {
+          "price": 3729.4,
+          "last_quote_utc": "2026-12-12T18:11:00.000Z",
+          "age_minutes": 1,
+          "twelve_data_is_market_open": true,
+          "note": "Twelve Data reports is_market_open true and keeps quoting at weekends, so the market state is decided by the New York clock instead."
+        },
+        "cache": "miss"
+      },
+      "plan": {
+        "computed_utc": "2026-12-12T18:12:02.499Z",
+        "policy": "draft v2",
+        "policy_history": "full",
+        "current_day": {
+          "trading_day_opens_utc": "2026-12-11T23:00:00.000Z",
+          "decision_deadline_utc": "2026-12-11T22:45:00.000Z",
+          "trading_day": false,
+          "mode": "re-check",
+          "approval": "Proposed plan: the Head of Trading Operations approves or refuses it by 22:45 London. With no approval, every session is Stand aside.",
+          "live_used_now": {
+            "state": "ok",
+            "atr_pct": 0.5191,
+            "bar_close_utc": "2026-12-11T22:00:00.000Z",
+            "age_open_minutes": 0
+          },
+          "live_used_at_decision": {
+            "state": "ok",
+            "atr_pct": 0.5191,
+            "bar_close_utc": "2026-12-11T22:00:00.000Z",
+            "age_open_minutes": 0
+          },
+          "budget_gbp": 10000,
+          "committed_gbp": 0,
+          "unused_gbp": 10000,
+          "rehearsal": {
+            "active": false,
+            "stale": false,
+            "cells": [],
+            "warning": null
+          },
+          "sessions": [
+            {
+              "session_id": "asia_early",
+              "session_name": "Asia early",
+              "risk_full_gbp": 1000,
+              "risk_override": false,
+              "hit_rate": 0.4824,
+              "p90": 0.4321,
+              "p97": 0.6189,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4824 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-11T23:00:00.000Z",
+              "end_utc": "2026-12-12T01:00:00.000Z"
+            },
+            {
+              "session_id": "tokyo",
+              "session_name": "Tokyo",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.493,
+              "p90": 0.4056,
+              "p97": 0.573,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4930 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T01:00:00.000Z",
+              "end_utc": "2026-12-12T07:00:00.000Z"
+            },
+            {
+              "session_id": "london_open",
+              "session_name": "London open",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5005,
+              "p90": 0.3985,
+              "p97": 0.56,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5005 \u2265 0.50, typical range $2.80 \u2265 $1.20",
+                "market closed: this trading day has no trading (weekend)",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T07:00:00.000Z",
+              "end_utc": "2026-12-12T09:00:00.000Z"
+            },
+            {
+              "session_id": "london_mid",
+              "session_name": "London mid-morning",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5367,
+              "p90": 0.4025,
+              "p97": 0.5637,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5367 \u2265 0.50, typical range $2.47 \u2265 $1.20",
+                "market closed: this trading day has no trading (weekend)",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T09:00:00.000Z",
+              "end_utc": "2026-12-12T12:00:00.000Z"
+            },
+            {
+              "session_id": "ldn_ny_overlap",
+              "session_name": "London\u2013New York overlap",
+              "risk_full_gbp": 3000,
+              "risk_override": false,
+              "hit_rate": 0.6108,
+              "p90": 0.4559,
+              "p97": 0.6461,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.6108 \u2265 0.50, typical range $4.40 \u2265 $1.00",
+                "market closed: this trading day has no trading (weekend)",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T12:00:00.000Z",
+              "end_utc": "2026-12-12T16:00:00.000Z"
+            },
+            {
+              "session_id": "ny_pm",
+              "session_name": "New York afternoon",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.4954,
+              "p90": 0.4701,
+              "p97": 0.6734,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4954 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "in progress",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T16:00:00.000Z",
+              "end_utc": "2026-12-12T21:00:00.000Z"
+            },
+            {
+              "session_id": "ny_late",
+              "session_name": "New York late / break",
+              "risk_full_gbp": 0,
+              "risk_override": false,
+              "hit_rate": 0.4929,
+              "p90": 0.44,
+              "p97": 0.6294,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "enabled FALSE"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-12T21:00:00.000Z",
+              "end_utc": "2026-12-12T23:00:00.000Z"
+            }
+          ]
+        },
+        "next_day": {
+          "trading_day_opens_utc": "2026-12-12T23:00:00.000Z",
+          "decision_deadline_utc": "2026-12-12T22:45:00.000Z",
+          "trading_day": false,
+          "mode": "proposal",
+          "approval": "Proposed plan: the Head of Trading Operations approves or refuses it by 22:45 London. With no approval, every session is Stand aside.",
+          "live_used_now": {
+            "state": "ok",
+            "atr_pct": 0.5191,
+            "bar_close_utc": "2026-12-11T22:00:00.000Z",
+            "age_open_minutes": 0
+          },
+          "live_used_at_decision": null,
+          "budget_gbp": 10000,
+          "committed_gbp": 0,
+          "unused_gbp": 10000,
+          "rehearsal": {
+            "active": false,
+            "stale": false,
+            "cells": [],
+            "warning": null
+          },
+          "sessions": [
+            {
+              "session_id": "asia_early",
+              "session_name": "Asia early",
+              "risk_full_gbp": 1000,
+              "risk_override": false,
+              "hit_rate": 0.4824,
+              "p90": 0.4321,
+              "p97": 0.6189,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4824 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-12T23:00:00.000Z",
+              "end_utc": "2026-12-13T01:00:00.000Z"
+            },
+            {
+              "session_id": "tokyo",
+              "session_name": "Tokyo",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.493,
+              "p90": 0.4056,
+              "p97": 0.573,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4930 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T01:00:00.000Z",
+              "end_utc": "2026-12-13T07:00:00.000Z"
+            },
+            {
+              "session_id": "london_open",
+              "session_name": "London open",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5005,
+              "p90": 0.3985,
+              "p97": 0.56,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5005 \u2265 0.50, typical range $2.80 \u2265 $1.20",
+                "market closed: this trading day has no trading (weekend)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T07:00:00.000Z",
+              "end_utc": "2026-12-13T09:00:00.000Z"
+            },
+            {
+              "session_id": "london_mid",
+              "session_name": "London mid-morning",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5367,
+              "p90": 0.4025,
+              "p97": 0.5637,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5367 \u2265 0.50, typical range $2.47 \u2265 $1.20",
+                "market closed: this trading day has no trading (weekend)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T09:00:00.000Z",
+              "end_utc": "2026-12-13T12:00:00.000Z"
+            },
+            {
+              "session_id": "ldn_ny_overlap",
+              "session_name": "London\u2013New York overlap",
+              "risk_full_gbp": 3000,
+              "risk_override": false,
+              "hit_rate": 0.6108,
+              "p90": 0.4559,
+              "p97": 0.6461,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.6108 \u2265 0.50, typical range $4.40 \u2265 $1.00",
+                "market closed: this trading day has no trading (weekend)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T12:00:00.000Z",
+              "end_utc": "2026-12-13T16:00:00.000Z"
+            },
+            {
+              "session_id": "ny_pm",
+              "session_name": "New York afternoon",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.4954,
+              "p90": 0.4701,
+              "p97": 0.6734,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4954 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T16:00:00.000Z",
+              "end_utc": "2026-12-13T21:00:00.000Z"
+            },
+            {
+              "session_id": "ny_late",
+              "session_name": "New York late / break",
+              "risk_full_gbp": 0,
+              "risk_override": false,
+              "hit_rate": 0.4929,
+              "p90": 0.44,
+              "p97": 0.6294,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "enabled FALSE"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-13T21:00:00.000Z",
+              "end_utc": "2026-12-13T23:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "rehearsal": false
+    }
+  }
+}

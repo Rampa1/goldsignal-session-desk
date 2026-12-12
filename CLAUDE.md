@@ -145,6 +145,9 @@ Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `doc
 
 Tutor feedback traced comment by comment in `appendix/feedback_trace.md` (12 Dec): 7 of 10 done; still to do: Sheet data dictionary doc (Day 5), handover pointer to change_log (Day 6), Two Sigma quote with paragraph (Day 6).
 
+**Session 4 ended (Sat 12 Dec, ~19:00 UTC). Resume in session 5 here.** All work committed and pushed (last: ab2124f); Worker live on Claude Opus 5.5.
+Session 5 options, in order: (a) Day 5 work, which needs no market: deck, technical appendix (incl. Sheet data dictionary with UTC windows + "exactly one session" check, Decision Policy page, architecture picture, brain/price/key section, AI-use log), memo; (b) Day 4 tests Mon 14 Dec from ~20:00 UTC (user edits the Sheet and takes screenshots; run `expected_plan.py` before each plan question, then `ask.py`); (c) Day 6: Two Sigma case study, handover note (point to change_log). Still open: change_log may sit in a separate spreadsheet (ask the user); recommend an Anthropic Console spend limit.
+
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items

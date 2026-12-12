@@ -1,0 +1,281 @@
+# GoldSignal Session Desk: technical appendix
+
+Seat: Head of Trading Operations, a typical small UK proprietary trading desk (fictional). It trades XAU/USD scalps on
+paper only. Decision: by 22:45 London each evening, for each of 7 sessions of the trading day opening at 23:00 UTC:
+Trade full / Trade reduced (half size) / Stand aside, and how the £10,000 daily risk budget is shared. A person makes
+the final decision.
+
+| Part | Where |
+|---|---|
+| Live tool | https://rampa1.github.io/goldsignal-session-desk/ |
+| Code and notebook | https://github.com/Rampa1/goldsignal-session-desk |
+| Server (Worker) | https://goldsignal-session-desk.jeynah.workers.dev (`/health`, `/live`, `/ask`) |
+
+Contents: A1 source records · A2 Sheet data dictionary · A3 insight register · A4 metric card · A5 Decision Policy ·
+A6 preparation steps · A7 checks and the change test · A8 how it fits together · A9 the brain and the key ·
+A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace.
+
+---
+
+## A1. Source records
+
+### Big dataset
+
+| Field | Value |
+|---|---|
+| Name | *XAU/USD Gold Price Historical Data (2004–2026)* |
+| Publisher | Novandra Anugrah (uploader, `novandraanugrah`), Kaggle |
+| Link | https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024 |
+| Licence | **CC0: Public Domain**, confirmed from Kaggle's dataset record on 12 Dec 2026 (version 11, last updated 1 May 2026) |
+| Original price source | **Not named by the uploader.** Stated as a limit. The Kaggle description still says "2004 to Feb 2025"; the 15-minute file runs to 30 Jan 2026. |
+| Downloaded | 6 Dec 2026 (`archive.zip`, 103,449,070 bytes; 9 semicolon-separated CSV files) |
+| File used | `XAU_15m_data.csv`, 25,608,537 bytes, SHA-256 `a48336b4…3d70b6` |
+| Rows × columns | **494,235 × 6** (`Date;Open;High;Low;Close;Volume`), 11 Jun 2004 07:15 – 30 Jan 2026 23:45 (vendor server time) |
+| After cleaning | **489,044 rows** (A6) |
+| Date field / unit | `Date` (15-minute bar open). Each bar is assigned to one of the 7 sessions, which are the Sheet's rows (A2). |
+| Second file (check only) | `XAU_1h_data.csv`, 125,206 rows: used only for independent check 1 (A7) |
+
+### Live source
+
+| Field | Value |
+|---|---|
+| Publisher | Twelve Data Pte. Ltd., Singapore |
+| Address | `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=1h&outputsize=500&timezone=UTC` and `https://api.twelvedata.com/quote?symbol=XAU/USD` |
+| Fields used | time series: `datetime, open, high, low, close` (1h bars) → ATR(H1) % in code; quote: `close`, `timestamp` (last price and its time). `is_market_open` is read but ignored, because it is true at weekends. |
+| Updates | Continuously while the market is open; the Worker caches 60 s (10 min while the market is closed) |
+| Key | Free Basic plan key, held only as the Worker secret `TWELVEDATA_API_KEY`; the person using the page needs none |
+| Limits | 8 credits a minute, 800 a day (free plan). One page load = 2 credits, or 0 if cached. |
+| Licence / attribution | Terms last updated 28 Nov 2026 (https://twelvedata.com/terms). No attribution line is required. **Limit, stated openly:** the free Basic plan is licensed "for personal or internal use", and the pricing page says that if data "is shown to … the public … you need a business plan" (also terms §2.3(l), §2.2(b), (e)). This tool is non-commercial coursework for a fictional desk, and the decision taken on 12 Dec 2026 was to keep the page as it is and disclose the limit. A real desk would need Twelve Data's business plan, or an internal (non-public) page. |
+| How it changes the advice | Rule 3: live ATR(H1) % above a session's P90 lowers its level by one; above P97, Stand aside; a stale feed or a closed market makes every session Stand aside. |
+
+Feed facts found while building (insight 7): Twelve Data keeps printing near-flat bars at weekends, and its quote says
+`is_market_open: true` then, so the market state is decided by the New York clock in code, not by the feed.
+
+---
+
+## A2. Sheet data dictionary
+
+Google Sheet, published to the web as CSV and shared view-only. Values are fictional, and the page says so.
+
+### `sessions` tab (7 rows × 11 columns)
+
+| Column | Type | Allowed values | Meaning | Rule |
+|---|---|---|---|---|
+| `session_id` | text | one of the 7 ids below | Key. Maps one-to-one to `session_id` in `docs/data/session_summary.json`. | all |
+| `session_name` | text | | Display name | — |
+| `start_utc` | HH:MM | on the hour | Window start (inclusive), UTC | 1 |
+| `end_utc` | HH:MM | on the hour | Window end (exclusive), UTC | 1 |
+| `risk_full_gbp` | number | ≥ 0 | Risk at Trade full; Trade reduced takes half | 5 |
+| `min_hit_rate` | number | 0–1 (0.50) | Minimum session reversal rate to qualify | 2 |
+| `spread_usd` | number | > 0 | Assumed spread; the typical range must be ≥ 4 × this | 2 |
+| `enabled` | TRUE/FALSE | | FALSE = always Stand aside | 4 |
+| `notes` | text | free; prefixes `STOP`, `CAP` | `STOP…` forces Stand aside; `CAP…` limits the row to Trade reduced; other text is shown only | 4 |
+| `live_override` | rehearsal | empty, a number, or `stale` | Number: replaces live ATR % for this row. `stale`: whole plan treated as stale. Empty in normal use. | 3, 4 |
+| `risk_budget_override` | rehearsal | empty or a number | Replaces `risk_full_gbp` for this row. Empty in normal use. | 4, 5 |
+
+| session_id | UTC window | risk_full_gbp | min_hit_rate | spread_usd | enabled | Clean 15-min bars |
+|---|---|---|---|---|---|---|
+| asia_early | 23:00–01:00 | 1,000 | 0.50 | 0.40 | TRUE | 42,917 |
+| tokyo | 01:00–07:00 | 1,500 | 0.50 | 0.35 | TRUE | 128,200 |
+| london_open | 07:00–09:00 | 2,000 | 0.50 | 0.30 | TRUE | 43,518 |
+| london_mid | 09:00–12:00 | 2,000 | 0.50 | 0.30 | TRUE | 65,146 |
+| ldn_ny_overlap | 12:00–16:00 | 3,000 | 0.50 | 0.25 | TRUE | 87,756 |
+| ny_pm | 16:00–21:00 | 1,500 | 0.50 | 0.30 | TRUE | 102,158 |
+| ny_late | 21:00–23:00 | 0 | 0.50 | 0.50 | FALSE (daily break, rollover) | 19,349 |
+| **Total** | 24 h | **11,000** | | | | **489,044** |
+
+**Every 15-minute bar falls in exactly one session.** A bar belongs to the session containing its UTC open time; the
+windows tile the 24 hours with no gap and no overlap. Notebook §4: "bars in exactly one window: 489044 | in none: 0 |
+in more than one: 0". The standard-library recount (A7) gives the same per-session counts.
+
+### `change_log` tab
+
+| Column | Meaning |
+|---|---|
+| `change_date` | Date of the change (UTC) |
+| `session_id` | Row changed, or `all` |
+| `field` | Column changed |
+| `old_value`, `new_value` | Before and after |
+| `reason` | Why (for a rehearsal: the test id) |
+| `changed_by` | Must be the Head of Trading Operations for a threshold |
+| `approved_by` | Risk Manager |
+
+### Stored summary (`docs/data/session_summary.json`, v1.1, frozen)
+
+One record per session, for both histories (`full`, `last_3y`): zone touches, reversals, session reversal rate,
+placebo rate, H1 bars, ATR % P50/P90/P97. Also the median 15-minute range (last 3 years, and full for contrast),
+`policy_history: "full"`, median ATR by year, and the support/resistance rates. No raw rows.
+
+---
+
+## A3. Insight register
+
+Seven insights, each with its question, the answer with its number, how it was checked, and what it changes:
+`appendix/insight_register.md`. They are: (1) placebo: the zones do no better than random levels; (2) the dollar-range
+trap; (3) the vendor clock rule; (4) the history choice and london_mid; (5) support 0.560 vs resistance 0.504;
+(6) live ATR above every P90; (7) Twelve Data's weekend filler bars. Insights 1, 3, 4 and 5 are ones only scale
+reveals; insight 2 is the one that would have misled at face value.
+
+---
+
+## A4. Metric card: ATR(H1) as a % of price
+
+| Field | Definition |
+|---|---|
+| Unit | Percent of price. 0.25 means the typical hourly range is 0.25 % of the gold price. |
+| Formula | TRₜ = max(Hₜ − Lₜ, \|Hₜ − Cₜ₋₁\|, \|Lₜ − Cₜ₋₁\|) on H1 bars. Wilder 14: ATR = mean of the first 14 TR, then ATRₜ = (13·ATRₜ₋₁ + TRₜ) / 14. ATR %ₜ = 100 · ATRₜ / Cₜ. |
+| Bars | H1 bars built from the cleaned 15-minute bars by UTC clock hour (O first, H max, L min, C last): 124,873 bars |
+| Period | Full: 11 Jun 2004 – 30 Jan 2026. Last 3 years: Feb 2023 – Jan 2026. Live: the newest closed Twelve Data 1h bar. |
+| Attribution | The session containing the H1 bar's UTC open hour |
+| Inclusions | All clean trading hours, including the weekend gap in the true range (as a live feed computes it) |
+| Exclusions | Closed-hour and flat bars (A6); the first 13 H1 bars (no ATR yet). Live: incomplete, closed-hour and flat bars. |
+| Why % of price | Gold rose from about $384 to about $4,900; dollar ranges are not comparable across years (insight 2) |
+| Used for | Rule 2 (P90/P97 per session), rule 3 (live check) |
+| Disputes | The Head of Trading Operations owns the definition; the Risk Manager settles a dispute by recomputing it from the notebook; changes go through the `change_log` |
+
+Second metric (qualifier): **session reversal rate under the desk's rule**. A zone reversal is the first touch of a live
+H1 fractal zone from its approach side, after which price moves 1 × ATR(H1) away from the zone's near edge within the
+touch bar and the next 47 fifteen-minute bars, before any 15-minute close more than 0.25 × ATR(H1) beyond the far
+edge. Rate = reversals / touches, by the session of the touch (20,768 touches). The placebo check (A7) shows that this
+rate describes the session, not zone skill.
+
+---
+
+## A5. Decision Policy (as applied by `docs/js/policy.js`)
+
+1. **Who decides, and by when.** The Head of Trading Operations approves or refuses the plan by **22:45 London**, for
+   the trading day opening at 23:00 UTC. All 7 sessions start after the decision. With no approval, every session is
+   Stand aside. A re-check before a later session may lower its level, never raise it: min(level at 22:45, level now).
+   A session already started keeps its 22:45 level.
+2. **The numbers that count.** A session qualifies only if its session reversal rate ≥ `min_hit_rate` (0.50) **and**
+   its typical 15-minute range (median High − Low, last 3 years) ≥ 4 × `spread_usd`. The thresholds are the session's
+   P90 and P97 of ATR(H1) %, over the **full** history (both histories computed; insight 4). Levels: **Trade full**,
+   **Trade reduced** (half size), **Stand aside**.
+3. **The live source.** Twelve Data's newest closed H1 bar gives ATR(H1) %. ≤ P90: the level stands. > P90: one level
+   down. > P97: Stand aside. If the trading day has no trading (the weekend), every session is Stand aside "market
+   closed", with the last quote's time and age. If the newest closed bar is more than 120 minutes of open market old,
+   every session is Stand aside "stale". The daily 17:00–18:00 New York break is not "closed": the newest closed bar
+   is used.
+4. **Rehearsal columns and notes.** `live_override` = a number replaces live ATR % for that row; `stale` in any row
+   makes the whole plan stale. `risk_budget_override` replaces `risk_full_gbp`. Every plan or answer that used one is
+   labelled REHEARSAL, and the page warns while a cell is filled. A note starting `STOP` forces Stand aside; `CAP`
+   limits the row to Trade reduced; other notes are shown only. `enabled` FALSE = Stand aside.
+5. **The limited resource.** £10,000 a day. Full takes `risk_full_gbp`, reduced takes half (full £11,000 / reduced
+   £5,500 in total; table in A13). Sessions are funded in order of reversal rate, highest first; a tie goes to the
+   lower spread / typical range. A session that does not fit at full size gets half if half fits, otherwise Stand
+   aside, "budget used".
+6. **Not covered.** Individual entries, position sizing within a session, price direction and unscheduled news go to
+   the Head of Trading Operations. Compliance or capital questions go to the risk committee. The tool says so.
+7. **Change control.** Only the Head of Trading Operations changes a threshold, and the Risk Manager approves. Every
+   change is logged in the `change_log` tab. Rehearsal values are cleared after use, and the clearing is logged.
+
+Order applied per session: enabled → qualifies → trading day → stale (rehearsal, then feed) → ATR vs P97/P90 →
+notes → budget.
+
+---
+
+## A6. Preparation steps (notebook §2–3)
+
+**Step 2, server time → UTC (deriving).** The file's clock is the vendor's server time. Rule: before 25 Oct 2020,
+New York + 7 h; from then, UTC+2 with EU summer time (Europe/Athens). Evidence: all 354 server-hour-00 bars fall in
+US/EU DST-gap weeks from Oct 2020 and are the 18:00 New York reopen; checked against Twelve Data 1h bars on 11 Feb and
+18 Mar 2025 (largest close difference $0.46). Effect: 8,186 bars re-timed, all in gap weeks; the old single rule
+would have dropped the 354 bars as closed (insight 3).
+
+| Step | Rule | Rows before | Removed | Rows after | Sum of Close before (USD) | Removed | After |
+|---|---|---|---|---|---|---|---|
+| 3a | Drop bars in New York closed hours (17:00–18:00, Fri ≥ 17:00, Sat, Sun < 18:00) | 494,235 | 0 | 494,235 | 704,555,862.01 | 0.00 | 704,555,862.01 |
+| 3b | Drop flat bars (O = H = L = C) | 494,235 | 5,191 | **489,044** | 704,555,862.01 | 2,682,644.90 | 701,873,217.11 |
+
+Step 3a removes nothing after the clock fix but stays as a guard for a new data release. The flat bars are mostly from
+2004–2006 (4,423 of 5,191). Step 4 (assign sessions) keeps all 489,044 rows: each bar is in exactly one session.
+
+---
+
+## A7. Checks and the controlled change test
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 1 | ATR % percentiles | **Independent source:** rebuilt from the vendor's own 1-hour file (`XAU_1h_data.csv`) instead of the 15-minute file | All P90/P97 agree within **0.0013** percentage points; 98.86 % of common hours have identical High, Low and Close |
+| 2 | One zone touch by hand | Resistance zone, overlap, touch 7 Jan 2025 13:45 UTC; swing, band, ATR ($5.59), target (≤ 2656.84) and failure line (close > 2666.55) printed bar by bar | Reversal, as the code says |
+| 3 | Do zones beat random levels? | **Placebo:** every zone shifted 1–3 × ATR, 5 seeds, same touch code | No. Real 0.532 vs placebo 0.563; the overlap is +0.005 (0.8 SE). The rate is relabelled and the limit disclosed (insight 1). |
+| 4 | Headline figures | **Independent tool:** `appendix/checks/independent_recount.py`, Python standard library only (no pandas, no shared code), from the written rules | Rows 494,235 → 489,044; flat 5,191; all 7 session counts; overlap P90 0.4559 / P97 0.6461; median ATR % 2023–2026: **all match** (`independent_recount_output.txt`) |
+| 5 | Live ATR | Worker ATR on Twelve Data bars vs the notebook formula (fixture of 11 Dec 2026) | 0.526 % on the fixture; the Worker's `npm test` passes |
+| 6 | Policy code | `worker/test/policy.test.mjs` (10 scenarios) and a second policy in Python (`appendix/checks/expected_plan.py`, no shared code) | All pass; both give £3,500 for Monday 14 Dec from Friday's bar |
+
+**Controlled change test (notebook §10).** One change: `min_hit_rate` 0.50 → 0.55. **Prediction written first**
+(12 Dec 2026): full history, the qualifying sessions shrink from {london_open, london_mid, overlap} to {overlap}, and
+committed risk falls from £7,000 to £3,000 (calm market). **Result:** £7,000 → £3,000, both predictions matched.
+Explanation: only the overlap's rate (0.611) is above 0.55; london_mid (0.537) and london_open (0.501) drop out. Last
+3 years, for contrast: £5,000 → £3,000.
+
+---
+
+## A8. How it fits together
+
+```mermaid
+flowchart LR
+  HTO([Head of Trading Operations]) -->|opens, asks| PAGE[github.io page<br/>docs/ · policy.js]
+  PAGE -->|reads at each question| SHEET[(Google Sheet<br/>sessions · change_log<br/>published CSV)]
+  PAGE -->|reads| SUM[(Stored summary<br/>session_summary.json<br/>from the notebook)]
+  NB[Notebook<br/>489,044 Kaggle bars] -->|writes once| SUM
+  PAGE -->|/live, /ask| W[Cloudflare Worker<br/>same policy.js]
+  W -->|key: TWELVEDATA_API_KEY| TD[(Twelve Data<br/>XAU/USD 1h + quote)]
+  W -->|reads| SHEET
+  W -->|reads| SUM
+  W -->|computed plan + policy only<br/>key: ANTHROPIC_API_KEY| AI[Claude Opus 5.5<br/>Anthropic API]
+  AI -->|explanation| W --> PAGE
+  PAGE -->|plan, sources, times<br/>'a person makes the final decision'| HTO
+```
+
+Code computes, the brain explains. The page and the Worker run the same `policy.js` on the same three inputs, so the
+plan on screen and the plan Claude explains cannot differ. Claude never receives raw rows; the reply includes
+`facts_sent`, exactly what it received. Both keys live only as Worker secrets.
+
+---
+
+## A9. The brain and the key
+
+| Item | Value |
+|---|---|
+| Provider | Anthropic, Claude API (pay-as-you-go, standard speed) |
+| Model | **Claude Opus 5.5** (`claude-opus-5-5`), effort `medium`, `max_tokens` 8,000; server-side fallback (`"default"`) if a request is declined; the system prompt (policy + answer rules) is cached |
+| Price (checked 12 Dec 2026, platform.claude.com/docs/en/about-claude/pricing) | $4 / M input tokens, $20 / M output, $5 / M cache write (5 min), $0.20 / M cache read |
+| Per answer (measured) | 6,065 in / 936 out / 2,078 cache-write tokens = **about $0.053**; about $0.05–0.06 with today's larger summary |
+| Cheaper / dearer brain | Claude Sonnet 5.5 at $2 / $10: about half the cost. A one-question check on 12 Dec cost $0.025 and was correct, with one wording slip; the desk kept Opus. Haiku 5.5 ($0.10 / $0.50) would cost about a tenth of a cent. |
+| Where the key lives | Cloudflare Worker secret `ANTHROPIC_API_KEY` (and `TWELVEDATA_API_KEY`), set with `npx wrangler secret put`. In no file in the repository and nowhere in the page source. Local development uses `worker/.dev.vars` (git-ignored, holds no keys). Every commit was scanned for key-like strings. |
+| Who may call it | `/ask` answers only requests from the github.io origin (CORS). This stops other websites, not scripts, so a spend limit on the Anthropic account is the real cap. |
+
+---
+
+## A10. Test log
+
+`appendix/test_log.md`: 8 questions with the expected answer worked out before asking (independent Python policy),
+the tool's answer and the match. Run on Monday 14 Dec 2026 evening. Cost and question counts are in
+`appendix/test_runs/questions.csv`.
+
+## A11. Case study
+
+SEC v Two Sigma (press release 2025-15, 16 Jan 2025, and the order): to be written (Day 6).
+
+---
+
+## A12. AI-use log (consequential steps)
+
+| # | What AI (Claude, in a terminal) did | How it was checked | Outcome |
+|---|---|---|---|
+| 1 | Loaded the full 15-minute file and found the stated clock rule (NY + 7) wrongly dropped 354 bars | Bars by server hour, gap-week table, and a Twelve Data comparison on two days | **Corrected:** hybrid rule adopted by the user (12 Dec) |
+| 2 | Re-checked the proposal's figures; flat bars 5,191 vs 5,190 | Reproduced the old rule exactly; traced the one bar | **Qualified:** both explained in notebook §6 |
+| 3 | Wrote the zone and reversal code | Hand-worked touch (check 2) | Accepted |
+| 4 | Proposed a placebo test of the zones | Ran on 5 seeds; the result went against the zones | **Qualified:** user kept the rule, relabelled it, and disclosed it (insight 1) |
+| 5 | Computed P90/P97 for both histories | Independent recount from the 1-hour file (check 1) and the stdlib recount (check 4) | Accepted; user chose the full history |
+| 6 | Ran the change test | Prediction written before running | Accepted (matched) |
+| 7 | Found Twelve Data's weekend filler bars and `is_market_open: true` at weekends | Inspected weekend bars and the quote | **Corrected:** market state from the New York clock in code |
+| 8 | Wrote the policy engine shared by the page and the Worker | 10 unit tests; second policy in Python with no shared code | Accepted |
+| 9 | Wrote the Worker, prompt and page; Claude explains, never computes | `facts_sent` shown with every answer; live answers read against the plan | Accepted |
+| 10 | Read Twelve Data's terms | Quoted the terms and pricing pages (28 Nov 2026) | **Qualified:** limit disclosed (A1) |
+| 11 | Looked up model prices | Read Anthropic's pricing page, 12 Dec 2026 | Accepted |
+
+## A13. Tutor feedback trace
+
+Comment-by-comment record, with the £10,000 split table at full and reduced size: `appendix/feedback_trace.md`.

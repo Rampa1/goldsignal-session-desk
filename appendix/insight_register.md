@@ -4,6 +4,8 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 
 **History used by the policy: the full file** (hit rates and ATR(H1) % P90/P97). Chosen by the Head of Trading Operations on 12 Dec 2026; see insight 4 for what that choice changes.
 
+**Brief requirements.** *Only scale reveals:* insight 1 (20,768 touches against 5 placebo runs), insight 3 (354 bars hidden in daylight-saving gap weeks over five years), insight 4 (a 20-year trend: ATR % quiet in 2017–19 and 2023, high in 2026) and insight 5 (a segment, support vs resistance, that behaves differently). *Would have misled at face value:* insight 2, the dollar-range trap.
+
 ---
 
 ## 1. The 20-year hit rate is not evidence that the zones work (lead insight) [§11, check 3]

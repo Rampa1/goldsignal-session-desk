@@ -124,7 +124,7 @@ Results so far (hit rate full / last 3 yrs): asia_early 0.482/0.466, tokyo 0.493
 - `sheet/sessions.csv`, `sheet/change_log.csv`: templates to import into the Google Sheet.
 - `plan: null` in `/ask` for now: the policy engine is Day 3 (put it in one shared module used by page and Worker).
 
-Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `docs/js/config.js`). Both secrets set by the user (12 Dec). Sheet `sessions` tab published and wired into page + Worker; first live `/ask` worked (weekend → all Stand aside, quoted sources; 2,218 in / 955 out tokens, 1,806 cache write, est. $0.037). Live ATR 0.5191 % (bar 21:00 UTC Fri 11 Dec, 500-bar window). Still needed: the `change_log` tab CSV link, then the other-device gate test. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
+Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `docs/js/config.js`). Both secrets set by the user (12 Dec). Sheet `sessions` tab published and wired into page + Worker; first live `/ask` worked (weekend → all Stand aside, quoted sources; 2,218 in / 955 out tokens, 1,806 cache write, est. $0.037). Live ATR 0.5191 % (bar 21:00 UTC Fri 11 Dec, 500-bar window). change_log CSV wired into the page (its published link has a different spreadsheet id from sessions: possibly two separate files; ask). Still needed: the other-device gate test. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 

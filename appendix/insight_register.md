@@ -4,7 +4,7 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 
 **History used by the policy: the full file** (hit rates and ATR(H1) % P90/P97). Chosen by the Head of Trading Operations on 12 Dec 2026; see insight 4 for what that choice changes.
 
-**Brief requirements.** *Only scale reveals:* insight 1 (20,768 touches against 5 placebo runs), insight 3 (354 bars hidden in daylight-saving gap weeks over five years), insight 4 (a 20-year trend: ATR % quiet in 2017–19 and 2023, high in 2026) and insight 5 (a segment, support vs resistance, that behaves differently). *Would have misled at face value:* insight 2, the dollar-range trap.
+**Brief requirements.** *Only scale reveals:* insight 1 (20,768 touches against 5 placebo runs), insight 3 (354 bars hidden in daylight-saving gap weeks over five years), insight 4 (a 20-year trend: ATR % quiet in 2017–19 and 2023, high in 2026), insight 5 (a segment, support vs resistance, that behaves differently) and insight 8 (the brake backtest over 34,911 session-days). *Would have misled at face value:* insight 2, the dollar-range trap.
 
 ---
 
@@ -51,6 +51,13 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 - **Finding.** Twelve Data's XAU/USD 1h series keeps printing near-flat bars (range about $0.20) through the weekend and the daily break. Its clock is UTC+11 in December.
 - **So what.** Rule 3's "newest bar more than 2 hours old" test alone would never declare the market closed. The Worker must decide closed hours **by the clock** (New York 17:00–18:00 daily, Friday 17:00 to Sunday 18:00). Before computing ATR it must drop those bars and any flat bars, exactly as the notebook's cleaning does. Otherwise weekend filler would drag the live ATR down and make the market look calmer than it is.
 
+## 8. The volatility brake works on average, but misses 40 % of wide days [§13]
+
+- **Question.** Does cutting a session when ATR(H1) % at 22:45 is above its P90 (and standing it aside above P97) actually take risk off on the sessions that turn out most volatile?
+- **Answer.** Yes, on average. In a walk-forward replay of 5,240 trading days (2006 – Jan 2026; thresholds from earlier years only), sessions in the "cut" class had a median realised range of **1.69×** their usual, and "aside" **2.29×**, against **0.88×** for the rest. The order holds in all six enabled sessions. Across the three qualifying sessions, the plan put **5.1 %** of its risk on wide days (range above the session's earlier P90), against **8.8 %** for always-full, and committed 12 % less risk. But of 1,358 wide days, the plan was still at full size on **40.2 %**.
+- **How checked.** Predictions were written in words before the run, and all three held. Thresholds are walk-forward, so no day is judged with figures that saw it. Realised ranges come from the clean 15-minute bars, independent of the ATR inputs. No trade rule or profit figure was invented (rule 6).
+- **So what.** The policy's claim is "a brake, not an edge", and the data supports exactly that. The memo and deck present it as a risk discipline, and the pilot's scorecard tests the same thing live. The 40 % miss is why a person still decides, and why news after 22:45 goes to the Head of Trading Operations (rule 6). This is a finding only scale reveals: 34,911 session-days.
+
 ---
 
 ### Limits recorded with these insights
@@ -58,4 +65,5 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 - Original price source behind the Kaggle file not named by the uploader (checked on Kaggle's dataset record, 12 Dec 2026, version 11; licence CC0).
 - The hit rate is a property of the outcome rule by session, not zone skill (insight 1).
 - The last-3-year samples are small (75–877 touches per session).
+- **The vendor file has two holes** (found by the backtest, 12 Dec 2026): no 15-minute bars from 13 Sep to 14 Oct 2025, or from 13 to 22 Jan 2026. The 1-hour file is missing the same dates. All counts and percentiles are over the bars that exist; in the backtest, those decisions are stale (Stand aside), as rule 3 says.
 - Spreads are fictional Sheet values; the range test depends on them directly.

@@ -157,6 +157,11 @@ Session 5 options, in order: (a) Day 5 work, which needs no market: deck, techni
 
 - Memo: `memo/memo.md` (620-word body, 500-700 required) -> `py memo/build_memo.py` -> `node memo/print_memo.mjs` -> `memo/GoldSignal_memo.pdf` (2 A4 pages). Sources: SEC order + press release, Twelve Data terms, Anthropic pricing, Kaggle. Update the cost line after Monday's tests if the measured per-answer cost differs.
 
+- **Softened (user, 12 Dec):** memo + deck now say "risk discipline, not a profit claim"; pilot scorecard defined (log plan + next-day session range; pass if cut sessions were more volatile than full ones); "free tiers" claim removed. Memo body 686 words.
+- **Backtest (user approved brake test; user then said "Do not invent trade or numbers" -> P&L proxy DROPPED):** notebook §13, walk-forward thresholds (earlier years only), 5,240 trading days 2006 - Jan 2026, 34,911 session-days. Cut class median range 1.69x usual, aside 2.29x, normal 0.88x (wide-day share 29.9 % / 63.4 % / 4.9 %), monotonic in all 6 sessions. Plan puts 5.1 % of risk on wide days vs 8.8 % always-full, 12 % less total risk, but full size on 40.2 % of 1,358 wide days. Predictions (words only) all held. Insight 8 added; appendix A7 row 7; deck slide 6; memo "Backtest" paragraph. Frozen summary unchanged (verified).
+- **Data holes found:** vendor 15-min file (and 1h file) has no bars 13 Sep - 14 Oct 2025 and 13 - 22 Jan 2026. Recorded as a limit (insight register, appendix A6). No figure changed. Also fixed: pandas 3 timestamp-unit bug in the first §13 draft (hung the run).
+- Notebook now 56 cells, runs clean (no errors, no warnings) in about 1 minute.
+
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items

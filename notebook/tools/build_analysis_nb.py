@@ -23,7 +23,7 @@ This notebook is rerunnable end to end (Kernel → Restart & Run All). It reads 
 | Original price source | Not named by the uploader at time of writing → recorded as a limit (open item) |
 | File used | `XAU_15m_data.csv` from `archive.zip` (9 CSVs, semicolon-separated) |
 
-Sections: 1 Load · 2 Server time → UTC · 3 Cleaning · 4 Sessions · 5 Metric card (ATR(H1) % of price) · 6 Re-check of the proposal figures · 7 Zone reversals and qualification · 8 ATR % thresholds (P90/P97) · 9 Session summary file.
+Sections: 1 Load · 2 Server time → UTC · 3 Cleaning · 4 Sessions · 5 Metric card (ATR(H1) % of price) · 6 Re-check of the proposal figures · 7 Zone reversals and qualification · 8 ATR % thresholds (P90/P97) · 9 Session summary file · 10 Change test · 11 Checks · 12 Freeze · 13 Backtest of the volatility brake.
 """)
 
 code(r"""
@@ -789,6 +789,169 @@ for s in sess_rows:
 pd.DataFrame(flat_rows).to_csv(OUT / "session_summary.csv", index=False)
 print("written:", *(p.name for p in OUT.iterdir()))
 pd.DataFrame(flat_rows).set_index("session_id").T
+""")
+
+md(r"""
+## 13. Backtest of the volatility brake (walk-forward, 2006 – Jan 2026)
+
+**Question.** Policy rule 3 cuts a session one level when live ATR(H1) % at the 22:45 London decision is above the session's P90, and stands it aside above P97. Does that actually take risk off on the sessions that turn out most volatile?
+
+**What is tested, and what is not.** The policy never says what to buy or sell (rule 6), so there is **no profit and loss here**: no trade rule is invented. The test only asks whether the sessions the policy cuts were more volatile than the ones it left alone.
+
+**Method (approved 12 Dec 2026).**
+* Every trading day from 2006 to Jan 2026 is replayed. A trading day opens at 23:00 UTC and trades if the market is open 3 h later.
+* **Decision ATR:** the newest H1 bar closed by 22:45 London (21:45 UTC in summer) on the evening before. It is stale if that bar is more than 120 minutes of open market old, and then every session stands aside, as in rule 3.
+* **Walk-forward thresholds:** P90/P97 of ATR(H1) % per session use only the years before the day's year. No day is judged with thresholds that saw it.
+* **Volatility class per session:** "normal" (ATR ≤ P90), "cut" (P90 < ATR ≤ P97), "aside" (ATR > P97).
+* **What happened:** the session's realised range that day, (highest High − lowest Low) / first Open, in % of price, from the clean 15-minute bars. Two readings:
+  * the ratio to that session's median realised range in earlier years;
+  * a "wide day": a range above that session's earlier-year P90.
+* **The plan's exposure:** the three sessions that qualify today (london_open, london_mid, ldn_ny_overlap) at their Sheet risk, with levels from the rules above and the £10,000 budget. This is compared with the same three sessions always at full size. Qualification uses today's frozen result, not walk-forward; this is a stated limit.
+
+**Prediction (written before running, in words only).**
+* (a) Sessions in the "cut" class will have wider realised ranges than "normal" ones, and "aside" wider still, because volatility clusters.
+* (b) The plan will put a smaller share of its risk on wide days than "always full" does.
+* (c) The plan will still have some risk on wide days, because ATR at 22:45 cannot see news that arrives later.
+""")
+code(r"""
+BT_START = 2006
+
+def ny_closed_idx(ts):
+    ny = ts.tz_convert("America/New_York"); hh, dd = ny.hour, ny.day_of_week
+    return (hh == 17) | ((dd == 4) & (hh >= 17)) | (dd == 5) | ((dd == 6) & (hh < 18))
+
+opens = pd.date_range("2004-06-11 23:00", "2026-01-29 23:00", freq="D", tz="UTC")
+opens = opens[~ny_closed_idx(opens + pd.Timedelta(hours=3))]
+days = pd.DataFrame({"open_utc": opens})
+days["key"] = (days.open_utc + pd.Timedelta(hours=1)).dt.tz_convert(None).dt.normalize()
+days["year"] = days.key.dt.year
+local = days.open_utc.dt.tz_convert(None).dt.normalize() + pd.Timedelta(hours=22, minutes=45)
+days["deadline_utc"] = local.dt.tz_localize("Europe/London").dt.tz_convert("UTC")
+days = days[days.year >= BT_START].reset_index(drop=True)
+
+# decision ATR: newest H1 bar closed by the deadline
+h1c = h1.dropna(subset=["ATR_pct"])
+close_t = h1c.index + pd.Timedelta(hours=1)
+pos = close_t.searchsorted(pd.DatetimeIndex(days.deadline_utc), side="right") - 1   # time-aware (no unit mixing)
+days["atr_pct"] = h1c.ATR_pct.to_numpy()[pos]
+days["bar_close_utc"] = close_t[pos]
+assert ((days.deadline_utc - days.bar_close_utc) >= pd.Timedelta(0)).all()
+# Decision bars more than 4 days old come from holes in the vendor file, not from weekends or holidays. Rule 3 makes them stale.
+old_bar = days[(days.deadline_utc - days.bar_close_utc) > pd.Timedelta(days=4)]
+print("decisions whose newest bar is more than 4 days old (holes in the vendor file):")
+print(old_bar.groupby("bar_close_utc").open_utc.agg(["min", "max", "size"]).to_string())
+
+def open_minutes(a, b):
+    if b <= a:
+        return 0
+    grid = pd.date_range(a, b, freq="5min", inclusive="left")
+    return int((~ny_closed_idx(grid)).sum()) * 5
+
+age_h = (days.deadline_utc - days.bar_close_utc).dt.total_seconds() / 3600
+days["age_open_min"] = [open_minutes(a, b) if g > 2 else int(g * 60) for a, b, g in zip(days.bar_close_utc, days.deadline_utc, age_h)]
+days["stale"] = days.age_open_min > 120
+
+# walk-forward P90 / P97 per session (only years before the day's year)
+wf = {}
+for Y in range(BT_START, 2027):
+    past = h1c[h1c.index < pd.Timestamp(f"{Y}-01-01", tz="UTC")]
+    wf[Y] = past.groupby("session_id", observed=True).ATR_pct.quantile([0.90, 0.97]).unstack()
+
+print(f"trading days replayed: {len(days):,} ({days.key.min():%d %b %Y} – {days.key.max():%d %b %Y}); stale decisions: {int(days.stale.sum())}")
+print(f"decision bar age (open-market minutes): median {days.age_open_min.median():.0f}, max {days.age_open_min.max()}")
+""")
+code(r"""
+# realised range per trading day and session, from the clean 15-minute bars
+c2 = clean.assign(key=(clean.utc + pd.Timedelta(hours=1)).dt.tz_convert(None).dt.normalize())
+real_rng = (c2.groupby(["key", "session_id"], observed=True)
+              .agg(o=("Open", "first"), hi=("High", "max"), lo=("Low", "min"), n=("Close", "size"))
+              .reset_index())
+real_rng["range_pct"] = 100 * (real_rng.hi - real_rng.lo) / real_rng.o
+real_rng["year"] = real_rng.key.dt.year
+
+base = []
+for Y in range(BT_START, 2027):
+    past = real_rng[real_rng.year < Y].groupby("session_id", observed=True).range_pct
+    base.append(pd.DataFrame({"year": Y, "med_prior": past.median(), "p90_prior": past.quantile(0.90)}))
+base = pd.concat(base).reset_index()
+
+ds = days[["key", "year", "atr_pct", "stale"]].merge(real_rng, on=["key", "year"], how="inner").merge(base, on=["session_id", "year"])
+ds["p90"] = [wf[y].loc[s, 0.90] for y, s in zip(ds.year, ds.session_id)]
+ds["p97"] = [wf[y].loc[s, 0.97] for y, s in zip(ds.year, ds.session_id)]
+ds["vol_class"] = np.select([ds.atr_pct > ds.p97, ds.atr_pct > ds.p90], ["aside", "cut"], "normal")
+ds["ratio"] = ds.range_pct / ds.med_prior
+ds["wide_day"] = ds.range_pct > ds.p90_prior
+print(f"session-days with a decision and a realised range: {len(ds):,}")
+""")
+md(r"""
+### Part A: does the class at 22:45 predict how wide the session turned out?
+
+All six enabled sessions (ny_late is disabled), stale decisions excluded. The ratio is the session's realised range divided by its own median range in earlier years: 1.00 means a typical day for that session.
+""")
+code(r"""
+en = ds[(ds.session_id != "ny_late") & ~ds.stale]
+cls = ["normal", "cut", "aside"]
+brake = (en.groupby("vol_class").agg(session_days=("ratio", "size"), median_ratio=("ratio", "median"),
+                                     mean_ratio=("ratio", "mean"), wide_day_share=("wide_day", "mean"))
+           .reindex(cls))
+brake["share_of_session_days"] = brake.session_days / brake.session_days.sum()
+display(brake.round(3))
+by_sess = en.pivot_table(index="session_id", columns="vol_class", values="ratio", aggfunc="median", observed=True).reindex(columns=cls)
+print("Median ratio by session and class:")
+display(by_sess.round(3))
+by_year = en.pivot_table(index="year", columns="vol_class", values="wide_day", aggfunc="mean").reindex(columns=cls)
+print("Wide-day share by year and class (years where a class is empty show NaN):")
+display(by_year.round(3))
+""")
+md(r"""
+### Part B: the plan's exposure, against "always full"
+
+The three sessions that qualify today, at their Sheet risk. The plan applies rule 3 (cut / aside / stale) and the £10,000 budget. "Always full" puts each at full risk every trading day.
+""")
+code(r"""
+QUAL = ["london_open", "london_mid", "ldn_ny_overlap"]
+q = ds[ds.session_id.isin(QUAL)].copy()
+q["level"] = np.where(q.stale | (q.vol_class == "aside"), 0, np.where(q.vol_class == "cut", 1, 2))
+hit_rank = hit_full.hit_rate.reindex(QUAL)
+plan_risk = []
+for key, g in q.groupby("key"):
+    left = BUDGET
+    for idx in g.assign(hr=g.session_id.map(hit_rank)).sort_values("hr", ascending=False).index:
+        sid, lvl = q.at[idx, "session_id"], q.at[idx, "level"]
+        full, half = RISK_FULL[sid], RISK_FULL[sid] / 2
+        if lvl == 2 and full <= left:
+            r_ = full
+        elif lvl >= 1 and half <= left:
+            r_ = half
+        else:
+            r_ = 0
+        left -= r_
+        plan_risk.append((idx, r_))
+q["risk_plan"] = pd.Series(dict(plan_risk))
+q["risk_full"] = q.session_id.map(RISK_FULL)
+
+def exposure(col):
+    r_ = q[col]
+    return pd.Series({"total_risk_gbp_m": r_.sum() / 1e6, "share_on_wide_days": r_[q.wide_day].sum() / r_.sum(),
+                      "risk_weighted_mean_ratio": np.average(q.ratio, weights=r_)})
+
+expo = pd.DataFrame({"always full": exposure("risk_full"), "the plan": exposure("risk_plan")})
+display(expo.round(4))
+cut_days = q[q.level < 2]
+print(f"session-days the plan cut or stood aside: {len(cut_days):,} of {len(q):,} ({len(cut_days) / len(q):.1%})")
+print(f"wide days among them: {cut_days.wide_day.mean():.1%}  |  wide days among the rest: {q[q.level == 2].wide_day.mean():.1%}")
+wide = q[q.wide_day]
+print(f"wide days in these sessions: {len(wide):,}; the plan was at full size on {(wide.level == 2).mean():.1%} of them")
+""")
+
+md(r"""
+### Reading the backtest (written after the run)
+
+* **Prediction (a): confirmed.** Session-days in the "cut" class had a median realised range of 1.69× the session's usual, and "aside" 2.29×, against 0.88× for "normal". Wide days (above the session's earlier P90) were 4.9 % of normal days, 29.9 % of cut days and 63.4 % of aside days. The order holds in every one of the six sessions.
+* **Prediction (b): confirmed.** The plan puts **5.1 %** of its risk on wide days, against **8.8 %** for always-full, and commits 12 % less risk in total (£31.6m vs £35.9m over 20 years).
+* **Prediction (c): confirmed, and it is the limit.** Of 1,358 wide days in the three sessions, the plan was still at full size on **40.2 %**. A volatility reading at 22:45 cannot see what happens later. The brake works on average but does not remove wide days.
+* **What it does not show.** Nothing here says the plan makes money: no trade rule exists (rule 6), so none was invented.
+* **Data limits found.** The vendor file has two holes: no bars from 13 Sep to 14 Oct 2025, or from 13 to 22 Jan 2026 (also missing from the 1-hour file). The policy treats those decisions as stale (Stand aside). Some years have no "cut" or "aside" days at all (e.g. 2017–18), because those years were calm against earlier history. Qualification uses today's result, not walk-forward.
 """)
 
 nb["cells"] = C

@@ -181,7 +181,7 @@ slides.append(f"""<section class="slide title"><div class="kicker">BDAIB Final P
 <h1 class="big">GoldSignal Session Desk</h1>
 <p class="ask"><b>Decision requested:</b> approve a nightly gold session plan by <b>22:45 London</b>: for each of
 7 trading sessions, <b>Trade full</b>, <b>Trade reduced</b> or <b>Stand aside</b>, sharing a
-<b>£10,000</b> daily risk budget, as a 4-week paper-trading pilot.</p>
+<b>£10,000</b> daily risk budget, as a 4-week paper-trading pilot. It is a <b>risk discipline</b>, not a profit claim.</p>
 <p class="who">For the Head of Trading Operations, a small UK proprietary desk (fictional; XAU/USD scalps on paper only).
 The tool proposes; a person makes the final decision.</p>
 <footer><span>Live tool: rampa1.github.io/goldsignal-session-desk · Code: github.com/Rampa1/goldsignal-session-desk</span><span>1</span></footer></section>""")
@@ -231,8 +231,9 @@ slides.append(slide(6, "Insight · history vs today", f"Today's volatility is ab
 <div class="side"><p>Live ATR(H1) <b>{live_atr:.3f} %</b> (Twelve Data bar closing {live_bar} UTC) is above the P90 of
 <b>{n_above_p90} of 7</b> sessions and above the P97 of <b>{n_above_p97}</b>.</p>
 <p>Median ATR by year has climbed: {yr[2023]['median_atr_pct']:.2f} % (2023) → {yr[2024]['median_atr_pct']:.2f} % → {yr[2025]['median_atr_pct']:.2f} % → {yr[2026]['median_atr_pct']:.2f} % (Jan 2026).</p>
-<p><b>Effect on the plan:</b> each qualifying session drops one level, so the committed risk halves from £7,000 to <b>£3,500</b>.</p></div></div>""",
-                    f"Session summary v1.1 (full history P90/P97, atr_by_year); Worker /live read {LIVE['computed_utc'][:16].replace('T', ' ')} UTC; insight register 6"))
+<p><b>Effect on the plan:</b> each qualifying session drops one level, so the committed risk halves from £7,000 to <b>£3,500</b>.</p>
+<p><b>Backtest 2006–2026</b> (walk-forward): sessions cut were <b>1.7×</b> as wide as usual, those stood aside <b>2.3×</b>. The plan put 5.1 % of risk on wide days vs 8.8 % always-full, but was at full size on 40 % of them.</p></div></div>""",
+                    f"Notebook §13 backtest; session summary v1.1 (full history P90/P97, atr_by_year); Worker /live read {LIVE['computed_utc'][:16].replace('T', ' ')} UTC; insight register 6"))
 
 slides.append(slide(7, "Visual · the tool answering", "Every figure on screen carries its source and time; Claude explains the computed plan",
                     f"""<div class="cols2 shot"><img src="assets/plan.png" alt="The live page's plan panel">
@@ -246,19 +247,20 @@ slides.append(slide(8, "Governance and cost", "Controls first: rules in code, ev
  Each change goes in the <i>change_log</i>. At Two Sigma, a modeler changed parameters of
  14 live models "without approval", undetected for nearly two years; the SEC fined it $90m (order, 16 Jan 2025, ¶2–3).</p></div>
  <div class="card"><h3>Tested before use</h3><p>Change test: raising the minimum reversal rate 0.50 → 0.55 was predicted to cut the
- calm-day plan from £7,000 to £3,000. <b>Result: £7,000 → £3,000.</b> Six checks pass, two independent of the notebook;
+ calm-day plan from £7,000 to £3,000. <b>Result: £7,000 → £3,000.</b> Six checks pass, two independent of the notebook; a 20-year backtest confirms the brake;
  the policy is coded twice and both agree.</p></div>
  <div class="card"><h3>Running cost</h3><p>About <b>$0.053</b> per answer on Claude Opus 5.5: about <b>$55 a month</b> at 1,000
  questions (Sonnet 5.5 ≈ half). A real desk must also license the live feed: Twelve Data's free plan is internal-use only;
  public display needs Venture, <b>$149 a month</b>.</p></div>
 </div>""", "Notebook §10–11; appendix A7, A9, A1; SEC order 34-102207 ¶2–3 (p. 2) and press release 2025-15; Anthropic and Twelve Data pricing pages read 12 Dec 2026"))
 
-slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot of the nightly plan", f"""
+slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot: a risk discipline, not a profit claim", f"""
 <ol class="cta">
 <li><b>Each evening by 22:45 London</b>, approve or refuse the proposed plan; with no approval every session is Stand aside.</li>
 <li><b>Fund only the qualifying sessions</b> ({', '.join(SHORT[s] for s in qual)}), cut one level while live ATR is above P90, as today.</li>
 <li><b>Treat the reversal rate as a session filter, not a trading signal</b>: the zones showed no edge over random levels.</li>
-<li><b>Before any real money:</b> set an Anthropic spend limit, keep the page internal or license the feed, and review the pilot.</li>
+<li><b>Score it:</b> log each plan and each session's actual range; the pilot passes if cut sessions were more volatile than full ones.</li>
+<li><b>Before any real money:</b> set an Anthropic spend limit, keep the page internal or license the feed. No profit edge has been shown.</li>
 </ol>
 <p class="lead"><b>What would reverse this:</b> live ATR above a session's P97 ({min(p97s):.2f}–{max(p97s):.2f} %) stands it aside, and a data refresh
 that moves London open's rate ({SESS['london_open']['full']['hit_rate']:.4f}) below 0.50 drops it from the plan. Either change is applied by the

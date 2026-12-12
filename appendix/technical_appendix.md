@@ -110,10 +110,10 @@ placebo rate, H1 bars, ATR % P50/P90/P97. Also the median 15-minute range (last 
 
 ## A3. Insight register
 
-Seven insights, each with its question, the answer with its number, how it was checked, and what it changes:
+Eight insights, each with its question, the answer with its number, how it was checked, and what it changes:
 `appendix/insight_register.md`. They are: (1) placebo: the zones do no better than random levels; (2) the dollar-range
 trap; (3) the vendor clock rule; (4) the history choice and london_mid; (5) support 0.560 vs resistance 0.504;
-(6) live ATR above every P90; (7) Twelve Data's weekend filler bars. Insights 1, 3, 4 and 5 are ones only scale
+(6) live ATR above every P90; (7) Twelve Data's weekend filler bars; (8) the brake backtest. Insights 1, 3, 4, 5 and 8 are ones only scale
 reveals; insight 2 is the one that would have misled at face value.
 
 ---
@@ -187,7 +187,7 @@ would have dropped the 354 bars as closed (insight 3).
 | 3a | Drop bars in New York closed hours (17:00–18:00, Fri ≥ 17:00, Sat, Sun < 18:00) | 494,235 | 0 | 494,235 | 704,555,862.01 | 0.00 | 704,555,862.01 |
 | 3b | Drop flat bars (O = H = L = C) | 494,235 | 5,191 | **489,044** | 704,555,862.01 | 2,682,644.90 | 701,873,217.11 |
 
-Step 3a removes nothing after the clock fix but stays as a guard for a new data release. The flat bars are mostly from
+Step 3a removes nothing after the clock fix but stays as a guard for a new data release. The vendor file has two holes, found by the backtest: no bars from 13 Sep to 14 Oct 2025, or from 13 to 22 Jan 2026 (the 1-hour file has the same holes). Nothing was filled in. The flat bars are mostly from
 2004–2006 (4,423 of 5,191). Step 4 (assign sessions) keeps all 489,044 rows: each bar is in exactly one session.
 
 ---
@@ -202,6 +202,7 @@ Step 3a removes nothing after the clock fix but stays as a guard for a new data 
 | 4 | Headline figures | **Independent tool:** `appendix/checks/independent_recount.py`, Python standard library only (no pandas, no shared code), from the written rules | Rows 494,235 → 489,044; flat 5,191; all 7 session counts; overlap P90 0.4559 / P97 0.6461; median ATR % 2023–2026: **all match** (`independent_recount_output.txt`) |
 | 5 | Live ATR | Worker ATR on Twelve Data bars vs the notebook formula (fixture of 11 Dec 2026) | 0.526 % on the fixture; the Worker's `npm test` passes |
 | 6 | Policy code | `worker/test/policy.test.mjs` (10 scenarios) and a second policy in Python (`appendix/checks/expected_plan.py`, no shared code) | All pass; both give £3,500 for Monday 14 Dec from Friday's bar |
+| 7 | Does the brake work? (backtest) | Walk-forward replay of 5,240 trading days, 2006 – Jan 2026 (notebook §13); thresholds from earlier years only; predictions written first | Cut sessions 1.69× and stood-aside sessions 2.29× their usual range (others 0.88×). The plan puts 5.1 % of its risk on wide days vs 8.8 % always-full, but is still at full size on 40.2 % of wide days. No profit figure: no trade rule exists (insight 8). |
 
 **Controlled change test (notebook §10).** One change: `min_hit_rate` 0.50 → 0.55. **Prediction written first**
 (12 Dec 2026): full history, the qualifying sessions shrink from {london_open, london_mid, overlap} to {overlap}, and
@@ -274,6 +275,7 @@ SEC v Two Sigma (press release 2025-15, 16 Jan 2025, and the order): to be writt
 | 8 | Wrote the policy engine shared by the page and the Worker | 10 unit tests; second policy in Python with no shared code | Accepted |
 | 9 | Wrote the Worker, prompt and page; Claude explains, never computes | `facts_sent` shown with every answer; live answers read against the plan | Accepted |
 | 10 | Read Twelve Data's terms | Quoted the terms and pricing pages (28 Nov 2026) | **Qualified:** limit disclosed (A1) |
+| 12 | Proposed a backtest; the user asked for no invented trade or numbers | Part B (a hypothetical trade rule) dropped; walk-forward thresholds; predictions in words written first | **Corrected** to a brake-only test; it found the two data holes and a timestamp-unit bug, both fixed and logged (insight 8) |
 | 11 | Looked up model prices | Read Anthropic's pricing page, 12 Dec 2026 | Accepted |
 
 ## A13. Tutor feedback trace

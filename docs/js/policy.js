@@ -49,11 +49,11 @@ function planWith({ rows, sumById, lv, tradingDay, reh }) {
     if (!truthy(r.enabled)) { lvl = 0; reasons.push("enabled FALSE"); }
     else if (!s) { lvl = 0; reasons.push("no big-data statistics for this session"); }
     else {
-      const minHit = num(r.min_hit_rate), spread = num(r.spread_usd);
-      if (minHit == null || s.hit_rate < minHit) { lvl = 0; reasons.push(`reversal rate ${s.hit_rate.toFixed(3)} below min_hit_rate ${minHit}`); }
+      const minHit = num(r.min_hit_rate), spread = num(r.spread_usd), minTxt = String(r.min_hit_rate ?? "").trim();
+      if (minHit == null || s.hit_rate < minHit) { lvl = 0; reasons.push(`reversal rate ${s.hit_rate.toFixed(4)} below min_hit_rate ${minTxt}`); }
       if (spread == null || s.median_range < 4 * spread) { lvl = 0; reasons.push(`typical range $${s.median_range.toFixed(2)} below 4 × spread ($${(4 * (spread ?? 0)).toFixed(2)})`); }
       if (lvl > 0) {
-        reasons.push(`qualifies: reversal rate ${s.hit_rate.toFixed(3)} ≥ ${minHit}, typical range $${s.median_range.toFixed(2)} ≥ $${(4 * spread).toFixed(2)}`);
+        reasons.push(`qualifies: reversal rate ${s.hit_rate.toFixed(4)} ≥ ${minTxt}, typical range $${s.median_range.toFixed(2)} ≥ $${(4 * spread).toFixed(2)}`);
         if (!tradingDay) { lvl = 0; reasons.push("market closed: this trading day has no trading (weekend)"); }
         else if (reh.stale) { lvl = 0; reasons.push('REHEARSAL: stale feed simulated (live_override "stale")'); }
         else if (lv.state !== "ok" && num(r.live_override) == null) { lvl = 0; reasons.push(`live feed stale: ${lv.reason}`); }

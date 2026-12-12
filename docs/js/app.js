@@ -54,6 +54,12 @@ async function loadAll() {
   $("refresh").disabled = false;
 }
 
+
+// Mobile card layout: each body cell carries its column name (and source) as data-label.
+function labelCells(table, labels) {
+  for (const tr of table.querySelectorAll("tbody tr")) [...tr.children].forEach((td, i) => { if (labels[i]) td.setAttribute("data-label", labels[i]); });
+}
+
 // ---------- rendering ----------
 function render() {
   renderBanners(); renderLive(); renderSessions(); renderChangelog(); renderSources();
@@ -140,6 +146,10 @@ function renderSessions() {
     ));
   }
   t.append(tb);
+  const SH = "Sheet", SU = "Summary", LV = "Twelve Data";
+  labelCells(t, ["", `Enabled · ${SH}`, `Risk full · ${SH}`, `Min rate · ${SH}`, `Spread · ${SH}`, `Reversal rate* · ${SU}`, `Placebo · ${SU}`,
+    `ATR% P90 · ${SU}`, `ATR% P97 · ${SU}`, `Typical range · ${SU}`, `Live ATR% vs P90/P97 · ${LV}`, `Notes · ${SH}`, `Overrides · ${SH}`]);
+  $("sess-sources").textContent = `${sheetSrc} · ${sumSrc} · ${liveSrc}`;
   $("plan-note").textContent = "* Session reversal rate under the desk's rule (zone touches that moved 1 × ATR away before failing). Random price levels scored as high or higher (placebo column), so it describes the session, not the zones. Typical range: median 15-minute High−Low, Feb 2023–Jan 2026. The plan column (Trade full / reduced / Stand aside and the £10,000 split) is added when the policy engine is connected.";
 }
 
@@ -151,6 +161,7 @@ function renderChangelog() {
   t.append(h("thead", {}, h("tr", {}, cols.map((c) => h("th", {}, c)))),
     h("tbody", {}, C.rows.slice(-10).reverse().map((r) => h("tr", {}, cols.map((c) => h("td", {}, r[c] || ""))))));
   t.append(h("caption", { class: "muted" }, `Last 10 entries · Sheet change_log tab · read ${fmtUtc(C.read_utc)}`));
+  labelCells(t, ["Date", "Session", "Field", "Old", "New", "Reason", "Changed by", "Approved by"]);
 }
 
 function renderSources() {
@@ -164,6 +175,7 @@ function renderSources() {
       row("session_summary.json", "reversal rates, ATR% P90/P97, typical range (frozen)", state.summary, state.summary && !state.summary.error ? `built ${fmtUtc(state.summary.built_utc)}` : ""),
       row("Worker → Twelve Data", "live ATR(H1) %, quote, market state", state.live, state.live && !state.live.error ? `computed ${fmtUtc(state.live.computed_utc)} (cache ${state.live.cache})` : ""),
     ));
+  labelCells(t, ["", "Provides", "Status", "Time"]);
 }
 
 // ---------- asking ----------

@@ -1,0 +1,259 @@
+{
+  "summary_version": "1.0",
+  "built_utc": "2026-12-12T16:05:52+00:00",
+  "source": {
+    "dataset": "XAU/USD Gold Price Historical Data (2004-2026), novandraanugrah, Kaggle (CC0)",
+    "file": "XAU_15m_data.csv",
+    "sha256": "a48336b48c030bc407a5b53123fa46b328b74215bd7865f16890b3147a3d70b6",
+    "raw_rows": 494235,
+    "clean_rows": 489044,
+    "first_bar_utc": "2004-06-11T04:15:00+00:00",
+    "last_bar_utc": "2026-01-30T21:45:00+00:00",
+    "clock_rule": "server < 2020-10-25: NY+7; from 2020-10-25: Europe/Athens (UTC+2/+3, EU DST)"
+  },
+  "histories": {
+    "full": {
+      "from_utc": "2004-06-11T04:15:00+00:00",
+      "to_utc": "2026-01-30T21:45:00+00:00"
+    },
+    "last_3y": {
+      "from_utc": "2023-02-01T00:00:00+00:00",
+      "to_utc_exclusive": "2026-02-01T00:00:00+00:00"
+    }
+  },
+  "policy_history": "full",
+  "metric": {
+    "name": "ATR(H1) %",
+    "definition": "Wilder 14-period ATR on UTC-hour H1 bars, as % of the H1 close",
+    "percentile_method": "linear interpolation"
+  },
+  "hit_rate_definition": "First touch of a live H1 3/3-fractal zone from its approach side; reversal = move of 1 x ATR(H1) from the near edge within 48 x 15-min bars before any 15-min close > 0.25 x ATR(H1) beyond the far edge",
+  "hit_rate_label": "session reversal rate under the desk's rule",
+  "hit_rate_limit": "Placebo check (notebook section 11): zones shifted 1-3 x ATR score as high or higher, so the rate reflects how the outcome rule behaves in each session, not zone skill. Kept as the qualifier by decision of the Head of Trading Operations, 12 Dec 2026.",
+  "build_parameters": {
+    "min_hit_rate": 0.5,
+    "typical_range": "median 15-min High-Low, last 3 years",
+    "range_multiple_of_spread": 4
+  },
+  "sessions": [
+    {
+      "session_id": "asia_early",
+      "session_name": "Asia early",
+      "start_utc": 23,
+      "end_utc": 1,
+      "clean_15m_bars": 42917,
+      "median_15m_range_usd_l3": 1.73,
+      "spread_usd_at_build": 0.4,
+      "qualifies_full_at_build": false,
+      "qualifies_last_3y_at_build": false,
+      "full": {
+        "zone_touches": 1590,
+        "reversals": 767,
+        "hit_rate": 0.4824,
+        "h1_bars": 10903,
+        "atr_pct_p50": 0.253,
+        "atr_pct_p90": 0.4321,
+        "atr_pct_p97": 0.6189,
+        "placebo_hit_rate": 0.5118
+      },
+      "last_3y": {
+        "zone_touches": 193,
+        "reversals": 90,
+        "hit_rate": 0.4663,
+        "h1_bars": 1487,
+        "atr_pct_p50": 0.2343,
+        "atr_pct_p90": 0.3969,
+        "atr_pct_p97": 0.5586,
+        "placebo_hit_rate": 0.5704
+      }
+    },
+    {
+      "session_id": "tokyo",
+      "session_name": "Tokyo",
+      "start_utc": 1,
+      "end_utc": 7,
+      "clean_15m_bars": 128200,
+      "median_15m_range_usd_l3": 2.25,
+      "spread_usd_at_build": 0.35,
+      "qualifies_full_at_build": false,
+      "qualifies_last_3y_at_build": false,
+      "full": {
+        "zone_touches": 4917,
+        "reversals": 2424,
+        "hit_rate": 0.493,
+        "h1_bars": 32840,
+        "atr_pct_p50": 0.2361,
+        "atr_pct_p90": 0.4056,
+        "atr_pct_p97": 0.573,
+        "placebo_hit_rate": 0.5315
+      },
+      "last_3y": {
+        "zone_touches": 716,
+        "reversals": 352,
+        "hit_rate": 0.4916,
+        "h1_bars": 4454,
+        "atr_pct_p50": 0.2276,
+        "atr_pct_p90": 0.4044,
+        "atr_pct_p97": 0.555,
+        "placebo_hit_rate": 0.5141
+      }
+    },
+    {
+      "session_id": "london_open",
+      "session_name": "London open",
+      "start_utc": 7,
+      "end_utc": 9,
+      "clean_15m_bars": 43518,
+      "median_15m_range_usd_l3": 2.8,
+      "spread_usd_at_build": 0.3,
+      "qualifies_full_at_build": true,
+      "qualifies_last_3y_at_build": true,
+      "full": {
+        "zone_touches": 1932,
+        "reversals": 967,
+        "hit_rate": 0.5005,
+        "h1_bars": 11025,
+        "atr_pct_p50": 0.2304,
+        "atr_pct_p90": 0.3985,
+        "atr_pct_p97": 0.56,
+        "placebo_hit_rate": 0.5749
+      },
+      "last_3y": {
+        "zone_touches": 256,
+        "reversals": 133,
+        "hit_rate": 0.5195,
+        "h1_bars": 1488,
+        "atr_pct_p50": 0.2256,
+        "atr_pct_p90": 0.3897,
+        "atr_pct_p97": 0.5471,
+        "placebo_hit_rate": 0.5246
+      }
+    },
+    {
+      "session_id": "london_mid",
+      "session_name": "London mid-morning",
+      "start_utc": 9,
+      "end_utc": 12,
+      "clean_15m_bars": 65146,
+      "median_15m_range_usd_l3": 2.47,
+      "spread_usd_at_build": 0.3,
+      "qualifies_full_at_build": true,
+      "qualifies_last_3y_at_build": false,
+      "full": {
+        "zone_touches": 2933,
+        "reversals": 1574,
+        "hit_rate": 0.5367,
+        "h1_bars": 16546,
+        "atr_pct_p50": 0.2327,
+        "atr_pct_p90": 0.4025,
+        "atr_pct_p97": 0.5637,
+        "placebo_hit_rate": 0.5724
+      },
+      "last_3y": {
+        "zone_touches": 316,
+        "reversals": 152,
+        "hit_rate": 0.481,
+        "h1_bars": 2235,
+        "atr_pct_p50": 0.2249,
+        "atr_pct_p90": 0.3814,
+        "atr_pct_p97": 0.5393,
+        "placebo_hit_rate": 0.4978
+      }
+    },
+    {
+      "session_id": "ldn_ny_overlap",
+      "session_name": "London\u2013New York overlap",
+      "start_utc": 12,
+      "end_utc": 16,
+      "clean_15m_bars": 87756,
+      "median_15m_range_usd_l3": 4.4,
+      "spread_usd_at_build": 0.25,
+      "qualifies_full_at_build": true,
+      "qualifies_last_3y_at_build": true,
+      "full": {
+        "zone_touches": 5709,
+        "reversals": 3487,
+        "hit_rate": 0.6108,
+        "h1_bars": 22062,
+        "atr_pct_p50": 0.2696,
+        "atr_pct_p90": 0.4559,
+        "atr_pct_p97": 0.6461,
+        "placebo_hit_rate": 0.6059
+      },
+      "last_3y": {
+        "zone_touches": 877,
+        "reversals": 502,
+        "hit_rate": 0.5724,
+        "h1_bars": 2977,
+        "atr_pct_p50": 0.2562,
+        "atr_pct_p90": 0.4083,
+        "atr_pct_p97": 0.5667,
+        "placebo_hit_rate": 0.593
+      }
+    },
+    {
+      "session_id": "ny_pm",
+      "session_name": "New York afternoon",
+      "start_utc": 16,
+      "end_utc": 21,
+      "clean_15m_bars": 102158,
+      "median_15m_range_usd_l3": 2.3,
+      "spread_usd_at_build": 0.3,
+      "qualifies_full_at_build": false,
+      "qualifies_last_3y_at_build": false,
+      "full": {
+        "zone_touches": 3121,
+        "reversals": 1546,
+        "hit_rate": 0.4954,
+        "h1_bars": 26366,
+        "atr_pct_p50": 0.279,
+        "atr_pct_p90": 0.4701,
+        "atr_pct_p97": 0.6734,
+        "placebo_hit_rate": 0.498
+      },
+      "last_3y": {
+        "zone_touches": 394,
+        "reversals": 190,
+        "hit_rate": 0.4822,
+        "h1_bars": 3683,
+        "atr_pct_p50": 0.2651,
+        "atr_pct_p90": 0.4165,
+        "atr_pct_p97": 0.5758,
+        "placebo_hit_rate": 0.4996
+      }
+    },
+    {
+      "session_id": "ny_late",
+      "session_name": "New York late / break",
+      "start_utc": 21,
+      "end_utc": 23,
+      "clean_15m_bars": 19349,
+      "median_15m_range_usd_l3": 1.44,
+      "spread_usd_at_build": 0.5,
+      "qualifies_full_at_build": false,
+      "qualifies_last_3y_at_build": false,
+      "full": {
+        "zone_touches": 566,
+        "reversals": 279,
+        "hit_rate": 0.4929,
+        "h1_bars": 5118,
+        "atr_pct_p50": 0.2598,
+        "atr_pct_p90": 0.44,
+        "atr_pct_p97": 0.6294,
+        "placebo_hit_rate": 0.4912
+      },
+      "last_3y": {
+        "zone_touches": 75,
+        "reversals": 35,
+        "hit_rate": 0.4667,
+        "h1_bars": 731,
+        "atr_pct_p50": 0.2451,
+        "atr_pct_p90": 0.4,
+        "atr_pct_p97": 0.5719,
+        "placebo_hit_rate": 0.5249
+      }
+    }
+  ],
+  "frozen": true,
+  "frozen_note": "Gate passed 12 Dec 2026: summary frozen after checks 1-3 and the controlled change test."
+}

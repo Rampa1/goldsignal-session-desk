@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoldSignal Session Desk</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>GoldSignal Session Desk</h1>
+      <p class="sub">Plan for the trading day opening 23:00 UTC · decision by 22:45 London · XAU/USD, paper trading only</p>
+    </div>
+    <div class="top-actions">
+      <span id="clock" class="muted"></span>
+      <button id="refresh" type="button">Refresh all sources</button>
+    </div>
+  </header>
+
+  <p class="disclaimer"><strong>AI can make mistakes; a person makes the final decision.</strong>
+    The desk is fictional; spreads and risk figures in the Sheet are fictional. The Head of Trading Operations approves or refuses the plan.</p>
+
+  <div id="banners" aria-live="polite"></div>
+
+  <main>
+    <section class="card" aria-labelledby="live-h">
+      <h2 id="live-h">Live market</h2>
+      <div id="live" class="live-grid"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="plan-h">
+      <h2 id="plan-h">Sessions</h2>
+      <div class="table-wrap"><table id="sessions" class="sessions"></table></div>
+      <p class="note" id="plan-note"></p>
+    </section>
+
+    <section class="card" aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask about the plan</h2>
+      <form id="ask-form">
+        <label for="question" class="muted">The answer is written by Claude Opus 5.5 from the computed results only (no raw data). Questions about entries, direction, news, compliance or capital are outside the tool.</label>
+        <textarea id="question" rows="3" maxlength="1000" placeholder="e.g. Why is the London–New York overlap at this level tonight?"></textarea>
+        <div class="row"><button type="submit" id="ask-btn">Ask</button><span id="ask-status" class="muted"></span></div>
+      </form>
+      <div id="answer"></div>
+    </section>
+
+    <section class="card" aria-labelledby="log-h">
+      <h2 id="log-h">Change log (rule 7)</h2>
+      <div class="table-wrap"><table id="changelog" class="small"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="src-h">
+      <h2 id="src-h">Sources and limits</h2>
+      <table id="sources" class="small"></table>
+      <ul class="limits">
+        <li>Big data: <em>XAU/USD Gold Price Historical Data (2004–2026)</em>, novandraanugrah, Kaggle, CC0. 489,044 clean 15-minute bars, 11 Jun 2004 – 30 Jan 2026. Original price source not named by the uploader.</li>
+        <li>The <strong>session reversal rate</strong> is not evidence that the zones predict reversals: in a placebo check, random price levels scored as high or higher. It describes how the desk's outcome rule behaves in each session.</li>
+        <li>Live data: Twelve Data, XAU/USD 1-hour bars and quote. Market state is decided by the New York clock, because the feed keeps quoting at weekends.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="muted">GoldSignal Session Desk · BDAIB final project · not investment advice</footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

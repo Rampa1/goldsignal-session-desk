@@ -1,0 +1,201 @@
+// GoldSignal Session Desk page. Reads three sources at every refresh and every question:
+// the Google Sheet (published CSV), the frozen summary JSON, and the Worker's live block.
+// Every figure is shown with its source and time. No key is used or held here.
+import { CONFIG } from "./config.js";
+import { parseCsv } from "./csv.js";
+
+const $ = (id) => document.getElementById(id);
+const state = { sheet: null, summary: null, live: null, changelog: null };
+
+// ---------- small helpers ----------
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else if (k === "title") el.title = v; else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const num = (s) => { if (s == null || String(s).trim() === "") return null; const x = Number(String(s).replace(/[^0-9.\-]/g, "")); return Number.isFinite(x) ? x : null; };
+const fmtUtc = (iso) => { if (!iso) return "—"; const d = new Date(iso); return d.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC"; };
+const fmtLondon = (d) => d.toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" }) + " London";
+const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const pct = (x, k = 3) => (x == null ? "—" : `${x.toFixed(k)} %`);
+const gbp = (x) => (x == null ? "—" : `£${x.toLocaleString("en-GB")}`);
+const truthy = (s) => /^(true|yes|1)$/i.test(String(s || "").trim());
+
+async function getText(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.text();
+}
+
+// ---------- loading ----------
+async function loadAll() {
+  $("refresh").disabled = true;
+  const t = () => new Date().toISOString();
+  const tasks = {
+    sheet: CONFIG.SHEET_SESSIONS_CSV
+      ? getText(CONFIG.SHEET_SESSIONS_CSV).then((x) => ({ rows: parseCsv(x), read_utc: t() }))
+      : Promise.reject(new Error("Sheet link not configured")),
+    changelog: CONFIG.SHEET_CHANGELOG_CSV
+      ? getText(CONFIG.SHEET_CHANGELOG_CSV).then((x) => ({ rows: parseCsv(x), read_utc: t() }))
+      : Promise.reject(new Error("change_log link not configured")),
+    summary: getText(CONFIG.SUMMARY_URL).then((x) => ({ ...JSON.parse(x), read_utc: t() })),
+    live: CONFIG.WORKER_URL
+      ? getText(`${CONFIG.WORKER_URL}/live`).then((x) => ({ ...JSON.parse(x), read_utc: t() }))
+      : Promise.reject(new Error("Worker link not configured")),
+  };
+  const keys = Object.keys(tasks);
+  const res = await Promise.allSettled(Object.values(tasks));
+  keys.forEach((k, i) => { state[k] = res[i].status === "fulfilled" ? res[i].value : { error: res[i].reason.message, read_utc: t() }; });
+  render();
+  $("refresh").disabled = false;
+}
+
+// ---------- rendering ----------
+function render() {
+  renderBanners(); renderLive(); renderSessions(); renderChangelog(); renderSources();
+}
+
+function rehearsalCells() {
+  const rows = (state.sheet && state.sheet.rows) || [];
+  return rows.flatMap((r) => ["live_override", "risk_budget_override"].filter((c) => (r[c] || "").trim()).map((c) => `${r.session_id}.${c} = "${r[c]}"`));
+}
+
+function renderBanners() {
+  const b = $("banners"); b.replaceChildren();
+  const cells = rehearsalCells();
+  if (cells.length) b.append(h("div", { class: "banner warn" }, h("strong", {}, "Rehearsal values are filled: "), cells.join("; "),
+    ". Any answer that uses them is a rehearsal. Clear them, and log the clearing in change_log, before the real decision (rule 7)."));
+  const L = state.live;
+  if (L && !L.error && L.status !== "ok") b.append(h("div", { class: "banner bad" }, h("strong", {}, `Live feed ${L.status}: `), L.status_reason,
+    ". Under rule 3 every session is Stand aside.", L.quote && L.quote.last_quote_utc ? ` Last quote ${fmtUtc(L.quote.last_quote_utc)} (${L.quote.age_minutes} min old).` : ""));
+  for (const k of ["sheet", "summary", "live"]) if (state[k] && state[k].error) b.append(h("div", { class: "banner bad" }, h("strong", {}, `${k} not read: `), state[k].error));
+}
+
+function stat(k, v, src) { return h("div", { class: "stat" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), h("span", { class: "src" }, src)); }
+
+function renderLive() {
+  const el = $("live"); el.replaceChildren();
+  const L = state.live;
+  if (!L || L.error) { el.append(h("p", { class: "muted" }, `Live data not available: ${L ? L.error : "loading"}. Every session is Stand aside until it is.`)); return; }
+  const cls = L.status === "ok" ? "ok" : L.status === "closed" ? "warn" : "bad";
+  el.append(
+    stat("Feed status", h("span", { class: `badge ${cls}` }, L.status), `${L.new_york_time || ""} · checked ${fmtUtc(L.computed_utc)}`),
+    stat("ATR(H1) % of price", pct(L.atr_h1_pct), `Twelve Data 1h · bar opening ${fmtUtc(L.atr_bar_open_utc)} · Wilder 14`),
+    stat("ATR(H1) in USD", L.atr_h1_usd == null ? "—" : `$${L.atr_h1_usd.toFixed(2)}`, `Twelve Data 1h · bar opening ${fmtUtc(L.atr_bar_open_utc)}`),
+    stat("Last quote", L.quote ? `$${L.quote.price.toLocaleString("en-GB", { minimumFractionDigits: 2 })}` : "—",
+      L.quote ? `Twelve Data quote · ${fmtUtc(L.quote.last_quote_utc)} · ${L.quote.age_minutes} min old` : "Twelve Data quote"),
+    stat("Newest closed bar", fmtUtc(L.newest_closed_bar_close_utc), `${L.newest_bar_age_open_minutes ?? "—"} min of open market ago (limit 120)`),
+  );
+}
+
+function summaryRow(sid) {
+  const S = state.summary; if (!S || S.error) return null;
+  const x = S.sessions.find((s) => s.session_id === sid); if (!x) return null;
+  return { ...x, h: x[S.policy_history || "full"] };
+}
+
+function liveBand(atr, p90, p97) {
+  if (atr == null || p90 == null) return ["—", ""];
+  if (atr > p97) return ["above P97", "bad"];
+  if (atr > p90) return ["above P90", "warn"];
+  return ["at or below P90", "ok"];
+}
+
+function renderSessions() {
+  const t = $("sessions"); t.replaceChildren();
+  const S = state.summary, Sh = state.sheet, L = state.live;
+  const sheetSrc = Sh && !Sh.error ? `Sheet · read ${fmtUtc(Sh.read_utc)}` : "Sheet · not read";
+  const sumSrc = S && !S.error ? `Summary v${S.summary_version} · ${S.policy_history} history · built ${fmtUtc(S.built_utc)}` : "Summary · not read";
+  const liveSrc = L && !L.error ? `Twelve Data · ${fmtUtc(L.atr_bar_open_utc)}` : "Live · not read";
+  t.append(h("thead", {},
+    h("tr", { class: "group" }, h("th", {}, ""), h("th", { colspan: 5 }, sheetSrc), h("th", { colspan: 5 }, sumSrc), h("th", {}, liveSrc), h("th", { colspan: 2 }, sheetSrc)),
+    h("tr", {}, ...["Session (UTC)", "Enabled", "Risk full", "Min rate", "Spread", "Reversal rate*", "Placebo", "ATR% P90", "ATR% P97", "Typical range", "Live ATR% vs P90/P97", "Notes", "Overrides"]
+      .map((c, i) => h("th", { class: [2, 3, 4, 5, 6, 7, 8, 9].includes(i) ? "n" : null }, c)))));
+  const tb = h("tbody");
+  const ids = (Sh && Sh.rows && Sh.rows.length ? Sh.rows.map((r) => r.session_id) : (S && S.sessions ? S.sessions.map((s) => s.session_id) : []));
+  for (const sid of ids) {
+    const r = (Sh && Sh.rows && Sh.rows.find((x) => x.session_id === sid)) || {};
+    const s = summaryRow(sid);
+    const en = r.enabled == null ? null : truthy(r.enabled);
+    const [band, cls] = liveBand(L && L.atr_h1_pct, s && s.h.atr_pct_p90, s && s.h.atr_pct_p97);
+    const ov = ["live_override", "risk_budget_override"].filter((c) => (r[c] || "").trim()).map((c) => `${c}: ${r[c]}`).join("; ");
+    tb.append(h("tr", { class: en === false ? "disabled" : null },
+      h("td", {}, h("strong", {}, r.session_name || (s && s.session_name) || sid), h("br"), h("span", { class: "muted" }, s ? `${String(s.start_utc).padStart(2, "0")}:00–${String(s.end_utc).padStart(2, "0")}:00` : `${r.start_utc || ""}–${r.end_utc || ""}`)),
+      h("td", {}, en == null ? "—" : en ? "yes" : "no"),
+      h("td", { class: "n" }, gbp(num(r.risk_full_gbp))),
+      h("td", { class: "n" }, num(r.min_hit_rate) == null ? "—" : num(r.min_hit_rate).toFixed(2)),
+      h("td", { class: "n" }, num(r.spread_usd) == null ? "—" : `$${num(r.spread_usd).toFixed(2)}`),
+      h("td", { class: "n", title: s ? `${s.h.zone_touches.toLocaleString("en-GB")} zone touches` : null }, s ? s.h.hit_rate.toFixed(3) : "—"),
+      h("td", { class: "n" }, s && s.h.placebo_hit_rate != null ? s.h.placebo_hit_rate.toFixed(3) : "—"),
+      h("td", { class: "n" }, s ? pct(s.h.atr_pct_p90) : "—"),
+      h("td", { class: "n" }, s ? pct(s.h.atr_pct_p97) : "—"),
+      h("td", { class: "n" }, s ? `$${s.median_15m_range_usd_l3.toFixed(2)}` : "—"),
+      h("td", {}, cls ? h("span", { class: `badge ${cls}` }, band) : band),
+      h("td", {}, r.notes || ""),
+      h("td", {}, ov),
+    ));
+  }
+  t.append(tb);
+  $("plan-note").textContent = "* Session reversal rate under the desk's rule (zone touches that moved 1 × ATR away before failing). Random price levels scored as high or higher (placebo column), so it describes the session, not the zones. Typical range: median 15-minute High−Low, Feb 2023–Jan 2026. The plan column (Trade full / reduced / Stand aside and the £10,000 split) is added when the policy engine is connected.";
+}
+
+function renderChangelog() {
+  const t = $("changelog"); t.replaceChildren();
+  const C = state.changelog;
+  if (!C || C.error) { t.append(h("tbody", {}, h("tr", {}, h("td", { class: "muted" }, `change_log not read: ${C ? C.error : "loading"}`)))); return; }
+  const cols = ["change_date", "session_id", "field", "old_value", "new_value", "reason", "changed_by", "approved_by"];
+  t.append(h("thead", {}, h("tr", {}, cols.map((c) => h("th", {}, c)))),
+    h("tbody", {}, C.rows.slice(-10).reverse().map((r) => h("tr", {}, cols.map((c) => h("td", {}, r[c] || ""))))));
+  t.append(h("caption", { class: "muted" }, `Last 10 entries · Sheet change_log tab · read ${fmtUtc(C.read_utc)}`));
+}
+
+function renderSources() {
+  const t = $("sources"); t.replaceChildren();
+  const row = (name, what, s, when) => h("tr", {}, h("td", {}, name), h("td", {}, what),
+    h("td", {}, s && !s.error ? h("span", { class: "badge ok" }, "read") : h("span", { class: "badge bad" }, s ? s.error : "loading")), h("td", {}, when));
+  t.append(h("thead", {}, h("tr", {}, ["Source", "Provides", "Status", "Time"].map((c) => h("th", {}, c)))),
+    h("tbody", {},
+      row("Google Sheet · sessions", "risk, thresholds, spreads, notes, rehearsal columns", state.sheet, state.sheet ? `read ${fmtUtc(state.sheet.read_utc)}` : ""),
+      row("Google Sheet · change_log", "threshold changes and approvals (rule 7)", state.changelog, state.changelog ? `read ${fmtUtc(state.changelog.read_utc)}` : ""),
+      row("session_summary.json", "reversal rates, ATR% P90/P97, typical range (frozen)", state.summary, state.summary && !state.summary.error ? `built ${fmtUtc(state.summary.built_utc)}` : ""),
+      row("Worker → Twelve Data", "live ATR(H1) %, quote, market state", state.live, state.live && !state.live.error ? `computed ${fmtUtc(state.live.computed_utc)} (cache ${state.live.cache})` : ""),
+    ));
+}
+
+// ---------- asking ----------
+async function ask(ev) {
+  ev.preventDefault();
+  const q = $("question").value.trim(); if (!q) return;
+  const out = $("answer"); out.replaceChildren();
+  if (!CONFIG.WORKER_URL) { out.append(h("p", { class: "muted" }, "Worker link not configured.")); return; }
+  $("ask-btn").disabled = true; $("ask-status").textContent = "Reading all sources and asking Claude…";
+  loadAll(); // the page re-reads every source at every question
+  try {
+    const r = await fetch(`${CONFIG.WORKER_URL}/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    const u = j.usage || {};
+    out.append(
+      h("div", { class: "ans" }, j.answer),
+      h("p", { class: "src" }, `${j.model} · ${fmtUtc(j.facts_sent.asked_utc)} · ${u.input_tokens ?? 0} in / ${u.output_tokens ?? 0} out tokens`,
+        u.cache_read_input_tokens ? ` (${u.cache_read_input_tokens} cached)` : "", ` · est. $${j.cost_usd_estimate.toFixed(4)}`,
+        j.facts_sent.rehearsal ? " · REHEARSAL" : "", j.truncated ? " · answer cut at the token limit" : ""),
+      h("details", {}, h("summary", {}, "Exactly what the model was given (computed results, no raw rows)"), h("pre", {}, JSON.stringify(j.facts_sent, null, 2))),
+    );
+  } catch (e) {
+    out.append(h("p", { class: "banner bad" }, `No answer: ${e.message}`));
+  } finally {
+    $("ask-btn").disabled = false; $("ask-status").textContent = "";
+  }
+}
+
+// ---------- start ----------
+function tick() { $("clock").textContent = fmtLondon(new Date()); }
+$("refresh").addEventListener("click", loadAll);
+$("ask-form").addEventListener("submit", ask);
+tick(); setInterval(tick, 30000);
+loadAll();

@@ -1,0 +1,20 @@
+# Raw data is never committed (rule 5)
+data/raw/
+*.zip
+
+# Secrets: local Worker dev keys (rule 2)
+worker/.dev.vars
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Node / Wrangler
+node_modules/
+worker/.wrangler/
+
+# Brief, proposal and tutor feedback stay local (not published)
+reference/

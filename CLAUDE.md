@@ -1,0 +1,128 @@
+# GoldSignal Session Desk: Final Project
+
+Read this file first in every session. The full brief and the tutor's feedback are in `reference/`.
+
+**Deadline: 23:59 Thursday 17 December 2026.** The work is planned one day at a time (see "Day plan").
+
+## Hard rules
+
+1. **Never touch the existing GoldSignal Portal** (a separate claude.ai artifact). This project is a new, separate tool. Portal ideas or code may be copied in; nothing is ever sent back to it.
+2. **No key in any file in this repository, or in any page source.** The Twelve Data key and the Anthropic key live only as Cloudflare Worker secrets (`npx wrangler secret put ...`). Local development keys go in `worker/.dev.vars`, which is git-ignored. Check `git diff --cached` for anything key-like before every commit.
+3. **Never cut rows to make a tool cope.** Work on the full 15-minute file. Every deliberate filter is a preparation step, logged with row counts and totals before and after.
+4. **Code computes, the model explains.** The page and the Worker fetch data and apply the policy in code. Claude Opus 5.5 receives only the computed results plus the policy text, never raw rows.
+5. **The raw data is never committed** (the 1-minute file alone is 348 MB). `data/raw/` is git-ignored.
+6. This is Windows with PowerShell. Use PowerShell syntax in commands and `py` (or `python`) for Python.
+
+## The project in one breath
+
+A decision-support page on GitHub Pages for the **Head of Trading Operations** of a typical small UK proprietary trading desk. The desk is fictional and trades gold (XAU/USD) scalps on paper only. By **22:45 London time each evening**, the page recommends a plan for the trading day that opens at 23:00 UTC. For each of 7 trading sessions it says **Trade full / Trade reduced (half size) / Stand aside**, and it splits a **£10,000 daily risk budget** between them. A person makes the final decision.
+
+## Units: 7 sessions (Sheet rows)
+
+Fixed UTC windows; the start is inclusive and the end exclusive. A bar is assigned by its UTC open time.
+
+| session_id | UTC window | risk_full_gbp | Clean 15-min bars |
+|---|---|---|---|
+| asia_early | 23:00–01:00 | 1000 | 42,917 |
+| tokyo | 01:00–07:00 | 1500 | 128,200 |
+| london_open | 07:00–09:00 | 2000 | 43,518 |
+| london_mid | 09:00–12:00 | 2000 | 65,146 |
+| ldn_ny_overlap | 12:00–16:00 | 3000 | 87,756 |
+| ny_pm | 16:00–21:00 | 1500 | 102,158 |
+| ny_late | 21:00–23:00 | 0 (enabled FALSE; daily break and rollover) | 19,349 |
+| **Total** | | **11,000** | **489,044** |
+
+## Big dataset
+
+- Kaggle: *XAU/USD Gold Price Historical Data (2004–2026)*, uploaded by novandraanugrah. https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024
+- Licence: **CC0: Public Domain**. Original price source: record it if the uploader names one; otherwise state it as a limit.
+- `data/raw/archive.zip` holds 9 CSV files. They are **semicolon-separated**: `Date;Open;High;Low;Close;Volume`, with dates as `YYYY.MM.DD HH:MM`.
+- Main table: `XAU_15m_data.csv`, 494,235 rows, 11 Jun 2004 to 30 Jan 2026.
+- **Time zone (hybrid rule, decided 12 Dec 2026):** server time before 2020-10-25 = New York + 7 h (subtract 7 h, localise to America/New_York, convert to UTC). From 2020-10-25 = UTC+2 with **EU** summer time (localise as Europe/Athens). Evidence (notebook §2): all 354 server-hour-00 bars fall in US/EU DST-mismatch weeks from Oct 2020 onward and are the 18:00 NY reopen, not the break; checked against Twelve Data 1h bars (11 Feb vs 18 Mar 2025). The original "NY + 7 throughout" rule wrongly dropped those 354 bars and mis-timed 8,186 gap-week bars.
+- **Cleaning (preparation steps):** 3a drop bars in New York closed hours (17:00–18:00, Friday after 17:00, Saturday, Sunday before 18:00): **0** under the hybrid rule (kept as a guard). 3b drop the 5,191 flat bars where O=H=L=C. Result: **489,044 rows**. (The old 488,691 = NY+7 rule, 354 closed + 5,190 flat after step 3a.)
+
+## Decision Policy (draft v2; the notebook sets the thresholds)
+
+1. **Who decides, and by when.** The Head of Trading Operations approves or refuses the plan by 22:45 London for the trading day opening at 23:00 UTC. A re-check before a later session may lower its level, never raise it. With no approval, every session is Stand aside.
+2. **The numbers that count.** The metric is ATR(H1) (14-period Wilder) as a % of price, against each session's own history. A **zone reversal** is a touch of an H1 zone from its approach side after which price moves 1 × ATR(H1) away from the zone within the next 48 fifteen-minute bars, before any 15-minute close more than 0.25 × ATR(H1) through it. H1 zones come from confirmed 3/3 fractal swings, as in the portal method. Hit rate = reversals / touches, by the session of the touch, shown as the *session reversal rate under the desk's rule* (the placebo check found no zone edge over random levels; insight register 1). A session qualifies only if its hit rate ≥ `min_hit_rate` and its typical 15-minute range ≥ 4 × `spread_usd`. P90 and P97 are computed over **both** histories: the full file, and the last 3 years (Feb 2023–Jan 2026). The insight register records which one the policy uses.
+3. **The live source.** Twelve Data's live ATR(H1) % against the session's percentiles: ≤ P90, the level stands; > P90, it drops one level; > P97, it is Stand aside. Every session is Stand aside, with the reason and the last quote's time and age shown, if the market is closed (for example at the weekend) or the newest closed H1 bar is more than 2 hours old outside the scheduled daily break.
+4. **Rehearsal columns and notes.** `live_override` takes a number, which replaces live ATR % for that row, or the word `stale`, which simulates a stale feed. `risk_budget_override` replaces `risk_full_gbp`. Every answer that used them is labelled a rehearsal. A note starting `STOP` forces Stand aside; one starting `CAP` limits the row to Trade reduced; any other note is shown but changes nothing. `enabled` FALSE means always Stand aside.
+5. **The limited resource.** £10,000 a day. Trade full takes `risk_full_gbp`; Trade reduced takes half. Sessions are funded in order of hit rate; a tie goes to the lower spread / typical range. A session that does not fit at full size gets half if half fits, otherwise Stand aside, marked "budget used".
+6. **Not covered:** individual entries, position sizing within a session, price direction, unscheduled news (those go to the Head of Trading Operations), and compliance or capital questions (those go to the risk committee).
+7. **Change control** (the Two Sigma lesson). Only the Head of Trading Operations changes thresholds, and the Risk Manager approves. A `change_log` tab records `change_date, session_id, field, old_value, new_value, reason, changed_by, approved_by`. Rehearsal values are cleared after use, and the clearing is logged. The tool warns if a rehearsal cell is still filled when the real decision is asked for.
+
+## Google Sheet
+
+- `sessions` tab, 11 columns: `session_id, session_name, start_utc, end_utc, risk_full_gbp, min_hit_rate (0.50), spread_usd, enabled, notes, live_override, risk_budget_override`. Spreads by session: 0.40, 0.35, 0.30, 0.30, 0.25, 0.30, 0.50. Values are fictional, and the page says so.
+- `change_log` tab, with the columns above.
+- Published to the web as CSV; shared view-only.
+
+## Architecture
+
+- **Page:** GitHub Pages, served from `docs/` on `main`. It reads the Sheet CSV, `docs/data/session_summary.json` and the Worker at every question, and shows the source and timestamp beside every number. It carries the line "AI can make mistakes; a person makes the final decision", and answers out-of-scope questions honestly.
+- **Worker** (Cloudflare, in `worker/`): fetches Twelve Data XAU/USD 1h bars and the quote, with a 60-second cache. It sends the computed results and the policy to the Anthropic API, model **`claude-opus-5-5`** (Claude Opus 5.5). It keeps secrets `TWELVEDATA_API_KEY` and `ANTHROPIC_API_KEY`, and allows CORS only from the github.io origin.
+- **Twelve Data free plan:** 8 credits a minute, 800 a day.
+- **Notebook** (`notebook/analysis.ipynb`): rerunnable end to end, with outputs saved. It writes `docs/data/session_summary.json` and a CSV copy.
+
+## Suggested repository layout
+
+```
+CLAUDE.md
+reference/        brief PDF, feedback PDF, proposal v2 export
+data/raw/         archive.zip and extracted CSVs (git-ignored)
+notebook/         analysis.ipynb, requirements.txt
+docs/             GitHub Pages site: index.html, app.js, data/session_summary.json
+worker/           Cloudflare Worker: src/index.js, wrangler.toml, .dev.vars (git-ignored)
+appendix/         insight register, metric card, checks, change test, test log, AI-use log
+```
+
+## Day plan
+
+- **Sat 12:** the notebook. Load the data, convert to UTC, clean with counts before and after, assign sessions, write the metric card, count zone reversals, build the summary over both histories, write 5+ insights (including the dollar-range trap that misleads at face value), run 3 checks (one independent), and the controlled change test (predict first). Gate: summary frozen.
+- **Sun 13:** create the Sheet. Set up the repo and Pages, the Worker with secrets, and the page reading all sources. Gate: works on another device with no key.
+- **Mon 14:** all 7 policy rules in code, the budget split, the stale/closed handling, the rehearsal warning and the source labels.
+- **Tue 15:** test log of 8 questions (see the brief), including rehearsal runs with both override columns, a `stale` run, a live number checked in a browser, a big-data figure recomputed another way, cost per answer, and question counts.
+- **Wed 16:** deck (a title plus 6–8 slides, DataStory steps), technical appendix, memo (500–700 words, 2+ public sources).
+- **Thu 17:** case study (SEC v Two Sigma: press release 2025-15, 16 Jan 2025, second body paragraph; order https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf, quote the paragraph). Handover note. Submit.
+
+## Progress (resume here)
+
+**Sat 12 Dec, session 1, paused mid-Day-1.**
+
+Done:
+- Folders created; reference files moved into `reference/`; `archive.zip` and its 9 CSVs in `data/raw/`. `.gitignore` written. `.venv` (Python 3.13, pandas 3.0) set up from `notebook/requirements.txt`. No git repo yet, nothing committed.
+- `notebook/analysis.ipynb` §1–7 runs end to end, outputs saved: load, hybrid UTC conversion with evidence (incl. Twelve Data cross-check), cleaning log, sessions, metric card + H1 ATR, re-check of the proposal figures, zone reversals + qualification test.
+- The notebook is generated by `notebook/tools/build_analysis_nb.py` (run: `.\.venv\Scripts\python.exe notebook\tools\build_analysis_nb.py notebook\analysis.ipynb`, then from `notebook\`: `..\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace analysis.ipynb`). Edit the generator and regenerate, or edit the notebook directly and stop using the generator; don't mix the two.
+
+Decisions made by the user (12 Dec):
+- Clock rule: **hybrid** (see Big dataset).
+- Zones: 3/3 strict fractal on H1; band = body edge to wick extreme; confirmed at close of 3rd bar after the swing; **first touch only**, zone expires 120 H1 bars after going live; ATR from the last closed H1 bar; outcome window = touch bar + 47; reversal and failure in the same bar = failure.
+- Typical range = **median 15-min High−Low over the last 3 years** (Feb 2023–Jan 2026).
+
+Results so far (hit rate full / last 3 yrs): asia_early 0.482/0.466, tokyo 0.493/0.492, london_open 0.501/0.520, london_mid 0.537/0.481, ldn_ny_overlap 0.611/0.572, ny_pm 0.495/0.482, ny_late 0.493/0.467. 20,768 touches. Range test fails only ny_late ($1.44 < $2.00). Qualify: full = london_open, london_mid, overlap; last 3 years = london_open, overlap. Support 0.560 vs resistance 0.504.
+
+**Sat 12 Dec, session 2.** Notebook §8 (P90/P97) and §9 (writes `docs/data/session_summary.json` + `.csv`, version 1.0, `policy_history` still null) added via the generator; full run takes about 20 s.
+- ATR% P90 / P97, full: 0.40–0.47 / 0.56–0.67; last 3 yrs: 0.38–0.42 / 0.54–0.58 (lower, because ATR% was quiet in 2017–19 and 2023). 2026 median ATR% 0.44; last bar in file (30 Jan 2026) 2.18%.
+- Live check, 12 Dec 2026 via Twelve Data: ATR% ≈ 0.52 (Fri 11 Dec, 21:00 UTC), above every session's P90 in both histories and below every P97 → today's policy would drop every session one level.
+- **Twelve Data feed facts for the Worker (Day 2):** the 1h clock is UTC+11 in Dec (Australia/Sydney-like; the NY 17:00 break shows as a near-flat 09:00 bar, not a missing one). Over the weekend Twelve Data keeps printing near-flat synthetic bars (range ≈ $0.2), so the "newest bar > 2 h old" test will NOT detect a closed market: detect the weekend/break by the clock in code, and drop flat/closed-hour bars before computing ATR, as the notebook does.
+
+- **Decision (12 Dec): policy history = FULL file** (hit rates and ATR% P90/P97). `policy_history: "full"` in the JSON.
+- §10 change test min_hit_rate 0.50→0.55 (prediction written first): full history qualifies {london_open, london_mid, overlap} → {overlap}; committed £7,000 → £3,000. **Both predictions matched.**
+- §11 Check 1 (independent): ATR% percentiles recomputed from `XAU_1h_data.csv` agree within 0.0013 pp; 98.86% of common hours have identical H/L/C. Check 2: hand-worked touch (overlap, resistance, 7 Jan 2025 13:45 UTC, reversal) printed with server times.
+
+- §11 Check 3 placebo (method approved; touch loop refactored into `run_touches`, real counts unchanged at 20,768): zones shifted 1–3 ATR, 5 seeds. **Placebo hit rate is HIGHER than real**: all sessions 0.563 vs real 0.532. Full history, real − placebo: overlap +0.005 (0.8 SE), ny_pm −0.003, ny_late +0.002, london_mid −0.036, london_open −0.074, tokyo −0.038, asia_early −0.029. Session ordering in the placebo is the same (overlap 0.606 highest). So hit rate measures how the outcome rule behaves in each session, not zone skill.
+- **Decision (12 Dec): keep hit rate as rule 2's qualifier, relabelled "session reversal rate under the desk's rule", and disclose the placebo result** on the page, memo and deck. Zone definition NOT changed afterwards (no data snooping).
+- `appendix/insight_register.md` written: 7 insights (1 placebo/lead, 2 dollar-range trap, 3 clock rule, 4 history choice/london_mid, 5 support vs resistance, 6 live ATR above every P90, 7 Twelve Data weekend filler bars).
+- §12 freezes the summary: `docs/data/session_summary.json` v1.0, `frozen: true`, `policy_history: "full"`, `hit_rate_label`, `hit_rate_limit`, placebo rate per session. 48 cells, clean run (no errors/warnings). Note `built_utc` changes on every rerun; the figures do not.
+
+**Day 1 gate PASSED (12 Dec): summary frozen.** Any figure change from now = new `summary_version` + reason.
+
+Next: **Day 2 (Sun 13)**: Sheet (`sessions` + `change_log` tabs), git repo + GitHub Pages from `docs/`, Worker with secrets, page reading all three sources. Worker must apply the feed facts above (clock-based closed-market test; drop flat/closed-hour bars before ATR). Page must show the hit-rate label and placebo limit.
+
+## Open items
+
+- The Anthropic API price for `claude-opus-5-5`: check it on the day of testing and record it with the date.
+- Twelve Data's terms on displaying data on a public page.
+- The paragraph number in the SEC order.
+- The brief's "sixth part" (the PDF lists five).
+- The original price source behind the Kaggle file.

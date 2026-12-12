@@ -1,0 +1,19 @@
+# Cloudflare Worker for the GoldSignal Session Desk. No keys here (hard rule 2):
+#   npx wrangler secret put TWELVEDATA_API_KEY
+#   npx wrangler secret put ANTHROPIC_API_KEY
+# Local development keys go in worker/.dev.vars (git-ignored).
+name = "goldsignal-session-desk"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGINS = "https://rampa1.github.io"
+SUMMARY_URL = "https://rampa1.github.io/goldsignal-session-desk/data/session_summary.json"
+SHEET_SESSIONS_CSV_URL = ""
+# Claude Opus 5.5 list prices, USD per million tokens. Re-check on the day of testing and update the note.
+PRICE_INPUT_PER_MTOK = "4.00"
+PRICE_OUTPUT_PER_MTOK = "20.00"
+PRICE_CACHE_WRITE_PER_MTOK = "5.00"
+PRICE_CACHE_READ_PER_MTOK = "0.20"
+MODEL_PRICE_NOTE = "claude-opus-5-5 at $4 in / $20 out / $5 cache write / $0.20 cache read per MTok (Anthropic list price as cached 3 Nov 2026; to be re-checked on the test day)"

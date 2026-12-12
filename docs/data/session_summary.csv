@@ -1,0 +1,8 @@
+session_id,session_name,start_utc,end_utc,clean_15m_bars,median_15m_range_usd_l3,spread_usd_at_build,qualifies_full_at_build,qualifies_last_3y_at_build,full_zone_touches,full_reversals,full_hit_rate,full_h1_bars,full_atr_pct_p50,full_atr_pct_p90,full_atr_pct_p97,full_placebo_hit_rate,last_3y_zone_touches,last_3y_reversals,last_3y_hit_rate,last_3y_h1_bars,last_3y_atr_pct_p50,last_3y_atr_pct_p90,last_3y_atr_pct_p97,last_3y_placebo_hit_rate
+asia_early,Asia early,23,1,42917,1.73,0.4,False,False,1590,767,0.4824,10903,0.253,0.4321,0.6189,0.5118,193,90,0.4663,1487,0.2343,0.3969,0.5586,0.5704
+tokyo,Tokyo,1,7,128200,2.25,0.35,False,False,4917,2424,0.493,32840,0.2361,0.4056,0.573,0.5315,716,352,0.4916,4454,0.2276,0.4044,0.555,0.5141
+london_open,London open,7,9,43518,2.8,0.3,True,True,1932,967,0.5005,11025,0.2304,0.3985,0.56,0.5749,256,133,0.5195,1488,0.2256,0.3897,0.5471,0.5246
+london_mid,London mid-morning,9,12,65146,2.47,0.3,True,False,2933,1574,0.5367,16546,0.2327,0.4025,0.5637,0.5724,316,152,0.481,2235,0.2249,0.3814,0.5393,0.4978
+ldn_ny_overlap,London–New York overlap,12,16,87756,4.4,0.25,True,True,5709,3487,0.6108,22062,0.2696,0.4559,0.6461,0.6059,877,502,0.5724,2977,0.2562,0.4083,0.5667,0.593
+ny_pm,New York afternoon,16,21,102158,2.3,0.3,False,False,3121,1546,0.4954,26366,0.279,0.4701,0.6734,0.498,394,190,0.4822,3683,0.2651,0.4165,0.5758,0.4996
+ny_late,New York late / break,21,23,19349,1.44,0.5,False,False,566,279,0.4929,5118,0.2598,0.44,0.6294,0.4912,75,35,0.4667,731,0.2451,0.4,0.5719,0.5249

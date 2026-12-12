@@ -1,0 +1,157 @@
+// GoldSignal Session Desk Worker.
+//   GET  /health  -> liveness
+//   GET  /live    -> live ATR(H1) % block from Twelve Data (60 s cache; 10 min while the market is closed)
+//   POST /ask     -> {question} : reads Sheet + summary + live, sends the computed results and the policy to Claude
+// Secrets (never in this repository): TWELVEDATA_API_KEY, ANTHROPIC_API_KEY  ->  npx wrangler secret put <NAME>
+
+import Anthropic from "@anthropic-ai/sdk";
+import { buildLive } from "./market.js";
+import { SYSTEM_PROMPT } from "./prompt.js";
+import { parseCsv } from "./csv.js";
+
+const TD = "https://api.twelvedata.com";
+const MODEL = "claude-opus-5-5";
+const memo = new Map(); // per-isolate cache: key -> {expires, value}
+
+export default {
+  async fetch(request, env, ctx) {
+    const origin = request.headers.get("Origin") || "";
+    const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const corsOk = allowed.includes(origin);
+    const headers = {
+      "content-type": "application/json; charset=utf-8",
+      ...(corsOk ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {}),
+    };
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: corsOk ? 204 : 403, headers: corsOk ? {
+        ...headers, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", "Access-Control-Max-Age": "86400",
+      } : {} });
+    }
+    const url = new URL(request.url);
+    const reply = (obj, status = 200) => new Response(JSON.stringify(obj, null, 2), { status, headers });
+    try {
+      if (url.pathname === "/health") return reply({ ok: true, time_utc: new Date().toISOString() });
+      if (url.pathname === "/live" && request.method === "GET") return reply(await getLive(env));
+      if (url.pathname === "/ask" && request.method === "POST") {
+        // Browsers send Origin; the Anthropic call is only made for the desk's own page.
+        if (!corsOk) return reply({ error: "origin not allowed" }, 403);
+        return reply(await ask(request, env));
+      }
+      return reply({ error: "not found" }, 404);
+    } catch (e) {
+      return reply({ error: String(e && e.message ? e.message : e) }, 500);
+    }
+  },
+};
+
+async function cached(key, fn) {
+  const hit = memo.get(key);
+  if (hit && hit.expires > Date.now()) return { ...hit.value, cache: "hit" };
+  const { value, ttl } = await fn();
+  memo.set(key, { expires: Date.now() + ttl * 1000, value });
+  return { ...value, cache: "miss" };
+}
+
+async function tdJson(path, params, env) {
+  const q = new URLSearchParams({ ...params, apikey: env.TWELVEDATA_API_KEY });
+  const r = await fetch(`${TD}/${path}?${q}`);
+  const j = await r.json();
+  if (j.status === "error") throw new Error(`Twelve Data ${path}: ${j.message}`);
+  return j;
+}
+
+// Rule 3 input. 2 Twelve Data credits per refresh (time_series + quote); free plan 8/min, 800/day.
+async function getLive(env) {
+  return cached("live", async () => {
+    const nowMs = Date.now();
+    try {
+      const [ts, quote] = await Promise.all([
+        tdJson("time_series", { symbol: "XAU/USD", interval: "1h", outputsize: "500", timezone: "UTC" }, env),
+        tdJson("quote", { symbol: "XAU/USD" }, env),
+      ]);
+      const live = buildLive({ values: ts.values || [], quote, nowMs });
+      return { value: live, ttl: live.status === "closed" ? 600 : 60 };
+    } catch (e) {
+      // Fail safe: an unreadable feed is treated as stale (every session Stand aside).
+      return { value: { source: "Twelve Data", computed_utc: new Date(nowMs).toISOString(), status: "stale",
+        status_reason: `live feed error: ${e.message}`, atr_h1_pct: null, quote: null }, ttl: 30 };
+    }
+  });
+}
+
+async function getSheet(env) {
+  return cached("sheet", async () => {
+    if (!env.SHEET_SESSIONS_CSV_URL) return { value: { error: "SHEET_SESSIONS_CSV_URL not set", rows: [] }, ttl: 30 };
+    const r = await fetch(env.SHEET_SESSIONS_CSV_URL, { redirect: "follow" });
+    if (!r.ok) throw new Error(`Sheet CSV HTTP ${r.status}`);
+    const rows = parseCsv(await r.text());
+    return { value: { source: "Google Sheet, sessions tab (published CSV)", read_utc: new Date().toISOString(), rows }, ttl: 60 };
+  });
+}
+
+async function getSummary(env) {
+  return cached("summary", async () => {
+    const r = await fetch(env.SUMMARY_URL);
+    if (!r.ok) throw new Error(`summary HTTP ${r.status}`);
+    const s = await r.json();
+    return { value: s, ttl: 300 };
+  });
+}
+
+// Compact the summary to what the policy uses: the policy history per session, plus labels and limits.
+function summaryFacts(s) {
+  const h = s.policy_history || "full";
+  return {
+    source: "docs/data/session_summary.json (frozen notebook output)",
+    summary_version: s.summary_version, built_utc: s.built_utc, policy_history: h,
+    hit_rate_label: s.hit_rate_label, hit_rate_limit: s.hit_rate_limit,
+    sessions: s.sessions.map((x) => ({
+      session_id: x.session_id, zone_touches: x[h].zone_touches, hit_rate: x[h].hit_rate, placebo_hit_rate: x[h].placebo_hit_rate,
+      atr_pct_p90: x[h].atr_pct_p90, atr_pct_p97: x[h].atr_pct_p97, median_15m_range_usd_l3: x.median_15m_range_usd_l3,
+    })),
+  };
+}
+
+async function ask(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const question = String(body.question || "").trim();
+  if (!question) return { error: "empty question" };
+  if (question.length > 1000) return { error: "question longer than 1000 characters" };
+
+  const [sheet, summary, live] = await Promise.all([getSheet(env), getSummary(env), getLive(env)]);
+  const rehearsal = (sheet.rows || []).some((r) => (r.live_override || "").trim() || (r.risk_budget_override || "").trim());
+  const facts = {
+    asked_utc: new Date().toISOString(),
+    sheet: { source: sheet.source, read_utc: sheet.read_utc, rows: sheet.rows },
+    summary: summaryFacts(summary),
+    live,
+    plan: null, // filled by the policy engine (Day 3)
+    rehearsal,
+  };
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const msg = await client.beta.messages.create({
+    model: MODEL,
+    max_tokens: 8000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "medium" },
+    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: `<computed_results>\n${JSON.stringify(facts)}\n</computed_results>\n\nQuestion: ${question}` }],
+  });
+
+  const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+  const u = msg.usage || {};
+  const p = { in: Number(env.PRICE_INPUT_PER_MTOK), out: Number(env.PRICE_OUTPUT_PER_MTOK), cw: Number(env.PRICE_CACHE_WRITE_PER_MTOK), cr: Number(env.PRICE_CACHE_READ_PER_MTOK) };
+  const cost = ((u.input_tokens || 0) * p.in + (u.output_tokens || 0) * p.out + (u.cache_creation_input_tokens || 0) * p.cw + (u.cache_read_input_tokens || 0) * p.cr) / 1e6;
+  return {
+    answer: msg.stop_reason === "refusal" ? "The model declined to answer this question." : text,
+    stop_reason: msg.stop_reason,
+    truncated: msg.stop_reason === "max_tokens",
+    model: msg.model,
+    usage: u,
+    cost_usd_estimate: Math.round(cost * 1e5) / 1e5,
+    price_basis: `${env.MODEL_PRICE_NOTE}`,
+    facts_sent: facts,
+  };
+}

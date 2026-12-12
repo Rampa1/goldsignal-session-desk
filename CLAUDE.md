@@ -132,7 +132,14 @@ Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `doc
 - **live_override "stale" in any row = whole plan stale** (rule 3 for every session), labelled rehearsal.
 - **Re-check = min(level at the 22:45 London decision, level now)** for sessions not yet started; the decision-time level is recomputed from the Twelve Data bars as at 22:45 London (no storage). Started/finished sessions keep the decision-time level.
 
-Next: **Day 3 (Mon 14)**: all 7 policy rules in one shared module (page + Worker), budget split, stale/closed handling, rehearsal warning, plan column on the page, `plan` sent to Claude. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
+**Day 3 done (12 Dec, early):**
+- `docs/js/clock.js` (shared clock: NY closed hours, trading day = 24 h from 23:00 UTC, `isTradingDay` = open at 02:00 UTC, 22:45 London deadline) and `docs/js/policy.js` (`buildPlans` -> `current_day` re-check + `next_day` decision). Order per session: enabled -> qualify (Sheet min_hit_rate/spread vs summary) -> trading day? -> stale (rehearsal "stale" = whole plan) -> ATR vs P90/P97 (live_override number replaces live ATR for that row, even if the feed is stale) -> notes STOP/CAP (uppercase prefix) -> budget in reversal-rate order (tie: spread/range). Re-check = min(22:45 level, now level) for upcoming sessions; started ones keep the 22:45 level.
+- Worker imports the same module; `/live` adds `atr_series` (72 closed bars) and status `break`; `/ask` sends `plan` (series stripped). Prompt updated with the decisions.
+- Page: "Tonight's plan" and "Running trading day: re-check" panels (level, risk, status, reasons, budget bar, approval line, rehearsal warning); inputs table kept below.
+- Tests: `npm test` in worker/ = market + 10 policy scenarios (7,000 calm / 5,000 at 0.42 % / 1,500 at 0.60 % / weekend / Sunday-from-Friday / re-check lowers & never raises / stale rehearsal / override number / risk override / STOP-CAP / min_hit 0.55 -> 3,000 / stale feed / break).
+- Live check: simulated Sunday-noon plan from the real feed (ATR 0.519 %) = london_open, london_mid, overlap all Trade reduced, GBP 3,500. A live `/ask` explained the weekend Stand aside from the reasons (6,065 in / 936 out tokens, est. $0.053).
+
+Next: **Day 4 (Tue 15)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 

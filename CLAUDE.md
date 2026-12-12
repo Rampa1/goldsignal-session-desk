@@ -117,7 +117,14 @@ Results so far (hit rate full / last 3 yrs): asia_early 0.482/0.466, tokyo 0.493
 
 **Day 1 gate PASSED (12 Dec): summary frozen.** Any figure change from now = new `summary_version` + reason.
 
-Next: **Day 2 (Sun 13)**: Sheet (`sessions` + `change_log` tabs), git repo + GitHub Pages from `docs/`, Worker with secrets, page reading all three sources. Worker must apply the feed facts above (clock-based closed-market test; drop flat/closed-hour bars before ATR). Page must show the hit-rate label and placebo limit.
+**Sat 12 Dec, session 3: Day 2 started early.**
+- Repo: https://github.com/Rampa1/goldsignal-session-desk (public, user-approved), Pages from `main` `/docs` → https://rampa1.github.io/goldsignal-session-desk/. `reference/` is git-ignored (decision: tutor feedback not published).
+- Worker (`worker/`): `src/market.js` (NY-clock closed test, open-market-minutes staleness, cleaning, Wilder ATR; `npm test` passes, matches 0.526 % for Fri 11 Dec), `src/index.js` (`/health`, `/live` with 60 s cache / 10 min when closed, `/ask` → Claude `claude-opus-5-5`, effort medium, server-side fallbacks "default", returns usage + cost estimate + `facts_sent`), `src/prompt.js` (system prompt = policy text + answer rules), `src/csv.js`. Twelve Data called with `timezone=UTC`. Quote's `is_market_open` is TRUE at weekends → ignored. Prices in `wrangler.toml` vars ($4/$20/$5/$0.20, cached 3 Nov 2026 – re-check on the test day). Local run verified with key-free `.dev.vars` (CORS refusal, stale fallback, SDK reached).
+- Page (`docs/`): reads Sheet CSV, summary JSON, Worker `/live`; source + time on every figure; rehearsal banner; stale/closed banner; ask box showing model, tokens, cost, and exactly what the model received; change_log table. `docs/js/config.js` holds the public URLs (Worker + Sheet still empty).
+- `sheet/sessions.csv`, `sheet/change_log.csv`: templates to import into the Google Sheet.
+- `plan: null` in `/ask` for now: the policy engine is Day 3 (put it in one shared module used by page and Worker).
+
+Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `docs/js/config.js`). Waiting on the user: (2) user sets the two secrets in their own terminal; (3) user creates the Sheet from the templates, publishes both tabs as CSV and gives the links. Then: fill `config.js` + `SHEET_SESSIONS_CSV_URL`, redeploy, test on another device (gate). Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 

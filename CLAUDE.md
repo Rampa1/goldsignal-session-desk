@@ -155,6 +155,8 @@ Session 5 options, in order: (a) Day 5 work, which needs no market: deck, techni
 - SEC sources read and quoted with locations in `appendix/case_study_sources.md`: order 34-102207 (16 Jan 2025, 13 pp.) ¶2 p.2 (unfettered access, changes "without review or approval"), ¶3 p.2 (Modeler A, 14 live models, Nov 2021-Aug 2023, undetected), ¶4-5 p.3 (no written policies; s.206(2), 206(4), Rule 206(4)-7); press release 2025-15 second paragraph opening quoted; $90m penalty, $165m repaid.
 - Deck: `deck/build_deck.py` -> `deck/deck.html` -> `node deck/print_pdf.mjs` (Edge on port 9333) -> `deck/GoldSignal_Session_Desk_deck.pdf`. Title + 8 slides. Slide 7 screenshot `deck/assets/plan.png` (retake for the Monday plan / after the tests); `deck/assets/live.json` = /live at build.
 
+- Memo: `memo/memo.md` (620-word body, 500-700 required) -> `py memo/build_memo.py` -> `node memo/print_memo.mjs` -> `memo/GoldSignal_memo.pdf` (2 A4 pages). Sources: SEC order + press release, Twelve Data terms, Anthropic pricing, Kaggle. Update the cost line after Monday's tests if the measured per-answer cost differs.
+
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items

@@ -124,7 +124,9 @@ Results so far (hit rate full / last 3 yrs): asia_early 0.482/0.466, tokyo 0.493
 - `sheet/sessions.csv`, `sheet/change_log.csv`: templates to import into the Google Sheet.
 - `plan: null` in `/ask` for now: the policy engine is Day 3 (put it in one shared module used by page and Worker).
 
-Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `docs/js/config.js`). Both secrets set by the user (12 Dec). Sheet `sessions` tab published and wired into page + Worker; first live `/ask` worked (weekend → all Stand aside, quoted sources; 2,218 in / 955 out tokens, 1,806 cache write, est. $0.037). Live ATR 0.5191 % (bar 21:00 UTC Fri 11 Dec, 500-bar window). change_log CSV wired into the page (its published link has a different spreadsheet id from sessions: possibly two separate files; ask). Still needed: the other-device gate test. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
+Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `docs/js/config.js`). Both secrets set by the user (12 Dec). Sheet `sessions` tab published and wired into page + Worker; first live `/ask` worked (weekend → all Stand aside, quoted sources; 2,218 in / 955 out tokens, 1,806 cache write, est. $0.037). Live ATR 0.5191 % (bar 21:00 UTC Fri 11 Dec, 500-bar window). change_log CSV wired into the page (its published link has a different spreadsheet id from sessions: possibly two separate files; ask). **Day 2 gate PASSED (12 Dec): user confirmed the page works on their phone with no key.** Mobile layout added: below 760 px every table becomes labelled cards (each value keeps a "· Sheet / · Summary / · Twelve Data" source label); verified with DevTools device emulation at 360/375/390/430 px (no horizontal overflow). Pages caches CSS/JS for 10 min.
+
+Next: **Day 3 (Mon 14)**: all 7 policy rules in one shared module (page + Worker), budget split, stale/closed handling, rehearsal warning, plan column on the page, `plan` sent to Claude. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
 

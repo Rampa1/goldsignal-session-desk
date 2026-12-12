@@ -259,12 +259,12 @@ slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot: a risk d
 <li><b>Each evening by 22:45 London</b>, approve or refuse the proposed plan; with no approval every session is Stand aside.</li>
 <li><b>Fund only the qualifying sessions</b> ({', '.join(SHORT[s] for s in qual)}), cut one level while live ATR is above P90, as today.</li>
 <li><b>Treat the reversal rate as a session filter, not a trading signal</b>: the zones showed no edge over random levels.</li>
-<li><b>Score it:</b> log each plan and each session's actual range; the pilot passes if cut sessions were more volatile than full ones.</li>
+<li><b>Score it:</b> pass if cut sessions (5 or more) were wider than usual: true in 88 % of 4-week periods since 2006. Plans decided by 22:45, no rehearsal left, every change logged. A fail means review.</li>
 <li><b>Before any real money:</b> set an Anthropic spend limit, keep the page internal or license the feed. No profit edge has been shown.</li>
 </ol>
 <p class="lead"><b>What would reverse this:</b> live ATR above a session's P97 ({min(p97s):.2f}–{max(p97s):.2f} %) stands it aside, and a data refresh
 that moves London open's rate ({SESS['london_open']['full']['hit_rate']:.4f}) below 0.50 drops it from the plan. Either change is applied by the
-policy, not by judgment on the night.</p>""", "Decision Policy rules 1–7 (appendix A5); session summary v1.1"))
+policy, not by judgment on the night.</p>""", "Decision Policy rules 1–7 and pilot scorecard (appendix A5); notebook §13 Part C; session summary v1.1"))
 
 CSS = f"""
 @page {{ size: 1280px 720px; margin: 0; }}

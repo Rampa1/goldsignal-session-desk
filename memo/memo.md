@@ -23,13 +23,14 @@ risk in each session, not which way to trade. We have no evidence that it adds p
 overlap (0.611), London mid-morning (0.537) and London open (0.501). Today's hourly volatility, 0.519 % of price,
 is above every session's 90th percentile, so the policy halves committed risk from £7,000 to £3,500.
 
-**Backtest.** Replaying every trading day from 2006 to January 2026, with thresholds learned only from earlier years,
+**Backtest.** Replaying every trading day from 2006 to January 2026 (thresholds from earlier years only),
 sessions the policy cut turned out 1.7 times as wide as usual, and those it stood aside 2.3 times. The plan put 5.1 %
 of its risk on unusually wide days, against 8.8 % for always trading full. It was still at full size on 40 % of
-those days: a 22:45 reading cannot see later news.
+them: a 22:45 reading cannot see later news.
 
-**Scorecard.** Log each plan and, next day, each session's actual range. The pilot passes if cut sessions were
-more volatile than full ones, every plan was decided by 22:45, and no rehearsal value was left in the Sheet.
+**Scorecard.** Log each plan and each session's actual range. The pilot passes if, given five or more cut sessions,
+their median range exceeded the usual (true in 88 % of four-week periods since 2006), every plan was decided by 22:45,
+no rehearsal value was left, and every change was logged. A fail triggers a review.
 
 ## The alternative explanation we tested
 
@@ -40,9 +41,9 @@ prices behave, not skill in the zones. We keep it as a session filter, and the p
 
 ## What would reverse this
 
-London open's rate is 0.5005, a hair above the minimum; one data refresh could drop it from the plan. Live volatility
-above a session's 97th percentile (0.56–0.67 %) stands it aside. If the scorecard shows cut sessions were no more volatile than full
-ones, the brake is not working and the plan should be refused.
+London open's rate (0.5005) sits a hair above the minimum; one data refresh could drop it. Live volatility
+above a session's 97th percentile (0.56–0.67 %) stands it aside. A second scorecard fail in a row means the brake is not working:
+refuse the plan.
 
 ## The published case: SEC v Two Sigma
 

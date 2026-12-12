@@ -945,11 +945,51 @@ print(f"wide days in these sessions: {len(wide):,}; the plan was at full size on
 """)
 
 md(r"""
+### Part C: what a four-week pilot can show (sets the scorecard ranges)
+
+The pilot runs for four weeks, about 20 trading days. The 20-year replay is cut into consecutive 20-day blocks, and each scorecard measure is computed per block for the three qualifying sessions. That gives the range a working brake produces over four weeks, so the pass lines are set from data, not chosen by hand.
+""")
+code(r"""
+qb = q.merge(days[["key"]].reset_index().rename(columns={"index": "day_i"}), on="key")
+qb["block"] = qb.day_i // 20
+rows = []
+for b, g in qb.groupby("block"):
+    if g.key.nunique() < 20:
+        continue                                   # the last, incomplete block
+    cut, full = g[g.level < 2], g[g.level == 2]
+    rows.append(dict(block=b, start=g.key.min(), n=len(g), n_cut=len(cut),
+                     med_cut=cut.ratio.median() if len(cut) else np.nan,
+                     med_full=full.ratio.median() if len(full) else np.nan,
+                     plan_wide=g.risk_plan[g.wide_day].sum() / g.risk_plan.sum() if g.risk_plan.sum() else np.nan,
+                     full_wide=g.risk_full[g.wide_day].sum() / g.risk_full.sum()))
+B = pd.DataFrame(rows)
+c5 = B[B.n_cut >= 5]
+both = B.dropna(subset=["med_cut", "med_full"])
+fw = B[B.full_wide > 0]
+allcut = B[B.n_cut >= 0.9 * B.n]
+print(f"4-week blocks: {len(B)} | first starts {B.start.min():%d %b %Y}, last {B.start.max():%d %b %Y}")
+print(f"blocks with no cut or stood-aside session-day: {(B.n_cut == 0).sum()}")
+print(f"M1 (judged when >= 5 cut session-days; {len(c5)} blocks): median ratio of cut days "
+      f"P10 {c5.med_cut.quantile(.1):.2f}, P50 {c5.med_cut.median():.2f}, P90 {c5.med_cut.quantile(.9):.2f}; "
+      f"> 1.00 in {(c5.med_cut > 1).mean():.1%}")
+print(f"M2 (blocks with both cut and full days: {len(both)}): cut median > full median in "
+      f"{(both.med_cut > both.med_full).sum()} ({(both.med_cut > both.med_full).mean():.1%})")
+print(f"M3: plan share on wide days <= always-full in {(B.plan_wide <= B.full_wide + 1e-12).sum()} of {len(B)} "
+      f"({(B.plan_wide <= B.full_wide + 1e-12).mean():.1%}); strictly lower in {(fw.plan_wide < fw.full_wide - 1e-12).sum()} "
+      f"of {len(fw)} blocks with a wide day")
+print(f"   plan share P50 {B.plan_wide.median():.3f}, P90 {B.plan_wide.quantile(.9):.3f} | "
+      f"always-full P50 {B.full_wide.median():.3f}, P90 {B.full_wide.quantile(.9):.3f}")
+print(f"blocks like today (>= 90% of session-days cut or aside): {len(allcut)}; their cut-day median ratio "
+      f"P10 {allcut.med_cut.quantile(.1):.2f}, P50 {allcut.med_cut.median():.2f}")
+""")
+
+md(r"""
 ### Reading the backtest (written after the run)
 
 * **Prediction (a): confirmed.** Session-days in the "cut" class had a median realised range of 1.69× the session's usual, and "aside" 2.29×, against 0.88× for "normal". Wide days (above the session's earlier P90) were 4.9 % of normal days, 29.9 % of cut days and 63.4 % of aside days. The order holds in every one of the six sessions.
 * **Prediction (b): confirmed.** The plan puts **5.1 %** of its risk on wide days, against **8.8 %** for always-full, and commits 12 % less risk in total (£31.6m vs £35.9m over 20 years).
 * **Prediction (c): confirmed, and it is the limit.** Of 1,358 wide days in the three sessions, the plan was still at full size on **40.2 %**. A volatility reading at 22:45 cannot see what happens later. The brake works on average but does not remove wide days.
+* **Scorecard ranges (Part C, approved by the user 12 Dec 2026).** Over 200 four-week blocks, a working brake's cut days were wider than usual (M1 > 1.00×) in 88 % of the blocks with at least 5 cut session-days (P10 0.99×, median 1.49×, P90 2.02×); cut days were wider than full days (M2) in 81 % of the 117 blocks with both; and the plan's share of risk on wide days was at or below always-full (M3) in 77 %. So the pilot is judged pass/fail on M1 plus the three process checks, a fail means "review", not "refuse", and M2 and M3 are reported for information. Four weeks cannot prove the brake; 80 of 200 blocks had no cut day at all.
 * **What it does not show.** Nothing here says the plan makes money: no trade rule exists (rule 6), so none was invented.
 * **Data limits found.** The vendor file has two holes: no bars from 13 Sep to 14 Oct 2025, or from 13 to 22 Jan 2026 (also missing from the 1-hour file). The policy treats those decisions as stale (Stand aside). Some years have no "cut" or "aside" days at all (e.g. 2017–18), because those years were calm against earlier history. Qualification uses today's result, not walk-forward.
 """)

@@ -172,7 +172,24 @@ rate describes the session, not zone skill.
 Order applied per session: enabled → qualifies → trading day → stale (rehearsal, then feed) → ATR vs P97/P90 →
 notes → budget.
 
+
+### Pilot scorecard (approved by the user, 12 Dec 2026)
+
+Ranges come from notebook §13 Part C: the 2006 – Jan 2026 replay cut into 200 consecutive 4-week (20 trading-day) blocks, three qualifying sessions.
+
+| # | Measure over the 4-week pilot | Pass line | Use | Historical range in 4-week blocks |
+|---|---|---|---|---|
+| M1 | Median actual range of cut / stood-aside session-days ÷ that session's usual range | ≥ 1.00× (judged only with ≥ 5 cut session-days; otherwise "not testable") | **Pass/fail** | P10 0.99×, median 1.49×, P90 2.02×; passed in 88 % of 66 testable blocks |
+| M2 | Cut-day median range vs full-day median range | Cut > full | Information | 81 % (95 of 117 blocks with both); likely untestable now, as every session is cut |
+| M3 | Plan's share of risk on wide days vs always-full | Plan ≤ always-full | Information | 77 % (154 of 200); often equal, as most blocks cut nothing |
+| M4 | Plan approved or refused by 22:45 London | 100 % of trading days | **Pass/fail** | Rule 1 |
+| M5 | Rehearsal cells left filled after use | 0 | **Pass/fail** | Rules 4, 7 |
+| M6 | Threshold changes logged in `change_log` with approver | 100 % | **Pass/fail** | Rule 7 |
+
+A fail means **review**, not refuse: even a working brake fails M1 in about 1 four-week block in 8. Refuse the plan if M1 fails again in the following review period. 80 of the 200 blocks had no cut day at all.
+
 ---
+
 
 ## A6. Preparation steps (notebook §2–3)
 

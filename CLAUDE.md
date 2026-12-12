@@ -35,7 +35,7 @@ Fixed UTC windows; the start is inclusive and the end exclusive. A bar is assign
 ## Big dataset
 
 - Kaggle: *XAU/USD Gold Price Historical Data (2004–2026)*, uploaded by novandraanugrah. https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024
-- Licence: **CC0: Public Domain**. Original price source: record it if the uploader names one; otherwise state it as a limit.
+- Licence: **CC0: Public Domain**. Original price source: **not named** (checked on Kaggle's dataset record 12 Dec 2026: version 11, last updated 1 May 2026; the description still says "2004 to Feb 2025") → stated as a limit. `archive.zip` downloaded 6 Dec 2026.
 - `data/raw/archive.zip` holds 9 CSV files. They are **semicolon-separated**: `Date;Open;High;Low;Close;Volume`, with dates as `YYYY.MM.DD HH:MM`.
 - Main table: `XAU_15m_data.csv`, 494,235 rows, 11 Jun 2004 to 30 Jan 2026.
 - **Time zone (hybrid rule, decided 12 Dec 2026):** server time before 2020-10-25 = New York + 7 h (subtract 7 h, localise to America/New_York, convert to UTC). From 2020-10-25 = UTC+2 with **EU** summer time (localise as Europe/Athens). Evidence (notebook §2): all 354 server-hour-00 bars fall in US/EU DST-mismatch weeks from Oct 2020 onward and are the 18:00 NY reopen, not the break; checked against Twelve Data 1h bars (11 Feb vs 18 Mar 2025). The original "NY + 7 throughout" rule wrongly dropped those 354 bars and mis-timed 8,186 gap-week bars.
@@ -143,6 +143,8 @@ Worker deployed: https://goldsignal-session-desk.jeynah.workers.dev (set in `doc
 
 **Decision (12 Dec, user): run the Day 4 tests on Monday 14 Dec evening**, when the live ATR is fresh. Start about 20:00 UTC (= London) so all 8 questions, the two rehearsal edits (published CSV can lag ~5 min) and the clearing are done before the 22:45 London deadline; after 22:45 the plan for that day switches to decided/re-check mode. Day 4 prep is done: `appendix/test_log.md` (questions, rehearsal cells, expected answers), `appendix/checks/expected_plan.py` (independent Python policy; run it before each plan question), `appendix/checks/ask.py` (sends + logs), `appendix/checks/independent_recount.py` (stdlib recount, all match). Summary v1.1 (context fields only, no v1.0 figure changed).
 
+Tutor feedback traced comment by comment in `appendix/feedback_trace.md` (12 Dec): 7 of 10 done; still to do: Sheet data dictionary doc (Day 5), handover pointer to change_log (Day 6), Two Sigma quote with paragraph (Day 6).
+
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items
@@ -151,4 +153,3 @@ Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal run
 - Twelve Data's terms on displaying data on a public page.
 - The paragraph number in the SEC order.
 - The brief's "sixth part" (the PDF lists five).
-- The original price source behind the Kaggle file.

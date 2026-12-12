@@ -53,7 +53,7 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 
 ### Limits recorded with these insights
 
-- Original price source behind the Kaggle file not named by the uploader.
+- Original price source behind the Kaggle file not named by the uploader (checked on Kaggle's dataset record, 12 Dec 2026, version 11; licence CC0).
 - The hit rate is a property of the outcome rule by session, not zone skill (insight 1).
 - The last-3-year samples are small (75–877 touches per session).
 - Spreads are fictional Sheet values; the range test depends on them directly.

@@ -1,37 +1,7 @@
-// Market clock, bar cleaning and ATR(H1) %: the same rules as notebook/analysis.ipynb (sections 3 and 5).
+// Live feed: bar cleaning and ATR(H1) %, the same rules as notebook/analysis.ipynb (sections 3 and 5).
 // Pure functions, no network: tested with `node worker/test/market.test.mjs`.
-
-const NY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-});
-const DOW = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-
-export function nyParts(date) {
-  const p = Object.fromEntries(NY.formatToParts(date).map((x) => [x.type, x.value]));
-  return { dow: DOW[p.weekday], hour: Number(p.hour), minute: Number(p.minute), label: `${p.weekday} ${p.hour}:${p.minute} New York` };
-}
-
-// Closed hours (notebook step 3a): 17:00–18:00 NY daily, Friday from 17:00, all Saturday, Sunday before 18:00.
-export function nyClosed(date) {
-  const { dow, hour } = nyParts(date);
-  return hour === 17 || (dow === 5 && hour >= 17) || dow === 6 || (dow === 0 && hour < 18);
-}
-
-export function closedReason(date) {
-  const { dow, hour } = nyParts(date);
-  if (dow === 6 || (dow === 5 && hour >= 17) || (dow === 0 && hour < 18)) return "weekend: market closed from Friday 17:00 to Sunday 18:00 New York";
-  if (hour === 17) return "scheduled daily break, 17:00–18:00 New York";
-  return null;
-}
-
-// Minutes of OPEN market between two instants (5-minute steps). Used for the 2-hour staleness test,
-// so the weekend and the daily break do not count as feed delay.
-export function openMinutesBetween(fromMs, toMs) {
-  const STEP = 5 * 60 * 1000;
-  let n = 0;
-  for (let t = fromMs; t < toMs; t += STEP) if (!nyClosed(new Date(t))) n += 5;
-  return n;
-}
+import { nyClosed, nyParts, marketState, openMinutesBetween } from "../../docs/js/clock.js";
+export { nyClosed, nyParts, marketState, openMinutesBetween };
 
 // Twelve Data time_series rows, timezone=UTC: {datetime: "YYYY-MM-DD HH:MM:SS", open, high, low, close} as strings.
 export function parseBars(values) {
@@ -57,32 +27,43 @@ export function cleanBars(bars, nowMs) {
   return { kept, log };
 }
 
-// Wilder ATR(14) on H1 bars; ATR% = 100 * ATR / close of the same bar.
-export function wilderAtr(bars, n = 14) {
-  if (bars.length < n + 1) return null;
-  const tr = bars.map((b, i) => (i === 0 ? b.h - b.l : Math.max(b.h - b.l, Math.abs(b.h - bars[i - 1].c), Math.abs(b.l - bars[i - 1].c))));
-  let atr = tr.slice(0, n).reduce((a, x) => a + x, 0) / n;
-  for (let i = n; i < tr.length; i++) atr = (atr * (n - 1) + tr[i]) / n;
-  const last = bars[bars.length - 1];
-  return { atr_usd: atr, atr_pct: (100 * atr) / last.c, close: last.c, bar_open_utc: new Date(last.t).toISOString() };
+// Wilder ATR(14) series on H1 bars (null until 14 bars); ATR% = 100 * ATR / close of the same bar.
+export function wilderAtrSeries(bars, n = 14) {
+  const out = [];
+  let atr = null, sum = 0;
+  bars.forEach((b, i) => {
+    const tr = i === 0 ? b.h - b.l : Math.max(b.h - b.l, Math.abs(b.h - bars[i - 1].c), Math.abs(b.l - bars[i - 1].c));
+    if (i < n) { sum += tr; if (i === n - 1) atr = sum / n; }
+    else atr = (atr * (n - 1) + tr) / n;
+    out.push(atr == null ? null : { bar_open_ms: b.t, atr_usd: atr, atr_pct: (100 * atr) / b.c, close: b.c });
+  });
+  return out;
 }
 
-// Build the live block the page and the model see. Rule 3: closed market or a newest closed bar more than
-// 2 hours of open market old -> status "closed" / "stale" (every session Stand aside, applied by the policy code).
+export function wilderAtr(bars, n = 14) {
+  const s = wilderAtrSeries(bars, n);
+  const last = s[s.length - 1];
+  return last ? { atr_usd: last.atr_usd, atr_pct: last.atr_pct, close: last.close, bar_open_utc: new Date(last.bar_open_ms).toISOString() } : null;
+}
+
+// Live block for the page, the policy code and the model.
+// status: "ok" (open), "break" (scheduled NY daily break: plan from the newest closed bar),
+//         "closed" (weekend), "stale" (newest closed bar > 120 open-market minutes old, or feed unreadable).
+// atr_series: the last 72 closed bars' ATR, so a plan can be recomputed as at the 22:45 London decision.
 export function buildLive({ values, quote, nowMs }) {
   const now = new Date(nowMs);
   const { kept, log } = cleanBars(parseBars(values), nowMs);
-  const atr = wilderAtr(kept);
-  const newest = kept[kept.length - 1];
-  const newestCloseMs = newest ? newest.t + 3600e3 : null;
-  const ageOpenMin = newest ? openMinutesBetween(newestCloseMs, nowMs) : null;
-  const reason = closedReason(now);
+  const series = wilderAtrSeries(kept).filter(Boolean);
+  const last = series[series.length - 1];
+  const newestCloseMs = last ? last.bar_open_ms + 3600e3 : null;
+  const ageOpenMin = last ? openMinutesBetween(newestCloseMs, nowMs) : null;
+  const ms = marketState(now);
   const quoteMs = quote && quote.last_quote_at ? Number(quote.last_quote_at) * 1000 : null;
 
-  let status = "ok";
-  let status_reason = null;
-  if (reason) { status = "closed"; status_reason = reason; }
-  else if (!atr) { status = "stale"; status_reason = "not enough clean H1 bars to compute ATR(14)"; }
+  let status = ms === "weekend" ? "closed" : ms === "break" ? "break" : "ok";
+  let status_reason = ms === "weekend" ? "weekend: market closed from Friday 17:00 to Sunday 18:00 New York"
+    : ms === "break" ? "scheduled daily break, 17:00–18:00 New York (the plan uses the newest closed bar)" : null;
+  if (!last) { status = "stale"; status_reason = "not enough clean H1 bars to compute ATR(14)"; }
   else if (ageOpenMin > 120) { status = "stale"; status_reason = `newest closed H1 bar is ${ageOpenMin} minutes of open market old (limit 120)`; }
 
   return {
@@ -90,12 +71,13 @@ export function buildLive({ values, quote, nowMs }) {
     computed_utc: now.toISOString(),
     new_york_time: nyParts(now).label,
     status, status_reason,
-    atr_h1_usd: atr ? round(atr.atr_usd, 4) : null,
-    atr_h1_pct: atr ? round(atr.atr_pct, 4) : null,
-    atr_bar_open_utc: atr ? atr.bar_open_utc : null,
+    atr_h1_usd: last ? round(last.atr_usd, 4) : null,
+    atr_h1_pct: last ? round(last.atr_pct, 4) : null,
+    atr_bar_open_utc: last ? new Date(last.bar_open_ms).toISOString() : null,
     newest_closed_bar_close_utc: newestCloseMs ? new Date(newestCloseMs).toISOString() : null,
     newest_bar_age_open_minutes: ageOpenMin,
     bars: log,
+    atr_series: series.slice(-72).map((x) => ({ close_utc: new Date(x.bar_open_ms + 3600e3).toISOString(), atr_pct: round(x.atr_pct, 4) })),
     quote: quote ? {
       price: round(Number(quote.close), 2),
       last_quote_utc: quoteMs ? new Date(quoteMs).toISOString() : null,

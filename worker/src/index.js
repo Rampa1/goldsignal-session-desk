@@ -8,6 +8,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { buildLive } from "./market.js";
 import { SYSTEM_PROMPT } from "./prompt.js";
 import { parseCsv } from "./csv.js";
+import { buildPlans } from "../../docs/js/policy.js";
 
 const TD = "https://api.twelvedata.com";
 const MODEL = "claude-opus-5-5";
@@ -119,14 +120,17 @@ async function ask(request, env) {
   if (question.length > 1000) return { error: "question longer than 1000 characters" };
 
   const [sheet, summary, live] = await Promise.all([getSheet(env), getSummary(env), getLive(env)]);
-  const rehearsal = (sheet.rows || []).some((r) => (r.live_override || "").trim() || (r.risk_budget_override || "").trim());
+  const nowMs = Date.now();
+  // Rules 1-5 computed in code (docs/js/policy.js, the same module the page uses). The model only explains.
+  const plan = buildPlans({ rows: sheet.rows || [], summary, live, nowMs });
+  const { atr_series, ...liveFacts } = live; // the ATR series is used by the code, not needed by the model
   const facts = {
-    asked_utc: new Date().toISOString(),
+    asked_utc: new Date(nowMs).toISOString(),
     sheet: { source: sheet.source, read_utc: sheet.read_utc, rows: sheet.rows },
     summary: summaryFacts(summary),
-    live,
-    plan: null, // filled by the policy engine (Day 3)
-    rehearsal,
+    live: liveFacts,
+    plan,
+    rehearsal: plan.next_day ? plan.next_day.rehearsal.active : false,
   };
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });

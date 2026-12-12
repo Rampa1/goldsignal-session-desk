@@ -1,7 +1,7 @@
 // Run: node worker/test/market.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nyClosed, closedReason, openMinutesBetween, buildLive, wilderAtr } from "../src/market.js";
+import { nyClosed, marketState, openMinutesBetween, buildLive, wilderAtr } from "../src/market.js";
 
 const U = (s) => new Date(s + "Z");
 // Clock rule (winter, NY = UTC-5)
@@ -15,8 +15,9 @@ assert.equal(nyClosed(U("2026-12-14T23:00:00")), false, "Mon 18:00 NY open");
 // Summer (NY = UTC-4): break is 21:00 UTC
 assert.equal(nyClosed(U("2026-07-14T21:00:00")), true, "summer break 21:00 UTC");
 assert.equal(nyClosed(U("2026-07-14T22:00:00")), false, "summer 22:00 UTC open");
-assert.match(closedReason(U("2026-12-12T15:00:00")), /weekend/);
-assert.match(closedReason(U("2026-12-14T22:30:00")), /daily break/);
+assert.equal(marketState(U("2026-12-12T15:00:00")), "weekend");
+assert.equal(marketState(U("2026-12-14T22:30:00")), "break");
+assert.equal(marketState(U("2026-12-14T23:30:00")), null);
 // Open-market minutes skip the weekend: Fri 21:00 UTC -> Sun 23:30 UTC = 60 (Fri 16-17 NY) + 30 = 90
 assert.equal(openMinutesBetween(U("2026-12-11T21:00:00").getTime(), U("2026-12-13T23:30:00").getTime()), 90);
 
@@ -37,3 +38,8 @@ const mon2 = buildLive({ values: fx.values, quote: null, nowMs: U("2026-12-14T01
 assert.equal(mon2.status, "stale");
 assert.equal(wilderAtr([]), null);
 console.log("market.test: all assertions passed", { atr_pct: live.atr_h1_pct, atr_usd: live.atr_h1_usd });
+// Daily break: status "break" (not closed, not stale), ATR series present
+const brk = buildLive({ values: fx.values, quote: null, nowMs: U("2026-12-10T22:30:00").getTime() });
+assert.equal(brk.status, "break");
+assert.ok(brk.atr_series.length > 0 && brk.atr_series.every((x) => x.close_utc && x.atr_pct > 0));
+console.log("market.test: break checks passed");

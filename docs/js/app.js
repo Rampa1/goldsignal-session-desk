@@ -3,9 +3,10 @@
 // Every figure is shown with its source and time. No key is used or held here.
 import { CONFIG } from "./config.js";
 import { parseCsv } from "./csv.js";
+import { buildPlans } from "./policy.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { sheet: null, summary: null, live: null, changelog: null };
+const state = { sheet: null, summary: null, live: null, changelog: null, plans: null };
 
 // ---------- small helpers ----------
 function h(tag, attrs = {}, ...kids) {
@@ -62,6 +63,12 @@ function labelCells(table, labels) {
 
 // ---------- rendering ----------
 function render() {
+  const ok = (k) => state[k] && !state[k].error;
+  state.plans = ok("sheet") && ok("summary")
+    ? buildPlans({ rows: state.sheet.rows, summary: state.summary, live: ok("live") ? state.live : null, nowMs: Date.now() })
+    : { error: "Sheet or summary not read: every session is Stand aside." };
+  renderPlan("plan-next", state.plans.next_day, false);
+  renderPlan("plan-cur", state.plans.current_day, true);
   renderBanners(); renderLive(); renderSessions(); renderChangelog(); renderSources();
 }
 
@@ -73,11 +80,15 @@ function rehearsalCells() {
 function renderBanners() {
   const b = $("banners"); b.replaceChildren();
   const cells = rehearsalCells();
-  if (cells.length) b.append(h("div", { class: "banner warn" }, h("strong", {}, "Rehearsal values are filled: "), cells.join("; "),
-    ". Any answer that uses them is a rehearsal. Clear them, and log the clearing in change_log, before the real decision (rule 7)."));
+  if (cells.length) b.append(h("div", { class: "banner warn" }, h("strong", {}, "REHEARSAL: rehearsal values are filled: "), cells.join("; "),
+    ". This is not the real decision. Clear them, and log the clearing in change_log, before deciding (rule 7)."));
   const L = state.live;
-  if (L && !L.error && L.status !== "ok") b.append(h("div", { class: "banner bad" }, h("strong", {}, `Live feed ${L.status}: `), L.status_reason,
-    ". Under rule 3 every session is Stand aside.", L.quote && L.quote.last_quote_utc ? ` Last quote ${fmtUtc(L.quote.last_quote_utc)} (${L.quote.age_minutes} min old).` : ""));
+  const lq = L && L.quote && L.quote.last_quote_utc ? ` Last quote ${fmtUtc(L.quote.last_quote_utc)} (${L.quote.age_minutes} min old).` : "";
+  if (L && !L.error && L.status === "stale") b.append(h("div", { class: "banner bad" }, h("strong", {}, "Live feed stale: "), L.status_reason,
+    ". Under rule 3 every session is Stand aside.", lq));
+  if (L && !L.error && L.status === "closed") b.append(h("div", { class: "banner warn" }, h("strong", {}, "Market closed: "), L.status_reason,
+    ". A trading day with no trading is Stand aside; the plan for the next trading day uses Friday's last closed bar.", lq));
+  if (state.plans && state.plans.error) b.append(h("div", { class: "banner bad" }, h("strong", {}, "No plan: "), state.plans.error));
   for (const k of ["sheet", "summary", "live"]) if (state[k] && state[k].error) b.append(h("div", { class: "banner bad" }, h("strong", {}, `${k} not read: `), state[k].error));
 }
 
@@ -150,7 +161,7 @@ function renderSessions() {
   labelCells(t, ["", `Enabled · ${SH}`, `Risk full · ${SH}`, `Min rate · ${SH}`, `Spread · ${SH}`, `Reversal rate* · ${SU}`, `Placebo · ${SU}`,
     `ATR% P90 · ${SU}`, `ATR% P97 · ${SU}`, `Typical range · ${SU}`, `Live ATR% vs P90/P97 · ${LV}`, `Notes · ${SH}`, `Overrides · ${SH}`]);
   $("sess-sources").textContent = `${sheetSrc} · ${sumSrc} · ${liveSrc}`;
-  $("plan-note").textContent = "* Session reversal rate under the desk's rule (zone touches that moved 1 × ATR away before failing). Random price levels scored as high or higher (placebo column), so it describes the session, not the zones. Typical range: median 15-minute High−Low, Feb 2023–Jan 2026. The plan column (Trade full / reduced / Stand aside and the £10,000 split) is added when the policy engine is connected.";
+  $("plan-note").textContent = "* Session reversal rate under the desk's rule (zone touches that moved 1 × ATR away before failing). Random price levels scored as high or higher (placebo column), so it describes the session, not the zones. Typical range: median 15-minute High−Low, Feb 2023–Jan 2026. ";
 }
 
 function renderChangelog() {
@@ -176,6 +187,51 @@ function renderSources() {
       row("Worker → Twelve Data", "live ATR(H1) %, quote, market state", state.live, state.live && !state.live.error ? `computed ${fmtUtc(state.live.computed_utc)} (cache ${state.live.cache})` : ""),
     ));
   labelCells(t, ["", "Provides", "Status", "Time"]);
+}
+
+
+// ---------- plan (computed in code by policy.js; the same module the Worker uses for Claude) ----------
+const LVL_CLS = { "Trade full": "ok", "Trade reduced": "warn", "Stand aside": "stand" };
+const MODE_TXT = {
+  proposal: "Proposal for approval by 22:45 London",
+  decided: "Decision time passed: levels fixed at the 22:45 values; a re-check can only lower them",
+  "re-check": "Trading day under way: re-check (a level can be lowered, never raised)",
+  finished: "Trading day finished",
+};
+function renderPlan(id, P, showStatus) {
+  const el = $(id); el.replaceChildren();
+  if (!P) { el.append(h("p", { class: "muted" }, state.plans && state.plans.error ? state.plans.error : "Loading…")); return; }
+  const fmtDay = (iso) => new Date(iso).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC";
+  const used = Math.round((100 * P.committed_gbp) / P.budget_gbp);
+  const lu = P.live_used_at_decision || P.live_used_now;
+  el.append(
+    h("p", { class: "plan-head" },
+      h("strong", {}, `Trading day opening ${fmtDay(P.trading_day_opens_utc)}`), " · ",
+      `decision by ${new Date(P.decision_deadline_utc).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })} London`, " · ",
+      h("span", { class: "muted" }, P.trading_day ? MODE_TXT[P.mode] : "No trading in this trading day (weekend): every session Stand aside")),
+    h("div", { class: "budget", role: "img", "aria-label": `£${P.committed_gbp} of £${P.budget_gbp} committed` },
+      h("div", { class: "budget-fill", style: `width:${used}%` })),
+    h("p", { class: "src" }, `Risk committed ${gbp(P.committed_gbp)} of ${gbp(P.budget_gbp)} (${gbp(P.unused_gbp)} unused) · `,
+      lu && lu.state === "ok" ? `live ATR(H1) ${pct(lu.atr_pct)} from the Twelve Data bar closing ${fmtUtc(lu.bar_close_utc)}` : `live input: ${lu ? lu.reason : "none"}`,
+      P.live_used_at_decision ? " (as at the 22:45 decision)" : "", ` · computed by policy.js ${fmtUtc(state.plans.computed_utc)}`),
+  );
+  if (P.rehearsal.active) el.append(h("p", { class: "banner warn" }, h("strong", {}, "REHEARSAL. "), P.rehearsal.warning));
+  const t = h("table", { class: "plan cards" });
+  const cols = ["Session (UTC)", "Level", "Risk", ...(showStatus ? ["Status"] : []), "Why"];
+  t.append(h("thead", {}, h("tr", {}, cols.map((c, i) => h("th", { class: i === 2 ? "n" : null }, c)))));
+  const tb = h("tbody");
+  for (const x of P.sessions) {
+    const win = `${x.start_utc.slice(11, 16)}–${x.end_utc.slice(11, 16)}`;
+    tb.append(h("tr", { class: x.level === "Stand aside" ? "dim" : null },
+      h("td", {}, h("strong", {}, x.session_name || x.session_id), " ", h("span", { class: "muted" }, win)),
+      h("td", {}, h("span", { class: `badge ${LVL_CLS[x.level]}` }, x.level)),
+      h("td", { class: "n" }, gbp(x.risk_gbp)),
+      ...(showStatus ? [h("td", {}, x.status)] : []),
+      h("td", { class: "why" }, h("ul", {}, x.reasons.map((r) => h("li", {}, r))))));
+  }
+  t.append(tb);
+  labelCells(t, ["", "Level", "Risk", ...(showStatus ? ["Status"] : []), "Why"]);
+  el.append(h("div", { class: "table-wrap" }, t), h("p", { class: "note" }, P.approval));
 }
 
 // ---------- asking ----------

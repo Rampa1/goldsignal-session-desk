@@ -72,6 +72,7 @@ td, .banner, .src, .stat .k { overflow-wrap: anywhere; }
   .live-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .stat { padding: 0.5rem 0.6rem; }
   .stat .v { font-size: 1.15rem; }
+  .live-grid .stat:first-child { grid-column: 1 / -1; }
   .table-wrap { overflow-x: visible; }
   table.cards thead { display: none; }
   table.cards, table.cards tbody, table.cards tr, table.cards td, table.cards caption { display: block; width: 100%; }
@@ -89,6 +90,6 @@ td, .banner, .src, .stat .k { overflow-wrap: anywhere; }
   .row { flex-wrap: wrap; }
   #ask-btn { width: 100%; }
 }
-@media (max-width: 380px) {
+@media (max-width: 340px) {
   .live-grid { grid-template-columns: 1fr; }
 }

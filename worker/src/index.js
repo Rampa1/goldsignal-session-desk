@@ -11,7 +11,7 @@ import { parseCsv } from "./csv.js";
 import { buildPlans } from "../../docs/js/policy.js";
 
 const TD = "https://api.twelvedata.com";
-const MODEL = "claude-sonnet-5-5"; // Claude Sonnet 5.5 (switched from Opus 5.5 on 12 Dec 2026)
+const MODEL = "claude-opus-5-5";
 const memo = new Map(); // per-isolate cache: key -> {expires, value}
 
 export default {

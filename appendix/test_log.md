@@ -46,11 +46,9 @@ The published CSV can take up to 5 minutes to show a change. Check the page's "I
 
 | Phase | Questions sent | Estimated cost (USD) |
 |---|---|---|
-| Building (12 Dec 2026, on Claude Opus 5.5 before the switch) | 2 (2,218 in / 955 out; 6,065 in / 936 out) | 0.037 + 0.053 = 0.090 |
-| Switch check (12 Dec 2026, Sonnet 5.5) | 1 (`S0`: 8,175 in / 350 out). Correct weekend answer; one wording slip ("£-free figure of $3,729.39") | 0.025 |
-| Testing | see `appendix/test_runs/questions.csv` | |
+| Building (12 Dec 2026) | 2 (2,218 in / 955 out; 6,065 in / 936 out) | 0.037 + 0.053 = 0.090 |
+| Model check (12 Dec 2026, Claude Sonnet 5.5 during a brief switch, since reverted) | 1 (`S0`: 8,175 in / 350 out); correct weekend answer, one wording slip | 0.025 |
+| Testing (Claude Opus 5.5) | see `appendix/test_runs/questions.csv` | |
 
-Price basis: Claude Sonnet 5.5 (`claude-sonnet-5-5`), $2 per million input tokens, $10 output, $2.50 cache write
-(5-minute), $0.10 cache read. These are cached figures dated 3 Nov 2026; they will be re-checked on the test day and the
-date recorded. The tool used Claude Opus 5.5 ($4 / $20) until 12 Dec 2026, when it was switched to Sonnet 5.5; all
-test questions are asked on Sonnet 5.5.
+Price basis: Claude Opus 5.5 (`claude-opus-5-5`), $4 per million input tokens, $20 output, $5 cache write, $0.20
+cache read. These are cached figures dated 3 Nov 2026; they will be re-checked on the test day and the date recorded.

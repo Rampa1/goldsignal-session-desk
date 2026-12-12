@@ -1,7 +1,7 @@
 """Send one test-log question to the live tool and keep the full answer.
 
 It calls the Worker's /ask endpoint exactly as the page does (with the github.io origin), so it costs one
-Claude Sonnet 5.5 answer (about 2-3 US cents). It saves the JSON reply to appendix/test_runs/<id>_<UTC time>.json and appends a
+Claude answer (about 5 US cents). It saves the JSON reply to appendix/test_runs/<id>_<UTC time>.json and appends a
 line to appendix/test_runs/questions.csv (the question count and cost for the test log).
 
 Run from the repository root:

@@ -100,6 +100,9 @@ in more than one: 0". The standard-library recount (A7) gives the same per-sessi
 | `source` | text | link + date read | The official calendar the row came from |
 | `entered_by` | text | | Who entered the row |
 
+Ratings supported by the event test (notebook §14, insight 9): FOMC decision **High**, US jobs report **Medium**,
+ECB decision and US CPI **Low**. The Bank of England and the BEA's GDP and PCE releases were not tested; their ratings are desk judgements.
+
 A release at a window's start time belongs to that session (e.g. 12:00 UTC is the overlap, not London mid-morning).
 Template: `sheet/events.csv` (one real row: Bank of England Bank Rate decision, Thu 17 Dec 2026, 12:00 UTC, read from
 the Bank of England's MPC dates page on 13 Dec 2026).
@@ -241,6 +244,7 @@ Step 3a removes nothing after the clock fix but stays as a guard for a new data 
 | 3 | Do zones beat random levels? | **Placebo:** every zone shifted 1–3 × ATR, 5 seeds, same touch code | No. Real 0.532 vs placebo 0.563; the overlap is +0.005 (0.8 SE). The rate is relabelled and the limit disclosed (insight 1). |
 | 4 | Headline figures | **Independent tool:** `appendix/checks/independent_recount.py`, Python standard library only (no pandas, no shared code), from the written rules | Rows 494,235 → 489,044; flat 5,191; all 7 session counts; overlap P90 0.4559 / P97 0.6461; median ATR % 2023–2026: **all match** (`independent_recount_output.txt`) |
 | 5 | Live ATR | Worker ATR on Twelve Data bars vs the notebook formula (fixture of 11 Dec 2026) | 0.526 % on the fixture; the Worker's `npm test` passes |
+| 8 | Which scheduled releases widen gold sessions? (rule 8) | Official release dates (BLS, Fed, ECB; `data/events/release_dates.csv`), session-day ratio as in row 7; cut-offs and predictions fixed first (notebook §14) | FOMC 2.43× → High (ny_pm, which does not qualify today); US jobs report 1.46× → Medium; ECB 1.06× and CPI 1.05× → Low. The brake had cut only 4–10 % of these days; rule 8 covers 8 % of the wide days traded at full size (insight 9). |
 | 6 | Policy code | `worker/test/policy.test.mjs` (10 scenarios) and a second policy in Python (`appendix/checks/expected_plan.py`, no shared code) | All pass; both give £3,500 for Monday 14 Dec from Friday's bar |
 | 7 | Does the brake work? (backtest) | Walk-forward replay of 5,240 trading days, 2006 – Jan 2026 (notebook §13); thresholds from earlier years only; predictions written first | Cut sessions 1.69× and stood-aside sessions 2.29× their usual range (others 0.88×). The plan puts 5.1 % of its risk on wide days vs 8.8 % always-full, but is still at full size on 40.2 % of wide days. No profit figure: no trade rule exists (insight 8). |
 

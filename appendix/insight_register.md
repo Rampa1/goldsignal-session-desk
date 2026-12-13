@@ -58,6 +58,14 @@ Source: `notebook/analysis.ipynb` (section numbers in brackets), run on 12 Dec 2
 - **How checked.** Predictions were written in words before the run, and all three held. Thresholds are walk-forward, so no day is judged with figures that saw it. Realised ranges come from the clean 15-minute bars, independent of the ATR inputs. No trade rule or profit figure was invented (rule 6).
 - **So what.** The policy's claim is "a brake, not an edge", and the data supports exactly that. The memo and deck present it as a risk discipline, and the pilot's scorecard tests the same thing live. The 40 % miss is why a person still decides, and why news after 22:45 goes to the Head of Trading Operations (rule 6). This is a finding only scale reveals: 34,911 session-days.
 
+## 9. Scheduled releases: the FOMC and the US jobs report move gold; CPI and the ECB barely do [§14]
+
+- **Question.** Which scheduled releases deserve rule 8's High (Stand aside) or Medium (Trade reduced) rating?
+- **Answer.** Release-session median range against the session's usual range, 2006 – Jan 2026: **FOMC 2.43×** (New York afternoon, 79 decisions, wide on 53 % of them) → High. **US jobs report 1.46×** (overlap, 231 releases) → Medium. **ECB 1.06×** and **US CPI 1.05×** (overlap) → Low. The 22:45 ATR brake had already cut only 4–10 % of these days.
+- **How checked.** Dates come only from official pages (BLS archive pages saved by the user, Fed calendars and statements, ECB releases); none were inferred. The rating cut-offs (1.5× and 1.2×, with at least 30 event-days) and the predictions were fixed before the run. The FOMC rating uses only statements that state their time (2016 on); the earlier ones give the same answer (2.45×). Bootstrap 95 % intervals are in the notebook.
+- **What it overturned.** I predicted that CPI would widen the overlap as much as the jobs report did. It does not.
+- **So what.** Rate the US jobs report Medium and FOMC High in the events tab. FOMC High changes no plan today, because the New York afternoon does not qualify. Rule 8 with these ratings covers 45 of the 546 wide days the plan traded at full size in the qualifying sessions (8 %): useful, not a cure. The Bank of England row in the tab (High) is a desk judgement: there was no complete date history to test it. This is a finding only scale reveals: 739 release-days against 30,000+ session-days.
+
 ---
 
 ### Limits recorded with these insights

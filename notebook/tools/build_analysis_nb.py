@@ -994,6 +994,114 @@ md(r"""
 * **Data limits found.** The vendor file has two holes: no bars from 13 Sep to 14 Oct 2025, or from 13 to 22 Jan 2026 (also missing from the 1-hour file). The policy treats those decisions as stale (Stand aside). Some years have no "cut" or "aside" days at all (e.g. 2017–18), because those years were calm against earlier history. Qualification uses today's result, not walk-forward.
 """)
 
+md(r"""
+## 14. Scheduled events: which releases widen gold sessions? (rule 8 evidence)
+
+**Question.** Rule 8 lets the Head of Trading Operations stand a session aside (High) or cap it at Trade reduced (Medium) when a scheduled release falls inside it. Which releases deserve which rating, on 20 years of data?
+
+**Event dates (official publishers only, nothing inferred).** `data/events/release_dates.csv`, built by `notebook/tools/build_event_dates.py` from:
+* **BLS** archive pages (US jobs report and CPI), saved from a browser on 13 Dec 2026 because bls.gov refuses scripts. The release date is in each archive link; the time is the BLS's standard 8:30 a.m. New York release (not read per release; a limit).
+* **Federal Reserve** FOMC calendars: scheduled meetings only (conference calls, unscheduled meetings and notation votes excluded); the time is read from each statement ("For release at 2:00 p.m."). Statements before 2016 say only "For immediate release", with no time: they are not used for the rating, and are shown separately as a check (placed in the New York afternoon).
+* **ECB** monetary policy decision releases: the time is the press-conference start stated in each release.
+* Not tested: the Bank of England (its history lists only the dates Bank Rate *changed*, which would select eventful days) and the BEA (GDP, PCE: no machine-readable date list found). No dates were guessed for them.
+
+**Method (approved by the user, 13 Dec 2026).** Each release is placed in the trading day and session that contain its UTC time. The measure is the §13 session-day ratio: realised range ÷ the session's median range in earlier years (1.00 = a typical day). Compared with the same session on days with none of the tested releases. Rating, fixed before the run: event-day median ratio in the release session **≥ 1.5 → High**, **1.2–1.5 → Medium**, **< 1.2 → Low**; fewer than 30 event-days → "not enough data". Stale decisions and the disabled ny_late are excluded, as in §13.
+
+**Predictions (written before the run).** (a) The US jobs report and US CPI widen the London–New York overlap clearly: Medium or High. (b) FOMC decisions widen the New York afternoon: Medium or High. (c) ECB decisions widen the overlap less than the US releases: Low or Medium. (d) Part of each effect is already caught by the 22:45 ATR brake, but most event days are not cut, so rule 8 adds cover the brake cannot give.
+""")
+code(r"""
+EV_CSV = Path("../data/events/release_dates.csv")
+ev = pd.read_csv(EV_CSV)
+n0 = len(ev)
+no_time = ev.release_utc.isna()
+ev = ev[~no_time].copy()
+ev["t"] = pd.to_datetime(ev.release_utc).dt.tz_localize("UTC")
+in_range = (ev.t >= pd.Timestamp("2006-01-01", tz="UTC")) & (ev.t < pd.Timestamp("2026-01-31", tz="UTC"))
+print(f"release rows read: {n0:,}; without a time (excluded): {int(no_time.sum())}; outside Jan 2006 – Jan 2026 (excluded): {int((~in_range).sum())}")
+ev = ev[in_range].copy()
+ev["key"] = (ev.t + pd.Timedelta(hours=1)).dt.tz_convert(None).dt.normalize()
+ev["session_id"] = ev.t.dt.hour.map(hour_to_session)
+print("release session by event type (count):")
+display(pd.crosstab(ev.event_type, ev.session_id))
+
+# session-days used by §13 Part A: enabled sessions, decision not stale
+pool = ds[(ds.session_id != "ny_late") & ~ds.stale][["key", "session_id", "ratio", "wide_day", "vol_class"]].copy()
+pool["session_id"] = pool.session_id.astype(str)
+hit = ev.merge(pool, on=["key", "session_id"], how="left")
+print(f"release session-days with no bar data or a stale decision (excluded): {int(hit.ratio.isna().sum())}")
+hit = hit.dropna(subset=["ratio"])
+event_keys = set(zip(hit.key, hit.session_id))
+pool["any_event"] = [k in event_keys for k in zip(pool.key, pool.session_id)]
+
+rng = np.random.default_rng(0)
+def boot_ci(x, n=2000):
+    x = np.asarray(x)
+    meds = np.median(rng.choice(x, size=(n, len(x)), replace=True), axis=1)
+    return np.quantile(meds, [0.025, 0.975])
+
+def rate(n, med):
+    if n < 30: return "not enough data"
+    return "High" if med >= 1.5 else "Medium" if med >= 1.2 else "Low"
+
+rows_ = []
+for et, g in hit.groupby("event_type"):
+    sid = g.session_id.mode().iloc[0]
+    g = g[g.session_id == sid]
+    base_ = pool[(pool.session_id == sid) & ~pool.any_event]
+    lo, hi_ = boot_ci(g.ratio)
+    rows_.append(dict(event_type=et, release_session=sid, event_days=len(g), event_median=g.ratio.median(), ci95_low=lo, ci95_high=hi_,
+                      other_days_median=base_.ratio.median(), event_wide_share=g.wide_day.mean(), other_wide_share=base_.wide_day.mean(),
+                      already_cut_at_2245=(g.vol_class != "normal").mean(), rating=rate(len(g), g.ratio.median())))
+ratings = pd.DataFrame(rows_).set_index("event_type")
+display(ratings.round(3))
+
+# Check (not used for the rating): FOMC statements with no stated time, placed by date in the New York afternoon
+fomc_nt = pd.read_csv(EV_CSV).query("event_type == 'FOMC rate decision' and time_basis.str.startswith('no time')", engine="python")
+fk = pd.to_datetime(fomc_nt.local_date)
+fk = fk[(fk >= "2006-01-01") & (fk < "2026-01-31")]
+chk = pool[(pool.session_id == "ny_pm") & pool.key.isin(set(fk))]
+print(f"FOMC statements without a stated time ({fk.min():%Y}–{fk.max():%Y}), ny_pm on the statement day: "
+      f"{len(chk)} session-days, median ratio {chk.ratio.median():.3f}, wide-day share {chk.wide_day.mean():.1%}")
+""")
+code(r"""
+# Spill-over: median ratio in every enabled session on the trading day of each release type
+day_types = hit[["key", "event_type"]].drop_duplicates()
+spill = day_types.merge(pool, on="key").pivot_table(index="event_type", columns="session_id", values="ratio", aggfunc="median")
+spill.loc["(days with none of these releases)"] = pool[~pool.key.isin(set(hit.key))].groupby("session_id").ratio.median()
+print("Median ratio by session on release days (the release session is in the table above):")
+display(spill[[c for c in ["asia_early", "tokyo", "london_open", "london_mid", "ldn_ny_overlap", "ny_pm"] if c in spill.columns]].round(2))
+
+# What rule 8 would add to the brake in the three qualifying sessions (§13 Part B): wide days the plan traded at full size
+qq = q.copy(); qq["session_id"] = qq.session_id.astype(str)
+rated = ratings[ratings.rating.isin(["High", "Medium"])]
+flag = set((k, s) for k, s, et in zip(hit.key, hit.session_id, hit.event_type) if et in rated.index)
+wide_full = qq[qq.wide_day & (qq.level == 2)]
+covered = [(k, s) in flag for k, s in zip(wide_full.key, wide_full.session_id)]
+print(f"wide days traded at full size in the qualifying sessions (§13): {len(wide_full):,}; "
+      f"of these, on a release rated High or Medium: {sum(covered):,} ({np.mean(covered):.1%})")
+fl = qq[[(k, s) in flag for k, s in zip(qq.key, qq.session_id)]]
+print(f"qualifying session-days with a High/Medium release: {len(fl):,}; wide among them: {fl.wide_day.mean():.1%} "
+      f"(all qualifying session-days: {qq.wide_day.mean():.1%})")
+""")
+
+md(r"""
+### Reading the event test (written after the run)
+
+| Release (session) | Event-days | Median ratio (95 % CI) | Other days | Wide-day share (other days) | Already cut at 22:45 | Rating |
+|---|---|---|---|---|---|---|
+| FOMC decision (New York afternoon) | 79 | **2.43** (2.22–2.73) | 0.98 | 53 % (10 %) | 4 % | **High** |
+| US jobs report (overlap) | 231 | **1.46** (1.36–1.54) | 0.90 | 23 % (8 %) | 7 % | **Medium** |
+| ECB decision (overlap) | 192 | 1.06 (0.98–1.15) | 0.90 | 14 % (8 %) | 9 % | Low |
+| US CPI (overlap) | 237 | 1.05 (1.00–1.15) | 0.90 | 11 % (8 %) | 10 % | Low |
+
+* **Prediction (a): half right.** The US jobs report widens the overlap (Medium; its confidence interval touches 1.5, so it sits near the High line). **US CPI does not**: 1.05×, rated Low. The prediction was wrong for CPI.
+* **Prediction (b): confirmed, strongly.** FOMC days are the widest in the test: the New York afternoon runs at 2.4× its usual range and is a wide day more than half the time. The 2006–2015 statements, which state no time, give the same answer (2.45×, 54 % wide). But **ny_pm does not qualify today** (reversal rate 0.495 < 0.50), so this High rating does not change any current plan. It would matter if ny_pm ever qualified.
+* **Prediction (c): confirmed.** ECB decisions barely move the overlap (Low).
+* **Prediction (d): confirmed.** The 22:45 ATR brake had already cut only 4–10 % of these event-days: scheduled releases are mostly invisible to it. In the three qualifying sessions, rule 8 with these ratings would have flagged 45 of the 546 wide days the plan traded at full size (8 %). It helps, but it is not a cure for the 40 % miss in §13.
+* **Spill-over.** On FOMC days, every other session is *quieter* than usual (0.66–0.86×): the market waits. On jobs-report days, London mid-morning is quieter (0.72×) before the release.
+* **Limits.** The BLS release time is the standard 8:30 a.m. New York time, not read per release. Bank of England and BEA releases are not tested, so a rating for them is a desk judgement, not evidence. The ratings are medians: a Low event can still produce a wide day.
+""")
+
 nb["cells"] = C
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 nbf.write(nb, sys.argv[1])

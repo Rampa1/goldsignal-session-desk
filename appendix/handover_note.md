@@ -48,6 +48,10 @@ Trade reduced (Medium); Low is shown only.
 - **What the template holds** (`sheet/events.csv`, 13 Dec 2026): BoE 17 Dec 2026; all eight 2027 FOMC decisions;
   all eight 2027 BoE decisions; all 12 US jobs reports of 2027. FOMC dates are tentative until the previous meeting
   confirms them: re-check the Fed page after each meeting. **Still to add:** 2028 dates, once published.
+- **Do not re-import the tab with "Replace current sheet".** On 13 Dec 2026 that broke the published link (Google
+  answered "Page not found"), and the tab had to be republished under a new link, which then had to be changed in
+  `docs/js/config.js` and `worker/wrangler.toml` and the Worker redeployed. Type or paste rows into the existing tab
+  instead. A newly published link can also fail for a minute or two before it settles.
 - After an edit, Google can serve the old published copy for a few minutes. If the page still shows old rows, wait
   and refresh.
 

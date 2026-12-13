@@ -179,6 +179,11 @@ Session 5 options, in order: (a) Day 5 work, which needs no market: deck, techni
 **Session 6 ended (Sun 13 Dec, ~03:10 UTC). Resume in session 7 here.** All work committed and pushed; Worker deployed with rule 8 and the events link.
 Session 7 options: (a) **Day 4 tests Mon 14 Dec from ~20:00 UTC** (see below). Consider adding a rule 8 question to the test log; the BoE row will act on Thu 17 Dec. (b) Day 6 work, which needs no market: case study appendix A11 (sources ready in `appendix/case_study_sources.md`), handover note (point to change_log and the events tab upkeep: who adds releases, from which official calendars). (c) Optional: event test in the memo (needs a cut elsewhere), and a rule 8 line in the memo's "what would reverse this".
 
+**Session 7 (Sun 13 Dec, from ~06:30 UTC):**
+- **Case study A11 written** (technical appendix): press release 2025-15 second paragraph and order ¶2-¶4 quoted, re-checked word for word against the order text; controls table; three honest gaps (change_log is manual and an unlogged edit is not detected; approval is a name in a cell; one owner holds everything). Test count stated exactly: 25 policy scenarios, 43 assertions (+26 market assertions).
+- **Handover note** `appendix/handover_note.md`: evening routine, weekly events-tab upkeep (official calendars, ratings, UTC times), change_log rule, four-week scorecard, keys and costs, where things live, limits. Events tab **still needs** the remaining 2027 FOMC meetings and 2027 BoE dates (not entered; only from official calendars).
+- Feedback trace: all 10 comments done except the live test of comment 8 (Mon 14 Dec).
+
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).
 
 ## Open items

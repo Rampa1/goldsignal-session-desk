@@ -174,7 +174,9 @@ Session 5 options, in order: (a) Day 5 work, which needs no market: deck, techni
 
 - **Page restyled (13 Dec, user request):** dark trading-desk theme in `docs/css/style.css` + a brand mark in `index.html`. No JS or logic change; source labels, disclaimer and mobile cards kept (checked at 1440 and 390 px). Deck slide 7's `deck/assets/plan.png` still shows the old light theme: retake it with the Monday plan.
 
-**Session 6 ended (Sun 13 Dec, ~02:15 UTC). Resume in session 7 here.** All work committed and pushed; Worker deployed with rule 8 and the events link.
+- **Page footer (13 Dec, user):** "GoldSignal Session Desk · James Anderson Project 2026 · Not Investment Advice". **Header clock (13 Dec, user):** day, date, time and location, e.g. "Sunday 13 Dec 2026 · 03:02 · London" (London kept as the desk clock; the user may want the viewer's local time instead). `footnote-change.PNG` in the repo root is the user's reference screenshot: untracked, do not commit.
+
+**Session 6 ended (Sun 13 Dec, ~03:10 UTC). Resume in session 7 here.** All work committed and pushed; Worker deployed with rule 8 and the events link.
 Session 7 options: (a) **Day 4 tests Mon 14 Dec from ~20:00 UTC** (see below). Consider adding a rule 8 question to the test log; the BoE row will act on Thu 17 Dec. (b) Day 6 work, which needs no market: case study appendix A11 (sources ready in `appendix/case_study_sources.md`), handover note (point to change_log and the events tab upkeep: who adds releases, from which official calendars). (c) Optional: event test in the memo (needs a cut elsewhere), and a rule 8 line in the memo's "what would reverse this".
 
 Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal runs with both override columns, a `stale` run, a live number checked in a browser (Twelve Data URL, key hidden), a big-data figure recomputed another way, cost per answer (re-check the Opus 5.5 price that day), question counts. Run it on a weekday so the plan is live. Recommend an Anthropic Console spend limit (the `/ask` origin check does not stop scripted calls).

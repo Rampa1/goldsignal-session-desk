@@ -2,3 +2,4 @@ change_date,session_id,field,old_value,new_value,reason,changed_by,approved_by
 2026-12-13,all,sheet,,created v1 (values fictional),Initial set-up of the sessions tab from the policy draft v2,Head of Trading Operations,Risk Manager
 2026-12-13,ny_pm,events: FOMC rate decision impact,,High,Event test notebook §14: ny_pm range 2.43× usual on FOMC days (insight 9),Head of Trading Operations,Risk Manager
 2026-12-13,ldn_ny_overlap,events: US jobs report impact,,Medium,Event test notebook §14: overlap range 1.46× usual on jobs-report days (insight 9),Head of Trading Operations,Risk Manager
+2026-12-13,london_mid; ldn_ny_overlap,events: BoE Bank Rate decision impact,,High,Desk judgement (not tested): notebook §14 had no complete official BoE date list. Releases at 12:00 London fall in london_mid in UK summer time and ldn_ny_overlap in winter. Review once tested.,Head of Trading Operations,Risk Manager

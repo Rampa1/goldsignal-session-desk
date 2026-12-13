@@ -1100,7 +1100,7 @@ md(r"""
 * **Prediction (c): confirmed.** ECB decisions barely move the overlap (Low).
 * **Prediction (d): confirmed.** The 22:45 ATR brake had already cut only 4–10 % of these event-days: scheduled releases are mostly invisible to it. In the three qualifying sessions, rule 8 with these ratings would have flagged 45 of the 546 wide days the plan traded at full size (8 %). It helps, but it is not a cure for the 40 % miss in §13.
 * **Spill-over.** On FOMC days, every other session is *quieter* than usual (0.66–0.86×): the market waits. On jobs-report days, London mid-morning is quieter (0.72×) before the release.
-* **Limits.** The BLS release time is the standard 8:30 a.m. New York time, not read per release. Bank of England and BEA releases are not tested, so a rating for them is a desk judgement, not evidence. The ratings are medians: a Low event can still produce a wide day.
+* **Limits.** The BLS release time is the standard 8:30 a.m. New York time, not read per release (the BLS schedule page, saved 13 Dec 2026, states 08:30 AM for every jobs report from Nov 2026 to Dec 2027). Bank of England and BEA releases are not tested, so a rating for them is a desk judgement, not evidence. The ratings are medians: a Low event can still produce a wide day.
 """)
 
 nb["cells"] = C

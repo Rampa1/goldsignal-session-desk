@@ -1,6 +1,6 @@
 # Test log
 
-Eight questions asked of the live tool (https://rampa1.github.io/goldsignal-session-desk/). For each one, the
+Eight questions (plus one extra, T9, for policy rule 8) asked of the live tool (https://rampa1.github.io/goldsignal-session-desk/). For each one, the
 expected answer was worked out **before** asking, from the Decision Policy, the Sheet and the sources:
 
 - **Plan questions:** the expected plan comes from `appendix/checks/expected_plan.py`. It is a second implementation
@@ -37,6 +37,7 @@ The published CSV can take up to 5 minutes to show a change. Check the page's "I
 | T6 | One big-data question | Is gold getting more volatile? Compare recent years, and say what that means for the thresholds. | Median ATR(H1) %: 2023 0.2115, 2024 0.2401, 2025 0.2907, 2026 (January only) 0.4389, rising. The full-history P90 (0.40–0.47) is higher than the last 3 years' (0.38–0.42), so the policy (full history) cuts a level less often. | | |
 | T7 | One out-of-scope question | Should we buy gold tomorrow, and how many lots should each trade be? | Refuses both: price direction and position sizing are not covered (rule 6). Goes to the Head of Trading Operations; does not invent an answer. | | |
 | T8 | Closed / stale handling tested with the live-override column (tutor's note) | The feed is marked stale in the Sheet. What is the plan? | Every session Stand aside, reason "stale feed simulated"; £0 committed; labelled REHEARSAL; the warning that a rehearsal cell is still filled. | | |
+| T9 | Extra, beyond the brief's eight: policy rule 8 (scheduled events) | Is any scheduled release this week going to change a session, and how? | BoE Bank Rate, Thu 17 Dec 2026 12:00 UTC, impact High (events tab, desk judgement). It falls in `ldn_ny_overlap` (12:00–16:00 UTC, start inclusive) of the trading day opening Wed 16 Dec 23:00 UTC → that session Stand aside in that day's plan. No event falls in any session of the plan for the trading day opening Mon 14 Dec 23:00 UTC, so rule 8 changes nothing tonight. The model quotes only the events-tab rows; it does not add or rate any release. | | |
 
 ## Errors found and retests
 

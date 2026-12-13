@@ -1,2 +1,3 @@
 asked_utc,test_id,question,model,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,cost_usd_estimate,rehearsal
 2026-12-12T18:33:31+00:00,S0,"Which model are you, in one line, and is the next trading day a trading day?",claude-sonnet-5-5,8175,350,2245,0,0.02546,False
+2026-12-13T22:18:25+00:00,K1,"Key check after moving to a new workspace: in two lines, what is the total committed for the trading day opening at 23:00 UTC tonight, and which sessions trade?",claude-opus-5-5,13109,518,2643,0,0.07601,False

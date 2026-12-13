@@ -49,6 +49,7 @@ The published CSV can take up to 5 minutes to show a change. Check the page's "I
 |---|---|---|
 | Building (12 Dec 2026) | 2 (2,218 in / 955 out; 6,065 in / 936 out) | 0.037 + 0.053 = 0.090 |
 | Model check (12 Dec 2026, Claude Sonnet 5.5 during a brief switch, since reverted) | 1 (`S0`: 8,175 in / 350 out); correct weekend answer, one wording slip | 0.025 |
+| Key check (13 Dec 2026, after moving the Worker's key to its own workspace with a $10 monthly spend limit) | 1 (`K1`: 13,109 in / 518 out); correct plan (£3,500, three sessions Trade reduced) | 0.076 |
 | Testing (Claude Opus 5.5) | see `appendix/test_runs/questions.csv` | |
 
 Price basis: Claude Opus 5.5 (`claude-opus-5-5`), $4 per million input tokens, $20 output, $5 cache write, $0.20

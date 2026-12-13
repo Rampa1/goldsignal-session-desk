@@ -20,7 +20,12 @@ function h(tag, attrs = {}, ...kids) {
 }
 const num = (s) => { if (s == null || String(s).trim() === "") return null; const x = Number(String(s).replace(/[^0-9.\-]/g, "")); return Number.isFinite(x) ? x : null; };
 const fmtUtc = (iso) => { if (!iso) return "—"; const d = new Date(iso); return d.toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC"; };
-const fmtLondon = (d) => d.toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" }) + " London";
+// Header clock: day, date, time and location (London: the desk's clock and the 22:45 deadline), e.g. "Sunday 13 Dec 2026 · 03:05 · London"
+const fmtLondon = (d) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month} ${p.year} · ${p.hour}:${p.minute} · London`;
+};
 const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 const pct = (x, k = 3) => (x == null ? "—" : `${x.toFixed(k)} %`);
 const gbp = (x) => (x == null ? "—" : `£${x.toLocaleString("en-GB")}`);
@@ -298,5 +303,5 @@ async function ask(ev) {
 function tick() { $("clock").textContent = fmtLondon(new Date()); }
 $("refresh").addEventListener("click", loadAll);
 $("ask-form").addEventListener("submit", ask);
-tick(); setInterval(tick, 30000);
+tick(); setInterval(tick, 15000);
 loadAll();

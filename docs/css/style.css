@@ -185,6 +185,9 @@ td, .banner, .src, .stat .k { overflow-wrap: anywhere; }
   .top { position: static; padding: 0.8rem 1rem; }
   .top-actions { width: 100%; justify-content: space-between; }
   .logo { width: 38px; height: 38px; font-size: 0.9rem; }
+  #clock { font-size: 0.74rem; padding: 0.3rem 0.55rem; white-space: nowrap; }
+  #refresh { white-space: nowrap; font-size: 0.8rem; padding: 0.45rem 0.75rem; }
+  .top-actions { flex-wrap: wrap; gap: 0.5rem; }
   h1 { font-size: 1.3rem; }
   .disclaimer { width: calc(100% - 1.5rem); padding: 0.55rem 0.8rem; font-size: 0.84rem; margin-top: 0.75rem; }
   #banners { padding: 0 0.75rem; }

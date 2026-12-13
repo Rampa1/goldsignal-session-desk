@@ -77,7 +77,7 @@ function render() {
     : { error: "Sheet or summary not read: every session is Stand aside." };
   renderPlan("plan-next", state.plans.next_day, false);
   renderPlan("plan-cur", state.plans.current_day, true);
-  renderBanners(); renderLive(); renderSessions(); renderEvents(); renderChangelog(); renderSources();
+  renderBanners(); renderLive(); renderSessions(); renderEvents(); renderTonightEvents(); renderChangelog(); renderSources(); renderFoldSummaries();
 }
 
 function rehearsalCells() {
@@ -199,6 +199,7 @@ function renderEvents() {
       : h("tr", {}, h("td", { colspan: 7, class: "muted" }, "No events from the last 24 hours onward."))));
   t.append(h("caption", { class: "muted" }, `Sheet events tab · read ${fmtUtc(E.read_utc)} · High = Stand aside, Medium = at most Trade reduced, Low = shown only (rule 8)`));
   labelCells(t, ["Date", "Time", "Event", "Country", "Impact", "Source", "Entered by"]);
+  setSum("ev-sum", `· ${rows.length} from the last 24 hours onward · read ${fmtUtc(E.read_utc)}`);
 }
 
 function renderChangelog() {
@@ -270,6 +271,45 @@ function renderPlan(id, P, showStatus) {
   t.append(tb);
   labelCells(t, ["", "Level", "Risk", ...(showStatus ? ["Status"] : []), "Why"]);
   el.append(h("div", { class: "table-wrap" }, t), h("p", { class: "note" }, P.approval));
+}
+
+// ---------- folded sections: a one-line summary in each heading, so nothing is hidden without a hint ----------
+function setSum(id, text, bad) { const e = $(id); if (!e) return; e.textContent = text; e.classList.toggle("bad", !!bad); }
+
+function renderFoldSummaries() {
+  const P = state.plans || {}, C = P.current_day;
+  if (!C) setSum("cur-sum", P.error ? "no plan" : "loading", !!P.error);
+  else {
+    const day = new Date(C.trading_day_opens_utc).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+    const n = C.sessions.filter((x) => x.level !== "Stand aside").length;
+    setSum("cur-sum", C.trading_day ? `day opened ${day} · ${gbp(C.committed_gbp)} committed · ${n} session${n === 1 ? "" : "s"} trading` : `day opened ${day} · no trading (weekend)`);
+  }
+  const Sh = state.sheet, S = state.summary;
+  setSum("inputs-sum", Sh && !Sh.error && S && !S.error ? `${Sh.rows.length} sessions · Sheet read ${fmtUtc(Sh.read_utc)} · Summary v${S.summary_version}` : "Sheet or summary not read", !(Sh && !Sh.error && S && !S.error));
+  const L = state.changelog;
+  setSum("log-sum", L && !L.error ? (L.rows.length ? `${L.rows.length} entr${L.rows.length === 1 ? "y" : "ies"} · last ${L.rows[L.rows.length - 1].change_date || "—"}` : "no entries") : "not read", !(L && !L.error));
+  const src = [state.sheet, state.events, state.changelog, state.summary, state.live];
+  const bad = src.filter((x) => !x || x.error).length;
+  setSum("src-sum", bad ? `${bad} of ${src.length} sources not read` : `all ${src.length} sources read`, bad > 0);
+}
+
+// Tonight's events: the releases inside the trading day being planned, with the session each one falls in.
+function renderTonightEvents() {
+  const el = $("ev-tonight"); el.replaceChildren();
+  const P = state.plans && state.plans.next_day;
+  if (!P) { el.append(h("p", { class: "muted" }, "No plan, so no events checked.")); return; }
+  const E = P.events;
+  if (!E.checked) { el.append(h("p", { class: `banner ${state.events && state.events.error ? "bad" : "warn"}` }, E.note || "events not checked")); return; }
+  const day = new Date(P.trading_day_opens_utc).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC";
+  if (!E.this_day.length) { el.append(h("p", { class: "muted" }, `No scheduled release in tonight's trading day (opens ${day}).`)); return; }
+  const IMP = { High: "bad", Medium: "warn", Low: "ok" };
+  el.append(h("p", { class: "muted" }, `In tonight's trading day (opens ${day}):`),
+    h("ul", { class: "ev-list" }, E.this_day.map((e) => {
+      const t = Date.parse(e.time_utc);
+      const s = P.sessions.find((x) => Date.parse(x.start_utc) <= t && t < Date.parse(x.end_utc));
+      return h("li", {}, h("span", { class: `badge ${IMP[e.impact] || "stand"}` }, e.impact), " ",
+        h("strong", {}, e.event), ` · ${e.time_utc.slice(11, 16)} UTC`, s ? ` · ${s.session_name || s.session_id}` : "", e.country ? ` · ${e.country}` : "");
+    })));
 }
 
 // ---------- asking ----------

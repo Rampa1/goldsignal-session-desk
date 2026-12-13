@@ -38,21 +38,25 @@
       <div id="plan-next"><p class="muted">Loading…</p></div>
     </section>
 
-    <section class="card" aria-labelledby="cur-h">
-      <h2 id="cur-h">Running trading day: re-check</h2>
+    <details class="card fold">
+      <summary><h2 id="cur-h">Running trading day: re-check</h2><span class="fold-sum" id="cur-sum"></span></summary>
       <div id="plan-cur"><p class="muted">Loading…</p></div>
-    </section>
+    </details>
 
-    <section class="card" aria-labelledby="plan-h">
-      <h2 id="plan-h">Inputs by session</h2>
+    <details class="card fold">
+      <summary><h2 id="plan-h">Inputs by session</h2><span class="fold-sum" id="inputs-sum"></span></summary>
       <p id="sess-sources" class="src mobile-only"></p>
       <div class="table-wrap"><table id="sessions" class="sessions cards"></table></div>
       <p class="note" id="plan-note"></p>
-    </section>
+    </details>
 
     <section class="card" aria-labelledby="ev-h">
       <h2 id="ev-h">Scheduled events (rule 8)</h2>
-      <div class="table-wrap"><table id="events" class="small cards"></table></div>
+      <div id="ev-tonight"><p class="muted">Loading…</p></div>
+      <details class="fold-inner">
+        <summary>All upcoming events <span class="fold-sum" id="ev-sum"></span></summary>
+        <div class="table-wrap"><table id="events" class="small cards"></table></div>
+      </details>
     </section>
 
     <section class="card" aria-labelledby="ask-h">
@@ -65,20 +69,20 @@
       <div id="answer"></div>
     </section>
 
-    <section class="card" aria-labelledby="log-h">
-      <h2 id="log-h">Change log (rule 7)</h2>
+    <details class="card fold">
+      <summary><h2 id="log-h">Change log (rule 7)</h2><span class="fold-sum" id="log-sum"></span></summary>
       <div class="table-wrap"><table id="changelog" class="small cards"></table></div>
-    </section>
+    </details>
 
-    <section class="card" aria-labelledby="src-h">
-      <h2 id="src-h">Sources and limits</h2>
+    <details class="card fold">
+      <summary><h2 id="src-h">Sources and limits</h2><span class="fold-sum" id="src-sum"></span></summary>
       <div class="table-wrap"><table id="sources" class="small cards"></table></div>
       <ul class="limits">
         <li>Big data: <em>XAU/USD Gold Price Historical Data (2004–2026)</em>, novandraanugrah, Kaggle, CC0. 489,044 clean 15-minute bars, 11 Jun 2004 – 30 Jan 2026. Original price source not named by the uploader.</li>
         <li>The <strong>session reversal rate</strong> is not evidence that the zones predict reversals: in a placebo check, random price levels scored as high or higher. It describes how the desk's outcome rule behaves in each session.</li>
         <li>Live data: Twelve Data, XAU/USD 1-hour bars and quote. Market state is decided by the New York clock, because the feed keeps quoting at weekends.</li>
       </ul>
-    </section>
+    </details>
   </main>
 
   <footer class="muted">GoldSignal Session Desk · James Anderson Project 2026 · Not Investment Advice</footer>

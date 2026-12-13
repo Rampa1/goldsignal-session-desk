@@ -45,8 +45,9 @@ Trade reduced (Medium); Low is shown only.
 - **Format:** columns `event_date_utc, event_time_utc, event, country, impact, source, entered_by`. Dates as
   YYYY-MM-DD, times as HH:MM **in UTC**, impact exactly `High`, `Medium` or `Low`, and the calendar's link in
   `source`. Mind US summer time: the jobs report is 13:30 UTC in winter and 12:30 UTC in US summer time.
-- **What is entered now** (13 Dec 2026): BoE 17 Dec 2026; FOMC 27 Jan 2027; all 12 US jobs reports of 2027.
-  **Still to add:** the remaining 2027 FOMC meetings and the 2027 BoE dates.
+- **What the template holds** (`sheet/events.csv`, 13 Dec 2026): BoE 17 Dec 2026; all eight 2027 FOMC decisions;
+  all eight 2027 BoE decisions; all 12 US jobs reports of 2027. FOMC dates are tentative until the previous meeting
+  confirms them: re-check the Fed page after each meeting. **Still to add:** 2028 dates, once published.
 - After an edit, Google can serve the old published copy for a few minutes. If the page still shows old rows, wait
   and refresh.
 

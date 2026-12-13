@@ -172,6 +172,8 @@ Session 5 options, in order: (a) Day 5 work, which needs no market: deck, techni
 - Deck slide 6 now includes the event chart (still title + 8 slides). Memo NOT updated with the event test (688/700 words): the user has not asked for it.
 - **Published-CSV lag:** Google can serve an old copy for a few minutes after a Sheet edit; to check, add `&nocache=<time>` to the URL. On Monday, confirm the page shows the new values before asking each rehearsal question.
 
+- **Page restyled (13 Dec, user request):** dark trading-desk theme in `docs/css/style.css` + a brand mark in `index.html`. No JS or logic change; source labels, disclaimer and mobile cards kept (checked at 1440 and 390 px). Deck slide 7's `deck/assets/plan.png` still shows the old light theme: retake it with the Monday plan.
+
 **Session 6 ended (Sun 13 Dec, ~02:15 UTC). Resume in session 7 here.** All work committed and pushed; Worker deployed with rule 8 and the events link.
 Session 7 options: (a) **Day 4 tests Mon 14 Dec from ~20:00 UTC** (see below). Consider adding a rule 8 question to the test log; the BoE row will act on Thu 17 Dec. (b) Day 6 work, which needs no market: case study appendix A11 (sources ready in `appendix/case_study_sources.md`), handover note (point to change_log and the events tab upkeep: who adds releases, from which official calendars). (c) Optional: event test in the memo (needs a cut elsewhere), and a rule 8 line in the memo's "what would reverse this".
 

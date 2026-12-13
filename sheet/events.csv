@@ -1,2 +1,3 @@
 event_date_utc,event_time_utc,event,country,impact,source,entered_by
 2026-12-17,12:00,Bank Rate decision (MPC Summary and minutes),UK,High,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026),Head of Trading Operations
+2027-01-27,19:00,FOMC rate decision (statement 2:00 p.m. New York),US,High,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026); rating from notebook §14 (2.43×),Head of Trading Operations

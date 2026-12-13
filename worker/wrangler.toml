@@ -12,7 +12,7 @@ ALLOWED_ORIGINS = "https://rampa1.github.io"
 SUMMARY_URL = "https://rampa1.github.io/goldsignal-session-desk/data/session_summary.json"
 SHEET_SESSIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTsZ-1CebjYPSr0YpZwbn_KHDJ4PkV7hqnePJHsRhDwdef3eM08GuvZD1P0R6YjA84wiTE512RGu2DY/pub?gid=1451192424&single=true&output=csv"
 # Events tab (rule 8): set to the tab's published CSV link. Empty = not configured (the plan says rule 8 was not applied).
-SHEET_EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToIWAt69J0D9FMY6kpOuvyJtWHdbrt_rJmmmCuQCbAj9XeLtn2gxXEh_xVJLm_0XU39us5ppu5HClv/pub?gid=1644091740&single=true&output=csv"
+SHEET_EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToIWAt69J0D9FMY6kpOuvyJtWHdbrt_rJmmmCuQCbAj9XeLtn2gxXEh_xVJLm_0XU39us5ppu5HClv/pub?gid=759019862&single=true&output=csv"
 # Claude Opus 5.5 list prices, USD per million tokens. Re-check on the day of testing and update the note.
 PRICE_INPUT_PER_MTOK = "4.00"
 PRICE_OUTPUT_PER_MTOK = "20.00"

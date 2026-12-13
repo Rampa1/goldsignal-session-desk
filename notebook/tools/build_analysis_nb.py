@@ -1054,6 +1054,7 @@ for et, g in hit.groupby("event_type"):
                       already_cut_at_2245=(g.vol_class != "normal").mean(), rating=rate(len(g), g.ratio.median())))
 ratings = pd.DataFrame(rows_).set_index("event_type")
 display(ratings.round(3))
+ratings.round(4).to_csv("../data/events/event_test_results.csv")   # read by the deck (deck/build_deck.py)
 
 # Check (not used for the rating): FOMC statements with no stated time, placed by date in the New York afternoon
 fomc_nt = pd.read_csv(EV_CSV).query("event_type == 'FOMC rate decision' and time_basis.str.startswith('no time')", engine="python")

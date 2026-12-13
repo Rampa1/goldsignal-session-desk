@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 S = json.loads((ROOT / "docs/data/session_summary.json").read_text(encoding="utf-8"))
 LIVE = json.loads((ROOT / "deck/assets/live.json").read_text(encoding="utf-8"))
+EVT = list(__import__("csv").DictReader(open(ROOT / "data/events/event_test_results.csv", encoding="utf-8")))
 ANS = json.loads((ROOT / "appendix/test_runs/B2_20261212T1812Z.json").read_text(encoding="utf-8"))
 SESS = {x["session_id"]: x for x in S["sessions"]}
 ORDER = ["asia_early", "tokyo", "london_open", "london_mid", "ldn_ny_overlap", "ny_pm", "ny_late"]
@@ -165,6 +166,33 @@ excerpt = "\n\n".join(excerpt[:3])
 real_all, plac_all = 0.532, 0.563  # notebook §11 check 3 output ("All sessions, full history")
 
 
+def chart_events(W=600, H=190):
+    # Median range on release days vs the session's usual range (1.0), with 95 % bootstrap interval; cut-offs 1.2 / 1.5.
+    L, R, T, B = 150, 86, 30, 28
+    pw = W - L - R
+    rows = sorted(EVT, key=lambda r: -float(r["event_median"]))
+    rowh = (H - T - B) / len(rows)
+    vmax = 3.0
+    X = lambda v: L + v / vmax * pw
+    name = {"FOMC rate decision": "FOMC decision", "US jobs report (Employment Situation)": "US jobs report",
+            "ECB rate decision (press conference)": "ECB decision", "US CPI": "US CPI"}
+    out = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Session range on release days against usual">']
+    out.append(t(10, 14, "Release session's range on release days, × usual (95 % interval; dashed: 1.2 Medium, 1.5 High)", 12, INK))
+    for v in (0, 1, 2, 3):
+        out.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{T}" y2="{H - B}" stroke="{GRID}"/>' + t(X(v), H - B + 15, f"{v:.0f}×", 11, INK2, "middle"))
+    for v, lab in ((1.2, "1.2 Medium"), (1.5, "1.5 High")):
+        out.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{T}" y2="{H - B}" stroke="{INK2}" stroke-dasharray="3 3"/>')
+    for i, r in enumerate(rows):
+        y = T + i * rowh + 5
+        m, lo, hi = float(r["event_median"]), float(r["ci95_low"]), float(r["ci95_high"])
+        out.append(t(L - 10, y + rowh / 2 + 1, name.get(r["event_type"], r["event_type"]), 13, INK, "end"))
+        out.append(bar_h(L, y, X(m) - L, rowh - 12, C1))
+        out.append(f'<line x1="{X(lo):.1f}" x2="{X(hi):.1f}" y1="{y + (rowh - 12) / 2:.1f}" y2="{y + (rowh - 12) / 2:.1f}" stroke="{INK}" stroke-width="1.5"/>')
+        out.append(t(X(max(m, hi, 1.5)) + 9, y + rowh / 2 + 1, f'{m:.2f}× {r["rating"]}', 12.5, INK, "start", 600))
+    out.append("</svg>")
+    return "".join(out)
+
+
 def md_light(s):
     s = e(s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
@@ -226,14 +254,18 @@ session's prices behave under the desk's rule.</p>
 {', '.join(SHORT[s] for s in qual)}.</p></div></div>""",
                     "Notebook §7 and §11 check 3 (5 placebo seeds); full history; insight register 1"))
 
-slides.append(slide(6, "Insight · history vs today", f"Today's volatility is above every session's 90th percentile",
-                    f"""<div class="cols2 wide-left">{chart_thresholds(live_atr)}
+EV = {r["event_type"]: r for r in EVT}
+ev_jobs, ev_fomc = EV["US jobs report (Employment Situation)"], EV["FOMC rate decision"]
+cut_lo = min(float(r["already_cut_at_2245"]) for r in EVT); cut_hi = max(float(r["already_cut_at_2245"]) for r in EVT)
+slides.append(slide(6, "Insight · history vs today", "The brake is on today, but it cannot see scheduled releases",
+                    f"""<div class="cols2 wide-left"><div>{chart_thresholds(live_atr, H=300)}{chart_events()}</div>
 <div class="side"><p>Live ATR(H1) <b>{live_atr:.3f} %</b> (Twelve Data bar closing {live_bar} UTC) is above the P90 of
 <b>{n_above_p90} of 7</b> sessions and above the P97 of <b>{n_above_p97}</b>.</p>
-<p>Median ATR by year has climbed: {yr[2023]['median_atr_pct']:.2f} % (2023) → {yr[2024]['median_atr_pct']:.2f} % → {yr[2025]['median_atr_pct']:.2f} % → {yr[2026]['median_atr_pct']:.2f} % (Jan 2026).</p>
+<p>Median ATR has climbed: {yr[2023]['median_atr_pct']:.2f} % (2023) → {yr[2026]['median_atr_pct']:.2f} % (Jan 2026).</p>
 <p><b>Effect on the plan:</b> each qualifying session drops one level, so the committed risk halves from £7,000 to <b>£3,500</b>.</p>
-<p><b>Backtest 2006–2026</b> (walk-forward): sessions cut were <b>1.7×</b> as wide as usual, those stood aside <b>2.3×</b>. The plan put 5.1 % of risk on wide days vs 8.8 % always-full, but was at full size on 40 % of them.</p></div></div>""",
-                    f"Notebook §13 backtest; session summary v1.1 (full history P90/P97, atr_by_year); Worker /live read {LIVE['computed_utc'][:16].replace('T', ' ')} UTC; insight register 6"))
+<p><b>Backtest 2006–2026</b> (walk-forward): sessions cut were <b>1.7×</b> as wide as usual, those stood aside <b>2.3×</b>. The plan put 5.1 % of risk on wide days vs 8.8 % always-full, but was at full size on 40 % of them.</p>
+<p><b>Scheduled releases</b> (2006–2026, official dates): the 22:45 reading had cut only {cut_lo:.0%}–{cut_hi:.0%} of release days. The US jobs report widens the overlap <b>{float(ev_jobs['event_median']):.2f}×</b> (Medium); FOMC widens the NY afternoon <b>{float(ev_fomc['event_median']):.2f}×</b> (High), a session that does not qualify today. Rule 8 lets the events tab cut them.</p></div></div>""",
+                    f"Notebook §13 backtest and §14 event test; session summary v1.1 (full history P90/P97, atr_by_year); Worker /live read {LIVE['computed_utc'][:16].replace('T', ' ')} UTC; insight register 6, 8, 9"))
 
 slides.append(slide(7, "Visual · the tool answering", "Every figure on screen carries its source and time; Claude explains the computed plan",
                     f"""<div class="cols2 shot"><img src="assets/plan.png" alt="The live page's plan panel">

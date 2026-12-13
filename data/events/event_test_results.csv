@@ -1,0 +1,5 @@
+event_type,release_session,event_days,event_median,ci95_low,ci95_high,other_days_median,event_wide_share,other_wide_share,already_cut_at_2245,rating
+ECB rate decision (press conference),ldn_ny_overlap,192,1.0567,0.9771,1.147,0.8964,0.1354,0.0754,0.0885,Low
+FOMC rate decision,ny_pm,79,2.4282,2.224,2.7309,0.9759,0.5316,0.1021,0.038,High
+US CPI,ldn_ny_overlap,237,1.048,0.9985,1.1513,0.8964,0.1139,0.0754,0.1013,Low
+US jobs report (Employment Situation),ldn_ny_overlap,231,1.4613,1.3612,1.5398,0.8964,0.2294,0.0754,0.0693,Medium

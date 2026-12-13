@@ -88,6 +88,22 @@ Google Sheet, published to the web as CSV and shared view-only. Values are ficti
 windows tile the 24 hours with no gap and no overlap. Notebook §4: "bars in exactly one window: 489044 | in none: 0 |
 in more than one: 0". The standard-library recount (A7) gives the same per-session counts.
 
+### `events` tab (rule 8; one row per scheduled release)
+
+| Column | Type | Allowed values | Meaning |
+|---|---|---|---|
+| `event_date_utc` | date | `YYYY-MM-DD` | Release date, UTC |
+| `event_time_utc` | time | `HH:MM` | Release time, UTC (convert from the publisher's local time; e.g. 08:30 New York = 13:30 UTC in winter, 12:30 in summer) |
+| `event` | text | | Release name as the publisher gives it |
+| `country` | text | e.g. US, UK, EA | Issuer |
+| `impact` | text | `High`, `Medium`, `Low` | Set by the Head of Trading Operations; a change of impact rating is logged in `change_log` |
+| `source` | text | link + date read | The official calendar the row came from |
+| `entered_by` | text | | Who entered the row |
+
+A release at a window's start time belongs to that session (e.g. 12:00 UTC is the overlap, not London mid-morning).
+Template: `sheet/events.csv` (one real row: Bank of England Bank Rate decision, Thu 17 Dec 2026, 12:00 UTC, read from
+the Bank of England's MPC dates page on 13 Dec 2026).
+
 ### `change_log` tab
 
 | Column | Meaning |
@@ -168,9 +184,16 @@ rate describes the session, not zone skill.
    the Head of Trading Operations. Compliance or capital questions go to the risk committee. The tool says so.
 7. **Change control.** Only the Head of Trading Operations changes a threshold, and the Risk Manager approves. Every
    change is logged in the `change_log` tab. Rehearsal values are cleared after use, and the clearing is logged.
+8. **Scheduled events** (added 13 Dec 2026, user decision). The `events` tab lists scheduled releases (central-bank
+   decisions, US jobs and inflation figures and similar) with a UTC date and time and an impact set by the Head of
+   Trading Operations from an official calendar. An event inside a session's window (start inclusive, end exclusive)
+   applies after rules 3 and 4: **High** = Stand aside; **Medium** = at most Trade reduced; **Low** = shown only. An
+   event never raises a level; the re-check takes the lower level as usual. Unreadable rows are listed and ignored,
+   never guessed. If the tab is configured but cannot be read, every session is Stand aside. The model never adds,
+   rates or interprets an event: it explains the rows and the plan's reasons. Unscheduled news stays under rule 6.
 
 Order applied per session: enabled → qualifies → trading day → stale (rehearsal, then feed) → ATR vs P97/P90 →
-notes → budget.
+notes → scheduled events → budget. Freed budget goes to the next session in reversal-rate order.
 
 
 ### Pilot scorecard (approved by the user, 12 Dec 2026)

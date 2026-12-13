@@ -1,4 +1,4 @@
-// Decision policy (draft v2) in code. One module, used by the page (display) and the Worker (what Claude is given).
+// Decision policy (draft v3: rules 1-7 plus rule 8, scheduled events) in code. One module, used by the page (display) and the Worker (what Claude is given).
 // Code computes; the model only explains. Decisions of 12 Dec 2026 are recorded in CLAUDE.md.
 import { openMinutesBetween, dayOpenAtOrBefore, isTradingDay, decisionDeadline } from "./clock.js";
 
@@ -24,6 +24,24 @@ export function rehearsalState(rows) {
   };
 }
 
+// Scheduled events (rule 8), from the Sheet's events tab. Columns: event_date_utc (YYYY-MM-DD), event_time_utc (HH:MM),
+// event, country, impact (High / Medium / Low), source, entered_by. Rows that cannot be read are reported, never guessed.
+export const EVENT_IMPACTS = ["High", "Medium", "Low"];
+export function parseEvents(rows) {
+  const events = [], invalid = [];
+  (rows || []).forEach((r, i) => {
+    const d = String(r.event_date_utc ?? "").trim(), t = String(r.event_time_utc ?? "").trim(), name = String(r.event ?? "").trim();
+    const imp = EVENT_IMPACTS.find((x) => x.toLowerCase() === String(r.impact ?? "").trim().toLowerCase());
+    const ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && /^\d{1,2}:\d{2}$/.test(t);
+    const ms = ok ? Date.parse(`${d}T${t.padStart(5, "0")}:00Z`) : NaN;
+    if (!name && !d && !t) return; // blank row
+    if (!Number.isFinite(ms) || !imp || !name) { invalid.push({ row: i + 2, event: name || "(no name)", problem: !Number.isFinite(ms) ? "date/time not YYYY-MM-DD and HH:MM (UTC)" : !imp ? "impact not High, Medium or Low" : "no event name" }); return; }
+    events.push({ ms, time_utc: iso(ms), event: name, country: String(r.country ?? "").trim(), impact: imp, source: String(r.source ?? "").trim(), entered_by: String(r.entered_by ?? "").trim() });
+  });
+  events.sort((a, b) => a.ms - b.ms);
+  return { events, invalid };
+}
+
 // Live input as at instant t (rule 3), from the Worker's ATR series. Future instants use the newest data.
 export function liveAt(live, t, nowMs) {
   const tt = Math.min(t, nowMs);
@@ -39,7 +57,7 @@ export function liveAt(live, t, nowMs) {
 }
 
 // One plan for one trading day, as the policy stands with the live input `lv` (rules 2-5).
-function planWith({ rows, sumById, lv, tradingDay, reh }) {
+function planWith({ rows, sumById, lv, tradingDay, reh, ev, openMs }) {
   const out = rows.map((r) => {
     const s = sumById[r.session_id];
     const reasons = [];
@@ -68,6 +86,17 @@ function planWith({ rows, sumById, lv, tradingDay, reh }) {
         const note = String(r.notes ?? "").trim();
         if (/^STOP\b/.test(note) && lvl > 0) { lvl = 0; reasons.push("note STOP: Stand aside"); }
         else if (/^CAP\b/.test(note) && lvl > 1) { lvl = 1; reasons.push("note CAP: limited to Trade reduced"); }
+        // Rule 8: a scheduled event inside the session window. High -> Stand aside; Medium -> at most Trade reduced; Low -> shown.
+        if (ev.unread) { if (lvl > 0) { lvl = 0; reasons.push(`events tab not read (${ev.unread}): scheduled events unknown, Stand aside (rule 8)`); } }
+        else {
+          const w = sessionWindow(r, openMs);
+          for (const e of ev.events.filter((x) => x.ms >= w.start && x.ms < w.end)) {
+            const at = `${e.event}${e.country ? ` (${e.country})` : ""} at ${e.time_utc.slice(11, 16)} UTC`;
+            if (e.impact === "High") { reasons.push(`scheduled event, High impact: ${at}${lvl > 0 ? ": Stand aside" : ""} (rule 8)`); lvl = 0; }
+            else if (e.impact === "Medium") { reasons.push(`scheduled event, Medium impact: ${at}${lvl > 1 ? ": limited to Trade reduced" : ""} (rule 8)`); lvl = Math.min(lvl, 1); }
+            else reasons.push(`scheduled event, Low impact: ${at}: shown only (rule 8)`);
+          }
+        }
       }
     }
     return { session_id: r.session_id, session_name: r.session_name, want: lvl, risk_full_gbp: risk, risk_override: riskOverride != null,
@@ -97,7 +126,7 @@ function sessionWindow(row, openMs) {
 }
 
 // Plan for the trading day opening at openMs, as seen at nowMs (rule 1 re-check included).
-export function dayPlan({ rows, summary, live, openMs, nowMs }) {
+export function dayPlan({ rows, summary, live, openMs, nowMs, events }) {
   const h = summary.policy_history || "full";
   const sumById = Object.fromEntries(summary.sessions.map((s) => [s.session_id, {
     hit_rate: s[h].hit_rate, p90: s[h].atr_pct_p90, p97: s[h].atr_pct_p97, median_range: s.median_15m_range_usd_l3 }]));
@@ -105,7 +134,11 @@ export function dayPlan({ rows, summary, live, openMs, nowMs }) {
   const tradingDay = isTradingDay(openMs);
   const D = decisionDeadline(openMs);
   const lvNow = liveAt(live, nowMs, nowMs);
-  const nowPlan = planWith({ rows, sumById, lv: lvNow, tradingDay, reh });
+  // events: null = tab not configured (rule 8 not applied, said so); {error} = configured but not read (fail safe); else rows.
+  const pe = events && !events.error ? parseEvents(events.rows) : { events: [], invalid: [] };
+  const ev = { events: pe.events, unread: events && events.error ? events.error : null };
+  const dayEvents = pe.events.filter((e) => e.ms >= openMs && e.ms < openMs + 24 * HOUR).map(({ ms, ...e }) => e);
+  const nowPlan = planWith({ rows, sumById, lv: lvNow, tradingDay, reh, ev, openMs });
 
   let mode, sessions, lvD = null;
   if (nowMs < D) {
@@ -114,7 +147,7 @@ export function dayPlan({ rows, summary, live, openMs, nowMs }) {
   } else {
     mode = nowMs < openMs ? "decided" : nowMs < openMs + 24 * HOUR ? "re-check" : "finished";
     lvD = liveAt(live, D, nowMs);
-    const dPlan = planWith({ rows, sumById, lv: lvD, tradingDay, reh });
+    const dPlan = planWith({ rows, sumById, lv: lvD, tradingDay, reh, ev, openMs });
     sessions = rows.map((row, i) => {
       const d = dPlan[i], n = nowPlan[i];
       const w = sessionWindow(row, openMs);
@@ -139,19 +172,21 @@ export function dayPlan({ rows, summary, live, openMs, nowMs }) {
     committed_gbp: committed,
     unused_gbp: DAILY_BUDGET_GBP - committed,
     rehearsal: reh,
+    events: { checked: !!events && !events.error, note: !events ? "events tab not configured: scheduled events not checked (rule 8 not applied)" : events.error ? `events tab not read: ${events.error}` : null,
+      this_day: dayEvents, unreadable_rows: pe.invalid },
     sessions: sessions.map(({ want, spread_to_range, ...x }) => ({ ...x, hit_rate: x.hit_rate == null ? null : r4(x.hit_rate) })),
   };
 }
 
 // Both plans the desk needs: the running trading day (re-check) and the next one (tonight's decision).
-export function buildPlans({ rows, summary, live, nowMs }) {
+export function buildPlans({ rows, summary, live, nowMs, events = null }) {
   if (!rows || !rows.length || !summary || !summary.sessions) return { error: "Sheet or summary not available: every session is Stand aside." };
   const cur = dayOpenAtOrBefore(nowMs);
   return {
     computed_utc: iso(nowMs),
-    policy: "draft v2",
+    policy: "draft v3 (rule 8: scheduled events)",
     policy_history: summary.policy_history,
-    current_day: dayPlan({ rows, summary, live, openMs: cur, nowMs }),
-    next_day: dayPlan({ rows, summary, live, openMs: cur + 24 * HOUR, nowMs }),
+    current_day: dayPlan({ rows, summary, live, openMs: cur, nowMs, events }),
+    next_day: dayPlan({ rows, summary, live, openMs: cur + 24 * HOUR, nowMs, events }),
   };
 }

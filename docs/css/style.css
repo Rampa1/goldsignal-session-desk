@@ -105,3 +105,6 @@ table.plan tr.dim td:first-child strong { color: var(--muted); }
   table.plan td.why { display: block; text-align: left; }
   table.plan td.why::before { display: block; margin-bottom: 0.15rem; }
 }
+
+/* events tab (rule 8) */
+#events td:nth-child(-n+2), #events .badge { white-space: nowrap; }

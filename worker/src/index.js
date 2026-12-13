@@ -90,6 +90,21 @@ async function getSheet(env) {
   });
 }
 
+// Rule 8 input. Not configured -> null (the plan says rule 8 was not applied); configured but unreadable -> {error} (fail safe).
+async function getEvents(env) {
+  if (!env.SHEET_EVENTS_CSV_URL) return null;
+  return cached("events", async () => {
+    try {
+      const r = await fetch(env.SHEET_EVENTS_CSV_URL, { redirect: "follow" });
+      if (!r.ok) throw new Error(`events CSV HTTP ${r.status}`);
+      const rows = parseCsv(await r.text());
+      return { value: { source: "Google Sheet, events tab (published CSV)", read_utc: new Date().toISOString(), rows }, ttl: 60 };
+    } catch (e) {
+      return { value: { error: e.message, read_utc: new Date().toISOString() }, ttl: 30 };
+    }
+  });
+}
+
 async function getSummary(env) {
   return cached("summary", async () => {
     const r = await fetch(env.SUMMARY_URL);
@@ -125,16 +140,17 @@ async function ask(request, env) {
   if (!question) return { error: "empty question" };
   if (question.length > 1000) return { error: "question longer than 1000 characters" };
 
-  const [sheet, summary, live] = await Promise.all([getSheet(env), getSummary(env), getLive(env)]);
+  const [sheet, summary, live, events] = await Promise.all([getSheet(env), getSummary(env), getLive(env), getEvents(env)]);
   const nowMs = Date.now();
   // Rules 1-5 computed in code (docs/js/policy.js, the same module the page uses). The model only explains.
-  const plan = buildPlans({ rows: sheet.rows || [], summary, live, nowMs });
+  const plan = buildPlans({ rows: sheet.rows || [], summary, live, nowMs, events });
   const { atr_series, ...liveFacts } = live; // the ATR series is used by the code, not needed by the model
   const facts = {
     asked_utc: new Date(nowMs).toISOString(),
     sheet: { source: sheet.source, read_utc: sheet.read_utc, rows: sheet.rows },
     summary: summaryFacts(summary),
     live: liveFacts,
+    events: events ? (events.error ? { error: events.error } : { source: events.source, read_utc: events.read_utc, rows: events.rows }) : { note: "events tab not configured" },
     plan,
     rehearsal: plan.next_day ? plan.next_day.rehearsal.active : false,
   };

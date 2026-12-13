@@ -6,7 +6,7 @@ import { parseCsv } from "./csv.js";
 import { buildPlans } from "./policy.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { sheet: null, summary: null, live: null, changelog: null, plans: null };
+const state = { sheet: null, summary: null, live: null, changelog: null, events: null, plans: null };
 
 // ---------- small helpers ----------
 function h(tag, attrs = {}, ...kids) {
@@ -43,6 +43,9 @@ async function loadAll() {
     changelog: CONFIG.SHEET_CHANGELOG_CSV
       ? getText(CONFIG.SHEET_CHANGELOG_CSV).then((x) => ({ rows: parseCsv(x), read_utc: t() }))
       : Promise.reject(new Error("change_log link not configured")),
+    events: CONFIG.SHEET_EVENTS_CSV
+      ? getText(CONFIG.SHEET_EVENTS_CSV).then((x) => ({ rows: parseCsv(x), read_utc: t() }))
+      : Promise.resolve(null), // not configured: rule 8 not applied, and the page says so
     summary: getText(CONFIG.SUMMARY_URL).then((x) => ({ ...JSON.parse(x), read_utc: t() })),
     live: CONFIG.WORKER_URL
       ? getText(`${CONFIG.WORKER_URL}/live`).then((x) => ({ ...JSON.parse(x), read_utc: t() }))
@@ -65,11 +68,11 @@ function labelCells(table, labels) {
 function render() {
   const ok = (k) => state[k] && !state[k].error;
   state.plans = ok("sheet") && ok("summary")
-    ? buildPlans({ rows: state.sheet.rows, summary: state.summary, live: ok("live") ? state.live : null, nowMs: Date.now() })
+    ? buildPlans({ rows: state.sheet.rows, summary: state.summary, live: ok("live") ? state.live : null, nowMs: Date.now(), events: state.events })
     : { error: "Sheet or summary not read: every session is Stand aside." };
   renderPlan("plan-next", state.plans.next_day, false);
   renderPlan("plan-cur", state.plans.current_day, true);
-  renderBanners(); renderLive(); renderSessions(); renderChangelog(); renderSources();
+  renderBanners(); renderLive(); renderSessions(); renderEvents(); renderChangelog(); renderSources();
 }
 
 function rehearsalCells() {
@@ -88,6 +91,10 @@ function renderBanners() {
     ". Under rule 3 every session is Stand aside.", lq));
   if (L && !L.error && L.status === "closed") b.append(h("div", { class: "banner warn" }, h("strong", {}, "Market closed: "), L.status_reason,
     ". A trading day with no trading is Stand aside; the plan for the next trading day uses Friday's last closed bar.", lq));
+  const NE = state.plans && state.plans.next_day && state.plans.next_day.events;
+  if (NE && NE.note) b.append(h("div", { class: `banner ${state.events && state.events.error ? "bad" : "warn"}` }, h("strong", {}, "Scheduled events: "), NE.note, "."));
+  if (NE && NE.unreadable_rows.length) b.append(h("div", { class: "banner warn" }, h("strong", {}, "Events tab: "),
+    NE.unreadable_rows.map((x) => `row ${x.row} (${x.event}): ${x.problem}`).join("; "), ". These rows are ignored until corrected."));
   if (state.plans && state.plans.error) b.append(h("div", { class: "banner bad" }, h("strong", {}, "No plan: "), state.plans.error));
   for (const k of ["sheet", "summary", "live"]) if (state[k] && state[k].error) b.append(h("div", { class: "banner bad" }, h("strong", {}, `${k} not read: `), state[k].error));
 }
@@ -164,6 +171,31 @@ function renderSessions() {
   $("plan-note").textContent = "* Session reversal rate under the desk's rule (zone touches that moved 1 × ATR away before failing). Random price levels scored as high or higher (placebo column), so it describes the session, not the zones. Typical range: median 15-minute High−Low, Feb 2023–Jan 2026. ";
 }
 
+// A source cell: a link shows its site name (the full address stays in the title); text is shown as written.
+function sourceCell(v) {
+  const m = String(v || "").match(/^(https?:\/\/[^\s]+)(.*)$/);
+  if (!m) return v || "";
+  let host = m[1]; try { host = new URL(m[1]).hostname.replace(/^www\./, ""); } catch { /* keep as written */ }
+  return h("span", {}, h("a", { href: m[1], target: "_blank", rel: "noopener", title: m[1] }, host), m[2]);
+}
+
+function renderEvents() {
+  const t = $("events"); t.replaceChildren();
+  const E = state.events;
+  if (!E) { t.append(h("tbody", {}, h("tr", {}, h("td", { class: "muted" }, "events tab not configured: scheduled events are not checked (rule 8 not applied).")))); return; }
+  if (E.error) { t.append(h("tbody", {}, h("tr", {}, h("td", { class: "muted" }, `events tab not read: ${E.error}. Every session is Stand aside until it is (rule 8).`)))); return; }
+  const cols = ["event_date_utc", "event_time_utc", "event", "country", "impact", "source", "entered_by"];
+  const since = Date.now() - 24 * 3600e3;
+  const rows = E.rows.filter((r) => { const x = Date.parse(`${r.event_date_utc}T${String(r.event_time_utc || "").padStart(5, "0")}:00Z`); return !Number.isFinite(x) || x >= since; });
+  const IMP = { High: "bad", Medium: "warn", Low: "ok" };
+  t.append(h("thead", {}, h("tr", {}, ["Date (UTC)", "Time (UTC)", "Event", "Country", "Impact", "Source", "Entered by"].map((c) => h("th", {}, c)))),
+    h("tbody", {}, rows.length ? rows.map((r) => h("tr", {}, cols.map((c) => h("td", {}, c === "impact" && IMP[r[c]] ? h("span", { class: `badge ${IMP[r[c]]}` }, r[c])
+      : c === "source" ? sourceCell(r[c]) : (r[c] || "")))))
+      : h("tr", {}, h("td", { colspan: 7, class: "muted" }, "No events from the last 24 hours onward."))));
+  t.append(h("caption", { class: "muted" }, `Sheet events tab · read ${fmtUtc(E.read_utc)} · High = Stand aside, Medium = at most Trade reduced, Low = shown only (rule 8)`));
+  labelCells(t, ["Date", "Time", "Event", "Country", "Impact", "Source", "Entered by"]);
+}
+
 function renderChangelog() {
   const t = $("changelog"); t.replaceChildren();
   const C = state.changelog;
@@ -182,6 +214,7 @@ function renderSources() {
   t.append(h("thead", {}, h("tr", {}, ["Source", "Provides", "Status", "Time"].map((c) => h("th", {}, c)))),
     h("tbody", {},
       row("Google Sheet · sessions", "risk, thresholds, spreads, notes, rehearsal columns", state.sheet, state.sheet ? `read ${fmtUtc(state.sheet.read_utc)}` : ""),
+      row("Google Sheet · events", "scheduled releases and their impact (rule 8)", state.events || { error: "not configured" }, state.events && state.events.read_utc ? `read ${fmtUtc(state.events.read_utc)}` : ""),
       row("Google Sheet · change_log", "threshold changes and approvals (rule 7)", state.changelog, state.changelog ? `read ${fmtUtc(state.changelog.read_utc)}` : ""),
       row("session_summary.json", "reversal rates, ATR% P90/P97, typical range (frozen)", state.summary, state.summary && !state.summary.error ? `built ${fmtUtc(state.summary.built_utc)}` : ""),
       row("Worker → Twelve Data", "live ATR(H1) %, quote, market state", state.live, state.live && !state.live.error ? `computed ${fmtUtc(state.live.computed_utc)} (cache ${state.live.cache})` : ""),

@@ -46,10 +46,15 @@
       <p class="note" id="plan-note"></p>
     </section>
 
+    <section class="card" aria-labelledby="ev-h">
+      <h2 id="ev-h">Scheduled events (rule 8)</h2>
+      <div class="table-wrap"><table id="events" class="small cards"></table></div>
+    </section>
+
     <section class="card" aria-labelledby="ask-h">
       <h2 id="ask-h">Ask about the plan</h2>
       <form id="ask-form">
-        <label for="question" class="muted">The answer is written by Claude Opus 5.5 from the computed results only (no raw data). Questions about entries, direction, news, compliance or capital are outside the tool.</label>
+        <label for="question" class="muted">The answer is written by Claude Opus 5.5 from the computed results only (no raw data). Scheduled events come only from the events tab. Questions about entries, direction, unscheduled news, compliance or capital are outside the tool.</label>
         <textarea id="question" rows="3" maxlength="1000" placeholder="e.g. Why is the London–New York overlap at this level tonight?"></textarea>
         <div class="row"><button type="submit" id="ask-btn">Ask</button><span id="ask-status" class="muted"></span></div>
       </form>

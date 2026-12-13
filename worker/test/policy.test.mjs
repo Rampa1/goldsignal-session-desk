@@ -96,4 +96,40 @@ assert.equal(P.committed_gbp, 0); assert.match(lv(P, "ldn_ny_overlap").reasons.j
 P = buildPlans({ rows: baseRows, summary, live: { ...live("2026-12-13T23:00:00", "2026-12-15T22:00:00", () => 0.30), status: "break" }, nowMs: U("2026-12-15T22:40:00") }).next_day;
 assert.equal(P.committed_gbp, 7000);
 
+// 11. Rule 8, scheduled events (events tab). Next trading day opens Tue 15 Dec 23:00 UTC.
+const E = (rows) => ({ rows });
+const ev = (date, time, event, impact) => ({ event_date_utc: date, event_time_utc: time, event, country: "US", impact, source: "test", entered_by: "test" });
+// 11a. High at 13:30 UTC (overlap window 12-16) -> overlap Stand aside; budget then funds the other two in full: £4,000
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E([ev("2026-12-16", "13:30", "Retail sales", "High")]) }).next_day;
+assert.equal(levels(P).ldn_ny_overlap, "Stand aside:0"); assert.match(lv(P, "ldn_ny_overlap").reasons.join(" "), /High impact: Retail sales \(US\) at 13:30 UTC: Stand aside \(rule 8\)/);
+assert.equal(P.committed_gbp, 4000); assert.equal(P.events.this_day.length, 1); assert.equal(P.events.checked, true);
+// 11b. Medium at 07:00 UTC (start of london_open, inclusive) -> london_open capped at reduced; overlap untouched: £6,000
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E([ev("2026-12-16", "07:00", "UK CPI", "Medium")]) }).next_day;
+assert.deepEqual([levels(P).london_open, levels(P).ldn_ny_overlap], ["Trade reduced:1000", "Trade full:3000"]); assert.equal(P.committed_gbp, 6000);
+// 11c. Event at 09:00 UTC belongs to london_mid (start inclusive, end exclusive), not london_open
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E([ev("2026-12-16", "09:00", "X", "High")]) }).next_day;
+assert.deepEqual([levels(P).london_open, levels(P).london_mid], ["Trade full:2000", "Stand aside:0"]);
+// 11d. Low impact: shown, level unchanged; an event on another day changes nothing
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E([ev("2026-12-16", "13:30", "Y", "Low"), ev("2026-12-18", "13:30", "Z", "High")]) }).next_day;
+assert.equal(P.committed_gbp, 7000); assert.match(lv(P, "ldn_ny_overlap").reasons.join(" "), /Low impact: Y/); assert.equal(P.events.this_day.length, 1);
+// 11e. Medium never raises: ATR 0.60 % already stands london_mid aside
+P = buildPlans({ rows: baseRows, summary, live: live("2026-12-13T23:00:00", "2026-12-15T12:00:00", () => 0.60), nowMs: NOW, events: E([ev("2026-12-16", "10:00", "M", "Medium")]) }).next_day;
+assert.equal(levels(P).london_mid, "Stand aside:0");
+// 11f. Unreadable rows are reported, not guessed; bad impact word ignored with a note
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E([ev("16/12/2026", "13:30", "A", "High"), ev("2026-12-16", "13:30", "B", "Huge")]) }).next_day;
+assert.equal(P.committed_gbp, 7000); assert.equal(P.events.unreadable_rows.length, 2); assert.equal(P.events.unreadable_rows[0].row, 2);
+// 11g. Tab configured but not read -> fail safe: every qualifying session Stand aside
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: { error: "HTTP 404" } }).next_day;
+assert.equal(P.committed_gbp, 0); assert.match(lv(P, "london_open").reasons.join(" "), /events tab not read/);
+// 11h. Tab not configured (null) -> rule 8 not applied, and the plan says so
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW }).next_day;
+assert.equal(P.committed_gbp, 7000); assert.equal(P.events.checked, false); assert.match(P.events.note, /not configured/);
+// 11i. Re-check: a High event added after 22:45 for a session not yet started lowers it (min rule)
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: U("2026-12-15T08:30:00"), events: E([ev("2026-12-15", "14:00", "Fed speaker", "High")]) }).current_day;
+assert.equal(levels(P).ldn_ny_overlap, "Stand aside:0"); assert.equal(lv(P, "london_open").level, "Trade full");
+// 11j. The template tab parses: every row readable
+const tmpl = parseCsv(readFileSync(new URL("../../sheet/events.csv", import.meta.url), "utf8"));
+P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E(tmpl) }).next_day;
+assert.equal(P.events.unreadable_rows.length, 0);
+
 console.log("policy.test: all assertions passed");

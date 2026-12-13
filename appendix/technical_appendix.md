@@ -13,7 +13,7 @@ the final decision.
 
 Contents: A1 source records · A2 Sheet data dictionary · A3 insight register · A4 metric card · A5 Decision Policy ·
 A6 preparation steps · A7 checks and the change test · A8 how it fits together · A9 the brain and the key ·
-A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace.
+A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace. Handover note: `appendix/handover_note.md`.
 
 ---
 
@@ -301,7 +301,61 @@ the tool's answer and the match. Run on Monday 14 Dec 2026 evening. Cost and que
 
 ## A11. Case study
 
-SEC v Two Sigma (press release 2025-15, 16 Jan 2025, and the order): to be written (Day 6).
+**Why it is here.** Rule 7 (change control) exists because of this case. A desk tool is only as safe as the
+thresholds inside it, and Two Sigma shows what happens when people can change those thresholds quietly.
+
+**Sources** (both US government publications, read 12 Dec 2026; quotes re-checked word for word against the order's
+text on 13 Dec 2026):
+- SEC press release 2025-15, "SEC Charges Two Sigma for Failing to Address Known Vulnerabilities in its Investment
+  Models", dated Washington D.C., Jan. 16, 2025. https://www.sec.gov/newsroom/press-releases/2025-15
+- The order: *In the Matter of Two Sigma Investments, LP, and Two Sigma Advisers, LP*, Exchange Act Release No.
+  102207 / Advisers Act Release No. 6824, January 16, 2025, Administrative Proceeding File No. 3-22418 (13 pages).
+  https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf
+
+**What happened, in the SEC's words.**
+- Press release, second body paragraph: "According to the SEC's order, in or before March 2019, Two Sigma employees
+  identified and recognized vulnerabilities in certain Two Sigma investment models that could negatively impact
+  clients' investment returns, but Two Sigma waited until August 2023 to address the issues."
+- Order ¶2 (page 2): employees were concerned that "numerous Two Sigma personnel had unfettered read and write access
+  to a firm database that stored Model "parameters"", and "that such personnel could make changes to these Model
+  parameters without review or approval and that such changes could materially impact Two Sigma's investment
+  decisions for its clients." Despite proposed solutions, TSI "failed to reasonably address these vulnerabilities for
+  years."
+- Order ¶3 (page 2): "between November 2021 and August 2023, TSI failed to supervise one of its modelers, Modeler A,
+  who had read and write access to this database and changed Model parameters without approval for fourteen Models
+  that Two Sigma was using in live trading." The changes "went undetected until August 2023". Some funds and accounts
+  overperformed "by more than $400 million" and others underperformed "by approximately $165 million", which Two Sigma
+  repaid in December 2023 and January 2024.
+- Order ¶4 (page 3): "Two Sigma failed to adopt and implement written policies and procedures to address the
+  recognized access control vulnerabilities to the Models described above."
+- Outcome (press release): $90 million in civil penalties, settled without admitting or denying the findings. The order
+  footnote says the findings are made under the firms' offers of settlement.
+
+**The lesson for this desk.** The failure was not a bad model. It was that the numbers driving live decisions could be
+changed by one person, with no second person approving and no record that would show the change. This tool's
+thresholds (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, P90/P97, the event ratings) play the same role as Two
+Sigma's model parameters: change one and tonight's plan changes (the change test in A7 moves the committed risk from
+£7,000 to £3,000 by raising `min_hit_rate` from 0.50 to 0.55).
+
+| What went wrong at Two Sigma | Order | This tool's control | Where |
+|---|---|---|---|
+| Parameters changed "without review or approval" | ¶2, ¶3 | Only the Head of Trading Operations changes a threshold; the Risk Manager approves (rule 7) | A5 rule 7 |
+| Changes "went undetected until August 2023" | ¶3 | Every change is a row in the `change_log` tab (date, session, field, old, new, reason, changed by, approved by), shown on the page beside the plan | Sheet `change_log`; page "Change log" |
+| "unfettered read and write access" | ¶2 | The Sheet is published read-only; the page and the Worker only read it; the API keys exist only as Worker secrets | A2, A9 |
+| No written policies for a known weakness | ¶4 | A written Decision Policy (rules 1-8), applied by one code module shared by the page and the Worker, with 25 policy test scenarios (43 assertions; `npm test` passes, 13 Dec 2026) and an independent Python re-implementation | A5; `docs/js/policy.js`; `worker/test/` ; `appendix/checks/expected_plan.py` |
+| Effects of a change not seen before use | ¶3 | The change test predicts and then measures a threshold change; rehearsal values are labelled on every answer, warned about while filled, and their clearing is logged | A7; page rehearsal banner |
+| Historical figures could drift | — | The session summary is frozen and versioned (v1.1); any figure change needs a new version and a reason, and git records who changed what and when | `docs/data/session_summary.json`; git history |
+
+**What this tool does not fix (honest gaps).**
+1. **The change_log is written by hand.** The page shows the log, but it does not compare the Sheet's current values
+   with the last logged value, so an edit made without a log row would not raise a warning. A real desk should add
+   that check, or protect the threshold columns in Google Sheets so only the Head of Trading Operations can edit
+   them, and compare the Sheet's version history with the log at each four-week scorecard review (A5). The handover note
+   (`appendix/handover_note.md`) asks for both.
+2. **Approval is a name in a cell.** "Risk Manager" in `approved_by` is not a signature. A real desk would need a
+   second account to approve, or a signed record.
+3. **One owner.** In this project one person holds the Sheet, the repository and the Worker. That is the single-person
+   access the SEC criticised; it is acceptable only because the desk is fictional and trades on paper.
 
 ---
 

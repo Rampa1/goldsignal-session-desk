@@ -73,7 +73,7 @@ function labelCells(table, labels) {
 function render() {
   const ok = (k) => state[k] && !state[k].error;
   state.plans = ok("sheet") && ok("summary")
-    ? buildPlans({ rows: state.sheet.rows, summary: state.summary, live: ok("live") ? state.live : null, nowMs: Date.now(), events: state.events })
+    ? buildPlans({ rows: state.sheet.rows, summary: state.summary, live: ok("live") ? state.live : null, nowMs: Date.now(), events: state.events, changelog: state.changelog })
     : { error: "Sheet or summary not read: every session is Stand aside." };
   renderPlan("plan-next", state.plans.next_day, false);
   renderPlan("plan-cur", state.plans.current_day, true);
@@ -96,6 +96,9 @@ function renderBanners() {
     ". Under rule 3 every session is Stand aside.", lq));
   if (L && !L.error && L.status === "closed") b.append(h("div", { class: "banner warn" }, h("strong", {}, "Market closed: "), L.status_reason,
     ". A trading day with no trading is Stand aside; the plan for the next trading day uses Friday's last closed bar.", lq));
+  const CC = state.plans && state.plans.change_check;
+  if (CC && CC.warning) b.append(h("div", { class: `banner ${CC.checked ? "bad" : "warn"}` }, h("strong", {}, CC.checked ? "Change control: " : "Change check not run: "), CC.warning,
+    CC.checked ? ` (${CC.limit})` : ""));
   const NE = state.plans && state.plans.next_day && state.plans.next_day.events;
   if (NE && NE.note) b.append(h("div", { class: `banner ${state.events && state.events.error ? "bad" : "warn"}` }, h("strong", {}, "Scheduled events: "), NE.note, "."));
   if (NE && NE.unreadable_rows.length) b.append(h("div", { class: "banner warn" }, h("strong", {}, "Events tab: "),
@@ -221,7 +224,7 @@ function renderSources() {
     h("tbody", {},
       row("Google Sheet · sessions", "risk, thresholds, spreads, notes, rehearsal columns", state.sheet, state.sheet ? `read ${fmtUtc(state.sheet.read_utc)}` : ""),
       row("Google Sheet · events", "scheduled releases and their impact (rule 8)", state.events || { error: "not configured" }, state.events && state.events.read_utc ? `read ${fmtUtc(state.events.read_utc)}` : ""),
-      row("Google Sheet · change_log", "threshold changes and approvals (rule 7)", state.changelog, state.changelog ? `read ${fmtUtc(state.changelog.read_utc)}` : ""),
+      row("Google Sheet · change_log", "threshold changes and approvals; the unlogged-change check (rule 7)", state.changelog, state.changelog ? `read ${fmtUtc(state.changelog.read_utc)}` : ""),
       row("session_summary.json", "reversal rates, ATR% P90/P97, typical range (frozen)", state.summary, state.summary && !state.summary.error ? `built ${fmtUtc(state.summary.built_utc)}` : ""),
       row("Worker → Twelve Data", "live ATR(H1) %, quote, market state", state.live, state.live && !state.live.error ? `computed ${fmtUtc(state.live.computed_utc)} (cache ${state.live.cache})` : ""),
     ));
@@ -255,6 +258,8 @@ function renderPlan(id, P, showStatus) {
       P.live_used_at_decision ? " (as at the 22:45 decision)" : "", ` · computed by policy.js ${fmtUtc(state.plans.computed_utc)}`),
   );
   if (P.rehearsal.active) el.append(h("p", { class: "banner warn" }, h("strong", {}, "REHEARSAL. "), P.rehearsal.warning));
+  const CC = state.plans.change_check;
+  if (CC && CC.checked && !CC.ok) el.append(h("p", { class: "banner bad" }, h("strong", {}, "UNLOGGED CHANGE. "), CC.warning));
   const t = h("table", { class: "plan cards" });
   const cols = ["Session (UTC)", "Level", "Risk", ...(showStatus ? ["Status"] : []), "Why"];
   t.append(h("thead", {}, h("tr", {}, cols.map((c, i) => h("th", { class: i === 2 ? "n" : null }, c)))));
@@ -287,7 +292,10 @@ function renderFoldSummaries() {
   const Sh = state.sheet, S = state.summary;
   setSum("inputs-sum", Sh && !Sh.error && S && !S.error ? `${Sh.rows.length} sessions · Sheet read ${fmtUtc(Sh.read_utc)} · Summary v${S.summary_version}` : "Sheet or summary not read", !(Sh && !Sh.error && S && !S.error));
   const L = state.changelog;
-  setSum("log-sum", L && !L.error ? (L.rows.length ? `${L.rows.length} entr${L.rows.length === 1 ? "y" : "ies"} · last ${L.rows[L.rows.length - 1].change_date || "—"}` : "no entries") : "not read", !(L && !L.error));
+  const CC = P.change_check;
+  const ccTxt = !CC ? "" : !CC.checked ? " · unlogged-change check not run" : CC.ok ? " · Sheet values match the log" : ` · ${CC.unlogged.length} unlogged, ${CC.unapproved.length} unapproved`;
+  setSum("log-sum", (L && !L.error ? (L.rows.length ? `${L.rows.length} entr${L.rows.length === 1 ? "y" : "ies"} · last ${L.rows[L.rows.length - 1].change_date || "—"}` : "no entries") : "not read") + ccTxt,
+    !(L && !L.error) || !!(CC && CC.checked && !CC.ok));
   const src = [state.sheet, state.events, state.changelog, state.summary, state.live];
   const bad = src.filter((x) => !x || x.error).length;
   setSum("src-sum", bad ? `${bad} of ${src.length} sources not read` : `all ${src.length} sources read`, bad > 0);

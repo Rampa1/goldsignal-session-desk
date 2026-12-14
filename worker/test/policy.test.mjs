@@ -1,7 +1,8 @@
 // Run: node worker/test/policy.test.mjs  (policy engine, docs/js/policy.js, against the frozen summary and the Sheet template)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildPlans } from "../../docs/js/policy.js";
+import { buildPlans, CHECKED_FIELDS } from "../../docs/js/policy.js";
+import { SESSIONS_BASELINE } from "../../docs/js/sheet_baseline.js";
 import { parseCsv } from "../src/csv.js";
 
 const summary = JSON.parse(readFileSync(new URL("../../docs/data/session_summary.json", import.meta.url)));
@@ -131,5 +132,45 @@ assert.equal(levels(P).ldn_ny_overlap, "Stand aside:0"); assert.equal(lv(P, "lon
 const tmpl = parseCsv(readFileSync(new URL("../../sheet/events.csv", import.meta.url), "utf8"));
 P = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, events: E(tmpl) }).next_day;
 assert.equal(P.events.unreadable_rows.length, 0);
+
+// 12. Rule 7 unlogged-change check (draft v4). Never changes a level; warns the person deciding.
+const logTmpl = parseCsv(readFileSync(new URL("../../sheet/change_log.csv", import.meta.url), "utf8"));
+const CL = (extra = []) => ({ rows: [...logTmpl, ...extra] });
+const logRow = (session_id, field, old_value, new_value, approved_by = "Risk Manager") =>
+  ({ change_date: "2026-12-14", session_id, field, old_value, new_value, reason: "test", changed_by: "Head of Trading Operations", approved_by });
+// 12a. The baseline module equals the Sheet template, field for field
+for (const b of SESSIONS_BASELINE) { const r = baseRows.find((x) => x.session_id === b.session_id); for (const f of CHECKED_FIELDS) assert.equal(r[f], b[f], `${b.session_id}.${f}`); }
+assert.equal(SESSIONS_BASELINE.length, baseRows.length);
+// 12b. Template Sheet + template change_log (only events rows and the set-up row) -> clean
+let C = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, changelog: CL() });
+assert.equal(C.change_check.checked, true); assert.equal(C.change_check.ok, true); assert.equal(C.change_check.warning, null);
+// 12c. min_hit_rate edited to 0.55 with no log row -> unlogged; the plan still follows the Sheet (£3,000, change test)
+const edited = rowsWith({ "*": { min_hit_rate: "0.55" } });
+C = buildPlans({ rows: edited, summary, live: calm, nowMs: NOW, changelog: CL() });
+assert.equal(C.change_check.ok, false); assert.equal(C.change_check.unlogged.length, 7);
+assert.match(C.change_check.warning, /london_mid min_hit_rate is "0\.55" in the Sheet, last logged "0\.50"/);
+assert.equal(C.next_day.committed_gbp, 3000);
+// 12d. Same edit logged for "all" and approved -> clean; "0.550" vs "0.55" and "true" vs "TRUE" compare equal
+C = buildPlans({ rows: rowsWith({ "*": { min_hit_rate: "0.550" }, tokyo: { enabled: "true" } }), summary, live: calm, nowMs: NOW, changelog: CL([logRow("all", "min_hit_rate", "0.50", "0.55")]) });
+assert.equal(C.change_check.ok, true);
+// 12e. Logged but approved_by blank -> unapproved (not unlogged)
+C = buildPlans({ rows: rowsWith({ london_mid: { spread_usd: "0.35" } }), summary, live: calm, nowMs: NOW, changelog: CL([logRow("london_mid", "spread_usd", "0.30", "0.35", "")]) });
+assert.equal(C.change_check.unlogged.length, 0); assert.equal(C.change_check.unapproved.length, 1);
+assert.match(C.change_check.warning, /without approval/);
+// 12f. A list "a; b" applies to both; a later row wins over an earlier one
+C = buildPlans({ rows: rowsWith({ london_open: { risk_full_gbp: "1500" }, london_mid: { risk_full_gbp: "1500" } }), summary, live: calm, nowMs: NOW,
+  changelog: CL([logRow("london_open; london_mid", "risk_full_gbp", "2000", "1000"), logRow("london_open; london_mid", "risk_full_gbp", "1000", "1500")]) });
+assert.equal(C.change_check.ok, true);
+// 12g. Rehearsal columns and notes are not part of this check (they have their own warning / only lower a level)
+C = buildPlans({ rows: rowsWith({ ldn_ny_overlap: { live_override: "0.30", notes: "CAP test" } }), summary, live: calm, nowMs: NOW, changelog: CL() });
+assert.equal(C.change_check.ok, true); assert.equal(C.next_day.rehearsal.active, true);
+// 12h. A missing row and an unknown row are both reported
+C = buildPlans({ rows: [...baseRows.filter((r) => r.session_id !== "tokyo"), { ...baseRows[0], session_id: "sydney" }], summary, live: calm, nowMs: NOW, changelog: CL() });
+assert.deepEqual(C.change_check.unlogged.map((u) => `${u.session_id}:${u.sheet_value}`).sort(), ["sydney:new row", "tokyo:row missing"]);
+// 12i. change_log not configured / not read -> check not run, said so; levels unchanged
+C = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW });
+assert.equal(C.change_check.checked, false); assert.match(C.change_check.warning, /not configured/); assert.equal(C.next_day.committed_gbp, 7000);
+C = buildPlans({ rows: baseRows, summary, live: calm, nowMs: NOW, changelog: { error: "HTTP 400" } });
+assert.equal(C.change_check.checked, false); assert.match(C.change_check.warning, /not read \(HTTP 400\)/);
 
 console.log("policy.test: all assertions passed");

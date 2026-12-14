@@ -1,6 +1,7 @@
-// Decision policy (draft v3: rules 1-7 plus rule 8, scheduled events) in code. One module, used by the page (display) and the Worker (what Claude is given).
+// Decision policy (draft v4: rules 1-8; v4 adds the rule-7 unlogged-change check and rewords rule 6) in code. One module, used by the page (display) and the Worker (what Claude is given).
 // Code computes; the model only explains. Decisions of 12 Dec 2026 are recorded in CLAUDE.md.
 import { openMinutesBetween, dayOpenAtOrBefore, isTradingDay, decisionDeadline } from "./clock.js";
+import { SESSIONS_BASELINE, BASELINE_VERSION } from "./sheet_baseline.js";
 
 export const DAILY_BUDGET_GBP = 10000;
 export const LEVELS = ["Stand aside", "Trade reduced", "Trade full"];
@@ -22,6 +23,57 @@ export function rehearsalState(rows) {
     cells,
     warning: cells.length ? "Rehearsal values are filled. This is a REHEARSAL, not the real decision: clear them and log the clearing in change_log before deciding (rule 7)." : null,
   };
+}
+
+// Rule 7, unlogged-change check. Each policy value in the sessions tab must equal its last logged new_value in change_log
+// (rows read in the order they were added; session_id may be "all" or a list "a; b"; field = the exact column name), or
+// the v1 set-up value if never changed. A logged change with a blank approved_by is reported too. The plan is still
+// computed and shown: this is a warning to the person deciding, not a market input. Notes and the rehearsal columns are
+// not checked here (notes can only lower a level; rehearsal cells have their own warning). Limit: an edit made in both
+// tabs passes; Google Sheets version history is the audit trail.
+export const CHECKED_FIELDS = ["start_utc", "end_utc", "risk_full_gbp", "min_hit_rate", "spread_usd", "enabled"];
+function sameValue(field, a, b) {
+  const A = String(a ?? "").trim(), B = String(b ?? "").trim();
+  if (field === "enabled") return truthy(A) === truthy(B);
+  const tm = (s) => { const m = s.match(/^(\d{1,2}):(\d{2})$/); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; };
+  if (tm(A) && tm(B)) return tm(A) === tm(B);
+  const n = (s) => (s === "" ? NaN : Number(s.replace(/[£$,\s]/g, "")));
+  if (Number.isFinite(n(A)) && Number.isFinite(n(B))) return Math.abs(n(A) - n(B)) < 1e-9;
+  return A.toLowerCase() === B.toLowerCase();
+}
+export function changeCheck(rows, changelog) {
+  const none = { unlogged: [], unapproved: [], fields_checked: CHECKED_FIELDS, baseline: BASELINE_VERSION };
+  if (!changelog) return { ...none, checked: false, ok: null, warning: "change_log not configured: the unlogged-change check was not run (rule 7)." };
+  if (changelog.error) return { ...none, checked: false, ok: null, warning: `change_log not read (${changelog.error}): the unlogged-change check was not run (rule 7).` };
+  const ids = SESSIONS_BASELINE.map((r) => r.session_id);
+  const exp = {};
+  for (const b of SESSIONS_BASELINE) exp[b.session_id] = Object.fromEntries(CHECKED_FIELDS.map((f) => [f, { value: b[f], from: `set-up values ${BASELINE_VERSION}`, approved_by: "set-up" }]));
+  (changelog.rows || []).forEach((r, i) => {
+    const f = String(r.field ?? "").trim().toLowerCase();
+    if (!CHECKED_FIELDS.includes(f)) return;
+    const sid = String(r.session_id ?? "").trim();
+    const targets = /^all$/i.test(sid) ? ids : sid.split(/[;,]/).map((s) => s.trim()).filter(Boolean);
+    for (const t of targets) (exp[t] ||= {})[f] = { value: String(r.new_value ?? "").trim(), from: `change_log row ${i + 2}${r.change_date ? ` (${String(r.change_date).trim()})` : ""}`, approved_by: String(r.approved_by ?? "").trim() };
+  });
+  const unlogged = [], unapproved = [];
+  for (const r of rows) {
+    const e = exp[r.session_id];
+    if (!e) { unlogged.push({ session_id: r.session_id, field: "(row)", sheet_value: "new row", logged_value: "none", from: "not in the set-up values or change_log" }); continue; }
+    for (const f of CHECKED_FIELDS) {
+      const x = e[f], v = String(r[f] ?? "").trim();
+      if (!x) unlogged.push({ session_id: r.session_id, field: f, sheet_value: v, logged_value: "none", from: "no change_log row for this field" });
+      else if (!sameValue(f, v, x.value)) unlogged.push({ session_id: r.session_id, field: f, sheet_value: v, logged_value: x.value, from: x.from });
+      else if (!x.approved_by) unapproved.push({ session_id: r.session_id, field: f, value: x.value, from: x.from });
+    }
+  }
+  const have = new Set(rows.map((r) => r.session_id));
+  for (const sid of ids) if (!have.has(sid)) unlogged.push({ session_id: sid, field: "(row)", sheet_value: "row missing", logged_value: "present", from: `set-up values ${BASELINE_VERSION}` });
+  const parts = [];
+  if (unlogged.length) parts.push(`Unlogged change: ${unlogged.map((u) => `${u.session_id} ${u.field} is "${u.sheet_value}" in the Sheet, last logged "${u.logged_value}" (${u.from})`).join("; ")}.`);
+  if (unapproved.length) parts.push(`Logged without approval (approved_by blank): ${unapproved.map((u) => `${u.session_id} ${u.field} = "${u.value}" (${u.from})`).join("; ")}.`);
+  if (parts.length) parts.push("Log the change in change_log with the Risk Manager's approval before deciding (rule 7). The plan below uses the Sheet as it stands.");
+  return { ...none, checked: true, ok: parts.length === 0, unlogged, unapproved, warning: parts.length ? parts.join(" ") : null,
+    limit: "An edit made in both tabs passes this check; Google Sheets version history is the audit trail." };
 }
 
 // Scheduled events (rule 8), from the Sheet's events tab. Columns: event_date_utc (YYYY-MM-DD), event_time_utc (HH:MM),
@@ -179,13 +231,15 @@ export function dayPlan({ rows, summary, live, openMs, nowMs, events }) {
 }
 
 // Both plans the desk needs: the running trading day (re-check) and the next one (tonight's decision).
-export function buildPlans({ rows, summary, live, nowMs, events = null }) {
+// changelog: undefined/null = not configured; {error} = not read; {rows} = the change_log tab.
+export function buildPlans({ rows, summary, live, nowMs, events = null, changelog = null }) {
   if (!rows || !rows.length || !summary || !summary.sessions) return { error: "Sheet or summary not available: every session is Stand aside." };
   const cur = dayOpenAtOrBefore(nowMs);
   return {
     computed_utc: iso(nowMs),
-    policy: "draft v3 (rule 8: scheduled events)",
+    policy: "draft v4 (rule 7: unlogged-change check; rule 8: scheduled events)",
     policy_history: summary.policy_history,
+    change_check: changeCheck(rows, changelog),
     current_day: dayPlan({ rows, summary, live, openMs: cur, nowMs, events }),
     next_day: dayPlan({ rows, summary, live, openMs: cur + 24 * HOUR, nowMs, events }),
   };

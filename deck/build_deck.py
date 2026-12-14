@@ -225,7 +225,7 @@ slides.append(slide(2, "Purpose", "One decision a night, from three kinds of evi
 </div>
 <p class="lead">Code applies the 7-rule Decision Policy and splits the budget. Claude Opus 5.5 only <b>explains</b>
 the computed plan (it never sees raw rows). Out of scope: entries, sizing, direction, news (Head of Trading
-Operations); compliance and capital (risk committee).</p>""",
+Operations); capital (risk committee); compliance rulings (compliance).</p>""",
                     "Decision Policy: technical appendix A5 · architecture A8"))
 
 slides.append(slide(3, "Context", f"22 years of gold, cut into 7 fixed UTC sessions: every bar in exactly one",
@@ -276,7 +276,7 @@ slides.append(slide(7, "Visual · the tool answering", "Every figure on screen c
 slides.append(slide(8, "Governance and cost", "Controls first: rules in code, every change logged, every what-if labelled", """
 <div class="cols3">
  <div class="card"><h3>Change control</h3><p>Only the Head of Trading Operations changes a threshold; the Risk Manager approves.
- Each change goes in the <i>change_log</i>. At Two Sigma, a modeler changed parameters of
+ Each change goes in the <i>change_log</i>, and the page flags any Sheet value that differs from it. At Two Sigma, a modeler changed parameters of
  14 live models "without approval", undetected for nearly two years; the SEC fined it $90m (order, 16 Jan 2025, ¶2–3).</p></div>
  <div class="card"><h3>Tested before use</h3><p>Change test: raising the minimum reversal rate 0.50 → 0.55 was predicted to cut the
  calm-day plan from £7,000 to £3,000. <b>Result: £7,000 → £3,000.</b> Six checks pass, two independent of the notebook; a 20-year backtest confirms the brake;

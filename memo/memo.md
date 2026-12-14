@@ -13,8 +13,8 @@ The GoldSignal Session Desk turns the nightly call on the next day's seven gold 
 Policy; Claude Opus 5.5 only explains, and every figure shows its source and time.
 
 You approve or refuse it; with no approval every session stands aside.
-Entries, position sizes, price direction and unscheduled news stay with you; compliance and capital
-stay with the risk committee.
+Entries, position sizes, price direction and unscheduled news stay with you; capital stays with the risk
+committee; compliance rulings go to compliance.
 
 ## Recommendation
 

@@ -15,10 +15,15 @@ Page: https://rampa1.github.io/goldsignal-session-desk/
      `risk_budget_override` cells in the `sessions` tab, log the clearing in `change_log` (section 3), and refresh.
    - **Events tab not read** or **unreadable rows**: fix the tab (section 2). While the tab cannot be read, every
      session is Stand aside (rule 8 fails safe).
+   - **Change control: unlogged change** or **logged without approval**: a policy value in the `sessions` tab differs
+     from its last row in `change_log`, or that row has no `approved_by`. Find out who changed it and why, log it with
+     the Risk Manager's approval (section 3) or put the value back, and refresh before deciding. The plan below the
+     banner uses the Sheet as it stands.
 2. Read **Tonight's plan**: a level (Trade full / Trade reduced / Stand aside) and a risk figure for each of the 7
    sessions, with the reasons, and the budget bar (at most £10,000).
 3. Optional: ask a question in the **Ask** box. Claude explains the computed plan; it does not change it, and it will
-   say when a question is outside the tool (entries, direction, unscheduled news, compliance, capital).
+   say when a question is outside the tool (entries, direction, unscheduled news, capital, and compliance rulings,
+   which go to the compliance function).
 4. **Approve or refuse the plan by 22:45 London.** The tool has no approve button. Write the decision, its time and
    your name in the desk's own decision log; the pilot scorecard (measure M4, "decided by 22:45") needs that record.
    With no approval, every session is Stand aside.
@@ -63,12 +68,16 @@ person approving and a record that shows the change.
 - Only the Head of Trading Operations changes a threshold (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, `enabled`,
   an event rating), and only after the Risk Manager approves.
 - Add one row to the `change_log` tab **for every change**: `change_date, session_id, field, old_value, new_value,
-  reason, changed_by, approved_by`. The page shows the last 10 rows.
+  reason, changed_by, approved_by`. Write `field` exactly as the column name (e.g. `min_hit_rate`), and `session_id` as
+  one session, `all`, or a list such as `london_open; london_mid`: the page checks the Sheet against these rows. The
+  page shows the last 10 rows.
 - Rehearsal values (`live_override`, `risk_budget_override`) are for practice only. Clear them after use and log
   the clearing.
-- The page does **not** detect an unlogged edit. Protect the threshold columns in Google Sheets so only the Head of
-  Trading Operations can edit them, and compare the Sheet's version history with `change_log` at each scorecard
-  review.
+- The page **checks** every policy value in the `sessions` tab (`start_utc`, `end_utc`, `risk_full_gbp`,
+  `min_hit_rate`, `spread_usd`, `enabled`) against its last logged value and shows "Unlogged change" if they differ
+  (rule 7). It cannot catch an edit made in both tabs, and it does not cover the events tab. So also protect the
+  threshold columns in Google Sheets so only the Head of Trading Operations can edit them, and compare the Sheet's
+  version history with `change_log` at each scorecard review.
 - The historical figures (`docs/data/session_summary.json`, version 1.1, frozen) change only with a new version
   number and a written reason, through the notebook.
 
@@ -103,6 +112,7 @@ is done.
 | Page | GitHub Pages, `docs/` in https://github.com/Rampa1/goldsignal-session-desk |
 | Worker (live data, Claude) | https://goldsignal-session-desk.jeynah.workers.dev (`/health` should answer ok); code in `worker/` |
 | Sheet tabs | `sessions`, `change_log`, `events`; published read-only as CSV (links in `docs/js/config.js` and `worker/wrangler.toml`) |
+| Set-up values (for the change check) | `docs/js/sheet_baseline.js` (= `sheet/sessions.csv`); a new session row needs a code change there |
 | Decision policy | appendix A5; code in `docs/js/policy.js` (shared by the page and the Worker); tests: `npm test` in `worker/` |
 | Historical figures | `notebook/analysis.ipynb` → `docs/data/session_summary.json` |
 | Event dates and test | `notebook/tools/build_event_dates.py`, `data/events/`; notebook §14 |

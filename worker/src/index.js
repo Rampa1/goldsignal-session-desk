@@ -105,6 +105,21 @@ async function getEvents(env) {
   });
 }
 
+// Rule 7 input (unlogged-change check). Not configured -> null; unreadable -> {error}: the check is reported as not run.
+// It never changes a level: it is a warning to the person deciding.
+async function getChangelog(env) {
+  if (!env.SHEET_CHANGELOG_CSV_URL) return null;
+  return cached("changelog", async () => {
+    try {
+      const r = await fetch(env.SHEET_CHANGELOG_CSV_URL, { redirect: "follow" });
+      if (!r.ok) throw new Error(`change_log CSV HTTP ${r.status}`);
+      return { value: { source: "Google Sheet, change_log tab (published CSV)", read_utc: new Date().toISOString(), rows: parseCsv(await r.text()) }, ttl: 60 };
+    } catch (e) {
+      return { value: { error: e.message, read_utc: new Date().toISOString() }, ttl: 30 };
+    }
+  });
+}
+
 async function getSummary(env) {
   return cached("summary", async () => {
     const r = await fetch(env.SUMMARY_URL);
@@ -140,10 +155,10 @@ async function ask(request, env) {
   if (!question) return { error: "empty question" };
   if (question.length > 1000) return { error: "question longer than 1000 characters" };
 
-  const [sheet, summary, live, events] = await Promise.all([getSheet(env), getSummary(env), getLive(env), getEvents(env)]);
+  const [sheet, summary, live, events, changelog] = await Promise.all([getSheet(env), getSummary(env), getLive(env), getEvents(env), getChangelog(env)]);
   const nowMs = Date.now();
   // Rules 1-5 computed in code (docs/js/policy.js, the same module the page uses). The model only explains.
-  const plan = buildPlans({ rows: sheet.rows || [], summary, live, nowMs, events });
+  const plan = buildPlans({ rows: sheet.rows || [], summary, live, nowMs, events, changelog });
   const { atr_series, ...liveFacts } = live; // the ATR series is used by the code, not needed by the model
   const facts = {
     asked_utc: new Date(nowMs).toISOString(),

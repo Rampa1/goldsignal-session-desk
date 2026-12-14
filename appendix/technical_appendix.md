@@ -112,8 +112,8 @@ the Bank of England's MPC dates page on 13 Dec 2026).
 | Column | Meaning |
 |---|---|
 | `change_date` | Date of the change (UTC) |
-| `session_id` | Row changed, or `all` |
-| `field` | Column changed |
+| `session_id` | Row changed, `all`, or a list such as `london_open; london_mid` |
+| `field` | Column changed, written exactly as the column name (e.g. `min_hit_rate`): the unlogged-change check (rule 7) matches on it |
 | `old_value`, `new_value` | Before and after |
 | `reason` | Why (for a rehearsal: the test id) |
 | `changed_by` | Must be the Head of Trading Operations for a threshold |
@@ -183,10 +183,23 @@ rate describes the session, not zone skill.
    £5,500 in total; table in A13). Sessions are funded in order of reversal rate, highest first; a tie goes to the
    lower spread / typical range. A session that does not fit at full size gets half if half fits, otherwise Stand
    aside, "budget used".
-6. **Not covered.** Individual entries, position sizing within a session, price direction and unscheduled news go to
-   the Head of Trading Operations. Compliance or capital questions go to the risk committee. The tool says so.
+6. **Not covered** (reworded in draft v4, 14 Dec 2026, user decision). Individual entries, position sizing within a
+   session, price direction and unscheduled news go to the Head of Trading Operations. Capital questions go to the
+   risk committee. Compliance **rulings** (whether a trade, limit or report meets the rules) go to the compliance
+   function. The tool **carries out** the desk's compliance controls (a written policy, approved and logged changes, the
+   unlogged-change check, rehearsal warnings) but does not judge compliance. The tool says so.
 7. **Change control.** Only the Head of Trading Operations changes a threshold, and the Risk Manager approves. Every
    change is logged in the `change_log` tab. Rehearsal values are cleared after use, and the clearing is logged.
+   **Unlogged-change check** (added in draft v4, 14 Dec 2026, user decision): at every load and every question, code
+   compares each policy value in the `sessions` tab (`start_utc`, `end_utc`, `risk_full_gbp`, `min_hit_rate`,
+   `spread_usd`, `enabled`) with its last logged `new_value`, or with the set-up value (v1, `docs/js/sheet_baseline.js`
+   = `sheet/sessions.csv`) if it was never changed. A difference is shown as "Unlogged change" (banner, both plan
+   panels, change-log heading, and in what the model receives); a matching log row with a blank `approved_by` is shown
+   as "logged without approval"; a missing or unknown session row is reported too. The warning changes no level: the
+   plan uses the Sheet as it stands, and the person deciding sees the warning. Notes and the rehearsal columns are not
+   part of this check (notes can only lower a level; rehearsal cells have their own warning). If `change_log` cannot
+   be read, the page says the check was not run. Limit: an edit made in both tabs passes; Google Sheets version
+   history is the audit trail.
 8. **Scheduled events** (added 13 Dec 2026, user decision). The `events` tab lists scheduled releases (central-bank
    decisions, US jobs and inflation figures and similar) with a UTC date and time and an impact set by the Head of
    Trading Operations from an official calendar. An event inside a session's window (start inclusive, end exclusive)
@@ -340,17 +353,18 @@ Sigma's model parameters: change one and tonight's plan changes (the change test
 | What went wrong at Two Sigma | Order | This tool's control | Where |
 |---|---|---|---|
 | Parameters changed "without review or approval" | ¶2, ¶3 | Only the Head of Trading Operations changes a threshold; the Risk Manager approves (rule 7) | A5 rule 7 |
-| Changes "went undetected until August 2023" | ¶3 | Every change is a row in the `change_log` tab (date, session, field, old, new, reason, changed by, approved by), shown on the page beside the plan | Sheet `change_log`; page "Change log" |
+| Changes "went undetected until August 2023" | ¶3 | Every change is a row in the `change_log` tab (date, session, field, old, new, reason, changed by, approved by), shown on the page beside the plan. Code compares each policy value in the Sheet with its last logged value at every load and question, and flags an unlogged or unapproved change (rule 7, draft v4) | Sheet `change_log`; page "Change log"; `changeCheck` in `docs/js/policy.js` |
 | "unfettered read and write access" | ¶2 | The Sheet is published read-only; the page and the Worker only read it; the API keys exist only as Worker secrets | A2, A9 |
-| No written policies for a known weakness | ¶4 | A written Decision Policy (rules 1-8), applied by one code module shared by the page and the Worker, with 25 policy test scenarios (43 assertions; `npm test` passes, 13 Dec 2026) and an independent Python re-implementation | A5; `docs/js/policy.js`; `worker/test/` ; `appendix/checks/expected_plan.py` |
+| No written policies for a known weakness | ¶4 | A written Decision Policy (rules 1-8), applied by one code module shared by the page and the Worker, with 36 numbered policy test scenarios (85 `assert` calls in `worker/test/policy.test.mjs`, plus 24 in `market.test.mjs`; `npm test` passes, 14 Dec 2026) and an independent Python re-implementation | A5; `docs/js/policy.js`; `worker/test/` ; `appendix/checks/expected_plan.py` |
 | Effects of a change not seen before use | ¶3 | The change test predicts and then measures a threshold change; rehearsal values are labelled on every answer, warned about while filled, and their clearing is logged | A7; page rehearsal banner |
 | Historical figures could drift | — | The session summary is frozen and versioned (v1.1); any figure change needs a new version and a reason, and git records who changed what and when | `docs/data/session_summary.json`; git history |
 
 **What this tool does not fix (honest gaps).**
-1. **The change_log is written by hand.** The page shows the log, but it does not compare the Sheet's current values
-   with the last logged value, so an edit made without a log row would not raise a warning. A real desk should add
-   that check, or protect the threshold columns in Google Sheets so only the Head of Trading Operations can edit
-   them, and compare the Sheet's version history with the log at each four-week scorecard review (A5). The handover note
+1. **The change_log is written by hand.** Since draft v4 (14 Dec 2026) the tool compares the Sheet's policy values
+   with the last logged value and warns of an unlogged or unapproved change, so an edit to the `sessions` tab alone no
+   longer goes unseen. But someone who edits both tabs passes the check, and the events tab is not part of it. A real
+   desk should also protect the threshold columns in Google Sheets so only the Head of Trading Operations can edit them,
+   and compare the Sheet's version history with the log at each four-week scorecard review (A5). The handover note
    (`appendix/handover_note.md`) asks for both.
 2. **Approval is a name in a cell.** "Risk Manager" in `approved_by` is not a signature. A real desk would need a
    second account to approve, or a signed record.

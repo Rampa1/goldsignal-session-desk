@@ -62,7 +62,7 @@
     <section class="card" aria-labelledby="ask-h">
       <h2 id="ask-h">Ask about the plan</h2>
       <form id="ask-form">
-        <label for="question" class="muted">The answer is written by Claude Opus 5.5 from the computed results only (no raw data). Scheduled events come only from the events tab. Questions about entries, direction, unscheduled news, compliance or capital are outside the tool.</label>
+        <label for="question" class="muted">The answer is written by Claude Opus 5.5 from the computed results only (no raw data). Scheduled events come only from the events tab. Questions about entries, direction, unscheduled news or capital are outside the tool.</label>
         <textarea id="question" rows="3" maxlength="1000" placeholder="e.g. Why is the London–New York overlap at this level tonight?"></textarea>
         <div class="row"><button type="submit" id="ask-btn">Ask</button><span id="ask-status" class="muted"></span></div>
       </form>
@@ -80,6 +80,7 @@
       <ul class="limits">
         <li>Big data: <em>XAU/USD Gold Price Historical Data (2004–2026)</em>, novandraanugrah, Kaggle, CC0. 489,044 clean 15-minute bars, 11 Jun 2004 – 30 Jan 2026. Original price source not named by the uploader.</li>
         <li>The <strong>session reversal rate</strong> is not evidence that the zones predict reversals: in a placebo check, random price levels scored as high or higher. It describes how the desk's outcome rule behaves in each session.</li>
+        <li>Change control (rule 7): the page compares each policy value in the sessions tab with its last logged value in change_log and warns of any unlogged or unapproved change. An edit made in both tabs would pass; Google Sheets version history is the audit trail.</li>
         <li>Live data: Twelve Data, XAU/USD 1-hour bars and quote. Market state is decided by the New York clock, because the feed keeps quoting at weekends.</li>
       </ul>
     </details>

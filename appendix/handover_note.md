@@ -88,8 +88,13 @@ is done.
   showing the data on a public page needs a business plan (appendix A1). A real desk must buy that plan or make the
   page private.
 - **Anthropic:** each answer costs a few US cents (the page shows the tokens and the estimated cost under each
-  answer). Set a monthly spend limit in the Anthropic Console: the Worker accepts questions only from the page's
-  address, but that does not stop a script from calling it.
+  answer). The Worker's key belongs to its own Console workspace, `goldsignal-session-desk`, which has a **$10 monthly
+  spend limit** (set 13 Dec 2026): the Worker accepts questions only from the page's address, but that does not stop a
+  script from calling it. To replace the key, create it in that workspace (Scope = the workspace) and run the
+  `wrangler secret put` command in an ordinary PowerShell window, so that wrangler can prompt for it.
+- **Changing the model or the system prompt** (`MODEL` in `worker/src/index.js`, or `worker/src/prompt.js`) is a
+  change like a threshold change: log it in `change_log`, with the Risk Manager's approval, and rerun the 8 questions in
+  `appendix/test_log.md` before relying on the new answers (appendix A14).
 
 ## 6. Where everything lives
 

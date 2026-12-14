@@ -284,7 +284,8 @@ slides.append(slide(8, "Governance and cost", "Controls first: rules in code, ev
  <div class="card"><h3>Running cost</h3><p>About <b>$0.053</b> per answer on Claude Opus 5.5: about <b>$55 a month</b> at 1,000
  questions (Sonnet 5.5 ≈ half). A real desk must also license the live feed: Twelve Data's free plan is internal-use only;
  public display needs Venture, <b>$149 a month</b>.</p></div>
-</div>""", "Notebook §10–11; appendix A7, A9, A1; SEC order 34-102207 ¶2–3 (p. 2) and press release 2025-15; Anthropic and Twelve Data pricing pages read 12 Dec 2026"))
+</div>
+<p class="lead"><b>The AI explains, it never decides.</b> Claude receives only the computed plan and the policy text, and the page shows exactly what it received. If it is wrong or down, the plan does not change. A change of model or prompt is logged and re-tested like a threshold change.</p>""", "Notebook §10–11; appendix A7, A9, A1, A14; SEC order 34-102207 ¶2–3 (p. 2) and press release 2025-15; Anthropic and Twelve Data pricing pages read 12 Dec 2026"))
 
 slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot: a risk discipline, not a profit claim", f"""
 <ol class="cta">
@@ -292,7 +293,7 @@ slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot: a risk d
 <li><b>Fund only the qualifying sessions</b> ({', '.join(SHORT[s] for s in qual)}), cut one level while live ATR is above P90, as today.</li>
 <li><b>Treat the reversal rate as a session filter, not a trading signal</b>: the zones showed no edge over random levels.</li>
 <li><b>Score it:</b> pass if cut sessions (5 or more) were wider than usual: true in 88 % of 4-week periods since 2006. Plans decided by 22:45, no rehearsal left, every change logged. A fail means review.</li>
-<li><b>Before any real money:</b> set an Anthropic spend limit, keep the page internal or license the feed. No profit edge has been shown.</li>
+<li><b>Before any real money:</b> keep the page internal or license the feed (an Anthropic spend limit of $10 a month is already set). No profit edge has been shown.</li>
 </ol>
 <p class="lead"><b>What would reverse this:</b> live ATR above a session's P97 ({min(p97s):.2f}–{max(p97s):.2f} %) stands it aside, and a data refresh
 that moves London open's rate ({SESS['london_open']['full']['hit_rate']:.4f}) below 0.50 drops it from the plan. Either change is applied by the

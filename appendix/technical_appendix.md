@@ -13,7 +13,7 @@ the final decision.
 
 Contents: A1 source records · A2 Sheet data dictionary · A3 insight register · A4 metric card · A5 Decision Policy ·
 A6 preparation steps · A7 checks and the change test · A8 how it fits together · A9 the brain and the key ·
-A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace. Handover note: `appendix/handover_note.md`.
+A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace · A14 implications of the emerging technology. Handover note: `appendix/handover_note.md`.
 
 ---
 
@@ -379,3 +379,29 @@ Sigma's model parameters: change one and tonight's plan changes (the change test
 ## A13. Tutor feedback trace
 
 Comment-by-comment record, with the £10,000 split table at full and reduced size: `appendix/feedback_trace.md`.
+
+## A14. Implications of the emerging technology
+
+The emerging technology here is a large language model (Claude Opus 5.5) placed inside a trading-desk control process.
+This section weighs what it adds against what it puts at risk, using only what this project observed.
+
+**The design choice that decides most of the answer: code computes, the model explains.** Every level, threshold and
+pound figure comes from `docs/js/policy.js`. Claude receives only those computed results and the policy text, and the
+page shows exactly what it received (`facts_sent`). If the model is wrong or unavailable, the plan does not change. On
+13 Dec 2026 the Worker held a bad Anthropic key for a few minutes: the Ask box failed (HTTP 401), and the plan, the live
+market and the Sheet kept working.
+
+| Implication | What this project saw | Safeguard, and what a real desk should do |
+|---|---|---|
+| **What it adds:** a plan the Head of Trading Operations can question in plain language, at any hour | Answers quote the reason for each session's level, with sources and times; big-data questions are answered from the stored summary | Worth having for explanation and audit, not for deciding: the person approves; with no approval every session stands aside |
+| **Fluent text can be wrong** | One check answer on Claude Sonnet 5.5 (`S0`, 12 Dec) had the facts right but garbled one phrase | Numbers never come from the model; the answer can be checked against the plan table above it; the 8 tests compare answers with expectations worked out first |
+| **Over-trust (automation bias)** | A confident explanation reads as authoritative | "AI can make mistakes; a person makes the final decision" on the page; what-ifs labelled REHEARSAL; a source beside every figure |
+| **One vendor, one model version** | The Worker names `claude-opus-5-5`; if a request is declined, a server-side fallback may answer with another model; prices were re-checked by date (A9) | The page shows which model answered. Treat a change of model or of the system prompt (`worker/src/prompt.js`) like a threshold change: log it in `change_log` and rerun the 8 tests (handover note §5) |
+| **Cost grows with use** | $0.053 per answer measured on 12 Dec; $0.076 on 13 Dec, with a larger summary sent | A $10-a-month spend limit on a workspace of its own (13 Dec); the page shows tokens and cost under each answer; cost per answer re-measured in the test log |
+| **What leaves the desk** | Only computed results and the policy text go to Anthropic: no raw rows, no client or personal data | Keep it that way; review `facts_sent` if the prompt changes |
+| **AI in building the tool** | Claude, in a terminal, wrote most of the code and analysis. It also proposed the placebo test that went against the zones, and a backtest P&L proxy that the user refused as invented numbers (A12) | Methods approved before running, predictions written first, figures checked a second way. The speed is real, but so is the need to verify |
+
+**Evaluation.** For a small desk, the model is worth its few cents an answer as an explainer and record-keeper,
+because the design keeps it out of the decision. It would not be acceptable as the decider: it cannot see what the
+policy cannot see (unscheduled news, rule 6 in A5; the wide days a 22:45 reading misses, A3 insight 8), and its fluent answers invite more trust than the evidence earns.
+Before any real use, the desk would need the licensed feed (A1), the model-change rule above, and the scorecard (A5).

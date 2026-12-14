@@ -223,7 +223,7 @@ slides.append(slide(2, "Purpose", "One decision a night, from three kinds of evi
  <div class="card"><h3>Our own constraints</h3><p>A Google Sheet: risk per session, thresholds, spreads, notes
  (STOP / CAP) and two rehearsal columns for what-ifs, all logged in a change log.</p></div>
 </div>
-<p class="lead">Code applies the 7-rule Decision Policy and splits the budget. Claude Opus 5.5 only <b>explains</b>
+<p class="lead">Code applies the 8-rule Decision Policy and splits the budget. Claude Opus 5.5 only <b>explains</b>
 the computed plan (it never sees raw rows). Out of scope: entries, sizing, direction, news (Head of Trading
 Operations); capital (risk committee); compliance rulings (compliance).</p>""",
                     "Decision Policy: technical appendix A5 · architecture A8"))

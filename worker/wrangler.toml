@@ -14,7 +14,7 @@ SHEET_SESSIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTsZ-1
 # Events tab (rule 8): set to the tab's published CSV link. Empty = not configured (the plan says rule 8 was not applied).
 SHEET_EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToIWAt69J0D9FMY6kpOuvyJtWHdbrt_rJmmmCuQCbAj9XeLtn2gxXEh_xVJLm_0XU39us5ppu5HClv/pub?gid=759019862&single=true&output=csv"
 # change_log tab (rule 7 unlogged-change check). Empty = not configured (the plan says the check was not run).
-SHEET_CHANGELOG_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT6YQQBhStlxj9Nu0X7duOpW_HVcJVbJ4p3WHRTlGJHEQwIFdBFB3u3goEcb5g6dN5raqElZD1m1bPZ/pub?gid=1061472481&single=true&output=csv"
+SHEET_CHANGELOG_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT6YQQBhStlxj9Nu0X7duOpW_HVcJVbJ4p3WHRTlGJHEQwIFdBFB3u3goEcb5g6dN5raqElZD1m1bPZ/pub?gid=392110280&single=true&output=csv"
 # Claude Opus 5.5 list prices, USD per million tokens. Re-check on the day of testing and update the note.
 PRICE_INPUT_PER_MTOK = "4.00"
 PRICE_OUTPUT_PER_MTOK = "20.00"

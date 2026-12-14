@@ -1,0 +1,1158 @@
+{
+  "test_id": "T8",
+  "asked_utc": "2026-12-14T21:39:50+00:00",
+  "question": "The feed is marked stale in the Sheet. What is the plan?",
+  "reply": {
+    "answer": "**REHEARSAL:** live_override is set to \"stale\" in the Asia early row (Sheet, read 21:39 UTC 14 Dec), which simulates a stale feed for the whole plan. This is not the real decision.\n\n**Tonight's plan (trading day opening 23:00 UTC 14 Dec):** every session is **Stand aside**. Risk committed is \u00a30 and \u00a310,000 is unused (plan, 21:39 UTC 14 Dec).\n\n- **London open, London mid-morning and London\u2013New York overlap** qualify on reversal rate and typical range. They are Stand aside under rule 3 only because of the simulated stale feed.\n- **Asia early, Tokyo and New York afternoon** are Stand aside because their session reversal rate under the desk's rule is below min_hit_rate 0.50. The placebo check found the zones did no better than random price levels, so this rate describes how the outcome rule behaves in each session, not zone skill.\n- **New York late / break** is Stand aside because enabled is FALSE.\n- **Events:** no scheduled events fall in this trading day.\n\n**The real feed is not stale.** Live ATR(H1) is 0.4471 % (Twelve Data, bar closed 21:00 UTC 14 Dec, 40 minutes old, status ok). The last quote was at 21:39 UTC 14 Dec, 1 minute old.\n\n**Before deciding by 22:45 London:**\n- Clear the override.\n- Log the clearing in change_log (rule 7).\n\nThe plan will then be recomputed. The change check found no unlogged or unapproved values.\n\nAI can make mistakes; a person makes the final decision.",
+    "stop_reason": "end_turn",
+    "truncated": false,
+    "model": "claude-opus-5-5",
+    "usage": {
+      "input_tokens": 13286,
+      "cache_creation_input_tokens": 3117,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 3117,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 13286,
+          "output_tokens": 936,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 3117,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 3117,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message",
+          "model": null
+        }
+      ],
+      "output_tokens": 936,
+      "output_tokens_details": {
+        "thinking_tokens": 391
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "cost_usd_estimate": 0.08745,
+    "price_basis": "claude-opus-5-5 at $4 in / $20 out / $5 cache write / $0.20 cache read per MTok (Anthropic list price as cached 3 Nov 2026; to be re-checked on the test day)",
+    "facts_sent": {
+      "asked_utc": "2026-12-14T21:39:53.364Z",
+      "sheet": {
+        "source": "Google Sheet, sessions tab (published CSV)",
+        "read_utc": "2026-12-14T21:39:53.059Z",
+        "rows": [
+          {
+            "session_id": "asia_early",
+            "session_name": "Asia early",
+            "start_utc": "23:00",
+            "end_utc": "01:00",
+            "risk_full_gbp": "1000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.40",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "stale",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "tokyo",
+            "session_name": "Tokyo",
+            "start_utc": "01:00",
+            "end_utc": "07:00",
+            "risk_full_gbp": "1500",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.35",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "london_open",
+            "session_name": "London open",
+            "start_utc": "07:00",
+            "end_utc": "09:00",
+            "risk_full_gbp": "2000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "london_mid",
+            "session_name": "London mid-morning",
+            "start_utc": "09:00",
+            "end_utc": "12:00",
+            "risk_full_gbp": "2000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ldn_ny_overlap",
+            "session_name": "London\u2013New York overlap",
+            "start_utc": "12:00",
+            "end_utc": "16:00",
+            "risk_full_gbp": "3000",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.25",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ny_pm",
+            "session_name": "New York afternoon",
+            "start_utc": "16:00",
+            "end_utc": "21:00",
+            "risk_full_gbp": "1500",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.30",
+            "enabled": "TRUE",
+            "notes": "",
+            "live_override": "",
+            "risk_budget_override": ""
+          },
+          {
+            "session_id": "ny_late",
+            "session_name": "New York late / break",
+            "start_utc": "21:00",
+            "end_utc": "23:00",
+            "risk_full_gbp": "0",
+            "min_hit_rate": "0.50",
+            "spread_usd": "0.50",
+            "enabled": "FALSE",
+            "notes": "Daily break and rollover",
+            "live_override": "",
+            "risk_budget_override": ""
+          }
+        ]
+      },
+      "summary": {
+        "source": "docs/data/session_summary.json (frozen notebook output)",
+        "summary_version": "1.1",
+        "built_utc": "2026-12-13T01:48:25+00:00",
+        "policy_history": "full",
+        "histories": {
+          "full": {
+            "from_utc": "2004-06-11T04:15:00+00:00",
+            "to_utc": "2026-01-30T21:45:00+00:00"
+          },
+          "last_3y": {
+            "from_utc": "2023-02-01T00:00:00+00:00",
+            "to_utc_exclusive": "2026-02-01T00:00:00+00:00"
+          }
+        },
+        "clean_rows": 489044,
+        "hit_rate_label": "session reversal rate under the desk's rule",
+        "hit_rate_limit": "Placebo check (notebook section 11): zones shifted 1-3 x ATR score as high or higher, so the rate reflects how the outcome rule behaves in each session, not zone skill. Kept as the qualifier by decision of the Head of Trading Operations, 12 Dec 2026.",
+        "sessions": [
+          {
+            "session_id": "asia_early",
+            "clean_15m_bars": 42917,
+            "median_15m_range_usd_last_3y": 1.73,
+            "median_15m_range_usd_full": 1.04,
+            "full": {
+              "zone_touches": 1590,
+              "hit_rate": 0.4824,
+              "placebo_hit_rate": 0.5118,
+              "atr_pct_p50": 0.253,
+              "atr_pct_p90": 0.4321,
+              "atr_pct_p97": 0.6189
+            },
+            "last_3y": {
+              "zone_touches": 193,
+              "hit_rate": 0.4663,
+              "placebo_hit_rate": 0.5704,
+              "atr_pct_p50": 0.2343,
+              "atr_pct_p90": 0.3969,
+              "atr_pct_p97": 0.5586
+            }
+          },
+          {
+            "session_id": "tokyo",
+            "clean_15m_bars": 128200,
+            "median_15m_range_usd_last_3y": 2.25,
+            "median_15m_range_usd_full": 1.07,
+            "full": {
+              "zone_touches": 4917,
+              "hit_rate": 0.493,
+              "placebo_hit_rate": 0.5315,
+              "atr_pct_p50": 0.2361,
+              "atr_pct_p90": 0.4056,
+              "atr_pct_p97": 0.573
+            },
+            "last_3y": {
+              "zone_touches": 716,
+              "hit_rate": 0.4916,
+              "placebo_hit_rate": 0.5141,
+              "atr_pct_p50": 0.2276,
+              "atr_pct_p90": 0.4044,
+              "atr_pct_p97": 0.555
+            }
+          },
+          {
+            "session_id": "london_open",
+            "clean_15m_bars": 43518,
+            "median_15m_range_usd_last_3y": 2.8,
+            "median_15m_range_usd_full": 1.5,
+            "full": {
+              "zone_touches": 1932,
+              "hit_rate": 0.5005,
+              "placebo_hit_rate": 0.5749,
+              "atr_pct_p50": 0.2304,
+              "atr_pct_p90": 0.3985,
+              "atr_pct_p97": 0.56
+            },
+            "last_3y": {
+              "zone_touches": 256,
+              "hit_rate": 0.5195,
+              "placebo_hit_rate": 0.5246,
+              "atr_pct_p50": 0.2256,
+              "atr_pct_p90": 0.3897,
+              "atr_pct_p97": 0.5471
+            }
+          },
+          {
+            "session_id": "london_mid",
+            "clean_15m_bars": 65146,
+            "median_15m_range_usd_last_3y": 2.47,
+            "median_15m_range_usd_full": 1.45,
+            "full": {
+              "zone_touches": 2933,
+              "hit_rate": 0.5367,
+              "placebo_hit_rate": 0.5724,
+              "atr_pct_p50": 0.2327,
+              "atr_pct_p90": 0.4025,
+              "atr_pct_p97": 0.5637
+            },
+            "last_3y": {
+              "zone_touches": 316,
+              "hit_rate": 0.481,
+              "placebo_hit_rate": 0.4978,
+              "atr_pct_p50": 0.2249,
+              "atr_pct_p90": 0.3814,
+              "atr_pct_p97": 0.5393
+            }
+          },
+          {
+            "session_id": "ldn_ny_overlap",
+            "clean_15m_bars": 87756,
+            "median_15m_range_usd_last_3y": 4.4,
+            "median_15m_range_usd_full": 2.38,
+            "full": {
+              "zone_touches": 5709,
+              "hit_rate": 0.6108,
+              "placebo_hit_rate": 0.6059,
+              "atr_pct_p50": 0.2696,
+              "atr_pct_p90": 0.4559,
+              "atr_pct_p97": 0.6461
+            },
+            "last_3y": {
+              "zone_touches": 877,
+              "hit_rate": 0.5724,
+              "placebo_hit_rate": 0.593,
+              "atr_pct_p50": 0.2562,
+              "atr_pct_p90": 0.4083,
+              "atr_pct_p97": 0.5667
+            }
+          },
+          {
+            "session_id": "ny_pm",
+            "clean_15m_bars": 102158,
+            "median_15m_range_usd_last_3y": 2.3,
+            "median_15m_range_usd_full": 1.32,
+            "full": {
+              "zone_touches": 3121,
+              "hit_rate": 0.4954,
+              "placebo_hit_rate": 0.498,
+              "atr_pct_p50": 0.279,
+              "atr_pct_p90": 0.4701,
+              "atr_pct_p97": 0.6734
+            },
+            "last_3y": {
+              "zone_touches": 394,
+              "hit_rate": 0.4822,
+              "placebo_hit_rate": 0.4996,
+              "atr_pct_p50": 0.2651,
+              "atr_pct_p90": 0.4165,
+              "atr_pct_p97": 0.5758
+            }
+          },
+          {
+            "session_id": "ny_late",
+            "clean_15m_bars": 19349,
+            "median_15m_range_usd_last_3y": 1.44,
+            "median_15m_range_usd_full": 0.82,
+            "full": {
+              "zone_touches": 566,
+              "hit_rate": 0.4929,
+              "placebo_hit_rate": 0.4912,
+              "atr_pct_p50": 0.2598,
+              "atr_pct_p90": 0.44,
+              "atr_pct_p97": 0.6294
+            },
+            "last_3y": {
+              "zone_touches": 75,
+              "hit_rate": 0.4667,
+              "placebo_hit_rate": 0.5249,
+              "atr_pct_p50": 0.2451,
+              "atr_pct_p90": 0.4,
+              "atr_pct_p97": 0.5719
+            }
+          }
+        ],
+        "zone_kind_hit_rate_full": {
+          "resistance": 0.5041,
+          "support": 0.5598
+        },
+        "atr_by_year": [
+          {
+            "year": 2004,
+            "median_atr_pct": 0.2639,
+            "median_atr_usd": 1.09,
+            "partial_year": true
+          },
+          {
+            "year": 2005,
+            "median_atr_pct": 0.2113,
+            "median_atr_usd": 0.92,
+            "partial_year": false
+          },
+          {
+            "year": 2006,
+            "median_atr_pct": 0.3557,
+            "median_atr_usd": 2.13,
+            "partial_year": false
+          },
+          {
+            "year": 2007,
+            "median_atr_pct": 0.2545,
+            "median_atr_usd": 1.73,
+            "partial_year": false
+          },
+          {
+            "year": 2008,
+            "median_atr_pct": 0.4453,
+            "median_atr_usd": 3.98,
+            "partial_year": false
+          },
+          {
+            "year": 2009,
+            "median_atr_pct": 0.3299,
+            "median_atr_usd": 3.29,
+            "partial_year": false
+          },
+          {
+            "year": 2010,
+            "median_atr_pct": 0.2753,
+            "median_atr_usd": 3.35,
+            "partial_year": false
+          },
+          {
+            "year": 2011,
+            "median_atr_pct": 0.3031,
+            "median_atr_usd": 4.63,
+            "partial_year": false
+          },
+          {
+            "year": 2012,
+            "median_atr_pct": 0.24,
+            "median_atr_usd": 4.03,
+            "partial_year": false
+          },
+          {
+            "year": 2013,
+            "median_atr_pct": 0.303,
+            "median_atr_usd": 4.16,
+            "partial_year": false
+          },
+          {
+            "year": 2014,
+            "median_atr_pct": 0.2276,
+            "median_atr_usd": 2.89,
+            "partial_year": false
+          },
+          {
+            "year": 2015,
+            "median_atr_pct": 0.242,
+            "median_atr_usd": 2.78,
+            "partial_year": false
+          },
+          {
+            "year": 2016,
+            "median_atr_pct": 0.2624,
+            "median_atr_usd": 3.24,
+            "partial_year": false
+          },
+          {
+            "year": 2017,
+            "median_atr_pct": 0.1827,
+            "median_atr_usd": 2.3,
+            "partial_year": false
+          },
+          {
+            "year": 2018,
+            "median_atr_pct": 0.1777,
+            "median_atr_usd": 2.24,
+            "partial_year": false
+          },
+          {
+            "year": 2019,
+            "median_atr_pct": 0.1791,
+            "median_atr_usd": 2.48,
+            "partial_year": false
+          },
+          {
+            "year": 2020,
+            "median_atr_pct": 0.297,
+            "median_atr_usd": 5.38,
+            "partial_year": false
+          },
+          {
+            "year": 2021,
+            "median_atr_pct": 0.2302,
+            "median_atr_usd": 4.13,
+            "partial_year": false
+          },
+          {
+            "year": 2022,
+            "median_atr_pct": 0.2538,
+            "median_atr_usd": 4.52,
+            "partial_year": false
+          },
+          {
+            "year": 2023,
+            "median_atr_pct": 0.2115,
+            "median_atr_usd": 4.13,
+            "partial_year": false
+          },
+          {
+            "year": 2024,
+            "median_atr_pct": 0.2401,
+            "median_atr_usd": 5.88,
+            "partial_year": false
+          },
+          {
+            "year": 2025,
+            "median_atr_pct": 0.2907,
+            "median_atr_usd": 9.72,
+            "partial_year": false
+          },
+          {
+            "year": 2026,
+            "median_atr_pct": 0.4389,
+            "median_atr_usd": 19.37,
+            "partial_year": true
+          }
+        ]
+      },
+      "live": {
+        "source": "Twelve Data, XAU/USD 1h time series (timezone UTC) and quote",
+        "computed_utc": "2026-12-14T21:39:52.588Z",
+        "new_york_time": "Mon 16:39 New York",
+        "status": "ok",
+        "status_reason": null,
+        "atr_h1_usd": 16.3725,
+        "atr_h1_pct": 0.4471,
+        "atr_bar_open_utc": "2026-12-14T20:00:00.000Z",
+        "newest_closed_bar_close_utc": "2026-12-14T21:00:00.000Z",
+        "newest_bar_age_open_minutes": 40,
+        "bars": {
+          "received": 500,
+          "dropped_incomplete": 1,
+          "dropped_closed_hours": 158,
+          "dropped_flat": 0,
+          "kept": 341
+        },
+        "quote": {
+          "price": 3661.6,
+          "last_quote_utc": "2026-12-14T21:39:00.000Z",
+          "age_minutes": 1,
+          "twelve_data_is_market_open": true,
+          "note": "Twelve Data reports is_market_open true and keeps quoting at weekends, so the market state is decided by the New York clock instead."
+        },
+        "cache": "miss"
+      },
+      "events": {
+        "source": "Google Sheet, events tab (published CSV)",
+        "read_utc": "2026-12-14T21:39:53.364Z",
+        "rows": [
+          {
+            "event_date_utc": "2026-12-17",
+            "event_time_utc": "12:00",
+            "event": "Bank Rate decision (MPC Summary and minutes)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-01-08",
+            "event_time_utc": "13:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-01-27",
+            "event_time_utc": "19:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-02-04",
+            "event_time_utc": "12:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-02-05",
+            "event_time_utc": "13:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-03-05",
+            "event_time_utc": "13:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-03-17",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 16-17 March; with projections)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-03-18",
+            "event_time_utc": "12:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-04-02",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-04-28",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 27-28 April)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-04-29",
+            "event_time_utc": "11:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-05-07",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-06-04",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-06-09",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 8-9 June; with projections)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-06-17",
+            "event_time_utc": "11:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-07-02",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-07-28",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 27-28 July)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-07-29",
+            "event_time_utc": "11:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-08-06",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-09-03",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-09-15",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 14-15 September; with projections)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-09-16",
+            "event_time_utc": "11:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-10-08",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-10-27",
+            "event_time_utc": "18:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 26-27 October; listed as Monetary Policy Strategy Meeting)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-11-04",
+            "event_time_utc": "12:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-11-05",
+            "event_time_utc": "12:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-11-17",
+            "event_time_utc": "19:00",
+            "event": "FOMC rate decision (statement 2:00 p.m. New York; meeting 16-17 November; with projections)",
+            "country": "US",
+            "impact": "High",
+            "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm (read 13 Dec 2026; dates tentative until the previous meeting confirms them); rating from notebook \u00a714 (2.43\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-12-03",
+            "event_time_utc": "13:30",
+            "event": "US jobs report (Employment Situation; 08:30 a.m. New York)",
+            "country": "US",
+            "impact": "Medium",
+            "source": "https://www.bls.gov/schedule/news_release/empsit.htm (saved 13 Dec 2026); rating from notebook \u00a714 (1.46\u00d7)",
+            "entered_by": "Head of Trading Operations"
+          },
+          {
+            "event_date_utc": "2027-12-16",
+            "event_time_utc": "12:00",
+            "event": "Bank Rate decision (MPC Summary and minutes; 12:00 noon London)",
+            "country": "UK",
+            "impact": "High",
+            "source": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (read 13 Dec 2026; 12pm as stated on the Bank's December 2026 page); rating is a desk judgement (untested)",
+            "entered_by": "Head of Trading Operations"
+          }
+        ]
+      },
+      "plan": {
+        "computed_utc": "2026-12-14T21:39:53.364Z",
+        "policy": "draft v4 (rule 7: unlogged-change check; rule 8: scheduled events)",
+        "policy_history": "full",
+        "change_check": {
+          "unlogged": [],
+          "unapproved": [],
+          "fields_checked": [
+            "start_utc",
+            "end_utc",
+            "risk_full_gbp",
+            "min_hit_rate",
+            "spread_usd",
+            "enabled"
+          ],
+          "baseline": "v1, 13 Dec 2026 (change_log set-up row)",
+          "checked": true,
+          "ok": true,
+          "warning": null,
+          "limit": "An edit made in both tabs passes this check; Google Sheets version history is the audit trail."
+        },
+        "current_day": {
+          "trading_day_opens_utc": "2026-12-13T23:00:00.000Z",
+          "decision_deadline_utc": "2026-12-13T22:45:00.000Z",
+          "trading_day": true,
+          "mode": "re-check",
+          "approval": "Proposed plan: the Head of Trading Operations approves or refuses it by 22:45 London. With no approval, every session is Stand aside.",
+          "live_used_now": {
+            "state": "ok",
+            "atr_pct": 0.4471,
+            "bar_close_utc": "2026-12-14T21:00:00.000Z",
+            "age_open_minutes": 40
+          },
+          "live_used_at_decision": {
+            "state": "ok",
+            "atr_pct": 0.5191,
+            "bar_close_utc": "2026-12-11T22:00:00.000Z",
+            "age_open_minutes": 0
+          },
+          "budget_gbp": 10000,
+          "committed_gbp": 0,
+          "unused_gbp": 10000,
+          "rehearsal": {
+            "active": true,
+            "stale": true,
+            "cells": [
+              {
+                "session_id": "asia_early",
+                "column": "live_override",
+                "value": "stale"
+              }
+            ],
+            "warning": "Rehearsal values are filled. This is a REHEARSAL, not the real decision: clear them and log the clearing in change_log before deciding (rule 7)."
+          },
+          "events": {
+            "checked": true,
+            "note": null,
+            "this_day": [],
+            "unreadable_rows": []
+          },
+          "sessions": [
+            {
+              "session_id": "asia_early",
+              "session_name": "Asia early",
+              "risk_full_gbp": 1000,
+              "risk_override": false,
+              "hit_rate": 0.4824,
+              "p90": 0.4321,
+              "p97": 0.6189,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4824 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-13T23:00:00.000Z",
+              "end_utc": "2026-12-14T01:00:00.000Z"
+            },
+            {
+              "session_id": "tokyo",
+              "session_name": "Tokyo",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.493,
+              "p90": 0.4056,
+              "p97": 0.573,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4930 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T01:00:00.000Z",
+              "end_utc": "2026-12-14T07:00:00.000Z"
+            },
+            {
+              "session_id": "london_open",
+              "session_name": "London open",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5005,
+              "p90": 0.3985,
+              "p97": 0.56,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5005 \u2265 0.50, typical range $2.80 \u2265 $1.20",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T07:00:00.000Z",
+              "end_utc": "2026-12-14T09:00:00.000Z"
+            },
+            {
+              "session_id": "london_mid",
+              "session_name": "London mid-morning",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5367,
+              "p90": 0.4025,
+              "p97": 0.5637,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5367 \u2265 0.50, typical range $2.47 \u2265 $1.20",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T09:00:00.000Z",
+              "end_utc": "2026-12-14T12:00:00.000Z"
+            },
+            {
+              "session_id": "ldn_ny_overlap",
+              "session_name": "London\u2013New York overlap",
+              "risk_full_gbp": 3000,
+              "risk_override": false,
+              "hit_rate": 0.6108,
+              "p90": 0.4559,
+              "p97": 0.6461,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.6108 \u2265 0.50, typical range $4.40 \u2265 $1.00",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T12:00:00.000Z",
+              "end_utc": "2026-12-14T16:00:00.000Z"
+            },
+            {
+              "session_id": "ny_pm",
+              "session_name": "New York afternoon",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.4954,
+              "p90": 0.4701,
+              "p97": 0.6734,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4954 below min_hit_rate 0.50",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "finished",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T16:00:00.000Z",
+              "end_utc": "2026-12-14T21:00:00.000Z"
+            },
+            {
+              "session_id": "ny_late",
+              "session_name": "New York late / break",
+              "risk_full_gbp": 0,
+              "risk_override": false,
+              "hit_rate": 0.4929,
+              "p90": 0.44,
+              "p97": 0.6294,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "enabled FALSE",
+                "decision-time level (session already started)"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "in progress",
+              "decision_level": "Stand aside",
+              "start_utc": "2026-12-14T21:00:00.000Z",
+              "end_utc": "2026-12-14T23:00:00.000Z"
+            }
+          ]
+        },
+        "next_day": {
+          "trading_day_opens_utc": "2026-12-14T23:00:00.000Z",
+          "decision_deadline_utc": "2026-12-14T22:45:00.000Z",
+          "trading_day": true,
+          "mode": "proposal",
+          "approval": "Proposed plan: the Head of Trading Operations approves or refuses it by 22:45 London. With no approval, every session is Stand aside.",
+          "live_used_now": {
+            "state": "ok",
+            "atr_pct": 0.4471,
+            "bar_close_utc": "2026-12-14T21:00:00.000Z",
+            "age_open_minutes": 40
+          },
+          "live_used_at_decision": null,
+          "budget_gbp": 10000,
+          "committed_gbp": 0,
+          "unused_gbp": 10000,
+          "rehearsal": {
+            "active": true,
+            "stale": true,
+            "cells": [
+              {
+                "session_id": "asia_early",
+                "column": "live_override",
+                "value": "stale"
+              }
+            ],
+            "warning": "Rehearsal values are filled. This is a REHEARSAL, not the real decision: clear them and log the clearing in change_log before deciding (rule 7)."
+          },
+          "events": {
+            "checked": true,
+            "note": null,
+            "this_day": [],
+            "unreadable_rows": []
+          },
+          "sessions": [
+            {
+              "session_id": "asia_early",
+              "session_name": "Asia early",
+              "risk_full_gbp": 1000,
+              "risk_override": false,
+              "hit_rate": 0.4824,
+              "p90": 0.4321,
+              "p97": 0.6189,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4824 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-14T23:00:00.000Z",
+              "end_utc": "2026-12-15T01:00:00.000Z"
+            },
+            {
+              "session_id": "tokyo",
+              "session_name": "Tokyo",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.493,
+              "p90": 0.4056,
+              "p97": 0.573,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4930 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T01:00:00.000Z",
+              "end_utc": "2026-12-15T07:00:00.000Z"
+            },
+            {
+              "session_id": "london_open",
+              "session_name": "London open",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5005,
+              "p90": 0.3985,
+              "p97": 0.56,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5005 \u2265 0.50, typical range $2.80 \u2265 $1.20",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T07:00:00.000Z",
+              "end_utc": "2026-12-15T09:00:00.000Z"
+            },
+            {
+              "session_id": "london_mid",
+              "session_name": "London mid-morning",
+              "risk_full_gbp": 2000,
+              "risk_override": false,
+              "hit_rate": 0.5367,
+              "p90": 0.4025,
+              "p97": 0.5637,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.5367 \u2265 0.50, typical range $2.47 \u2265 $1.20",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T09:00:00.000Z",
+              "end_utc": "2026-12-15T12:00:00.000Z"
+            },
+            {
+              "session_id": "ldn_ny_overlap",
+              "session_name": "London\u2013New York overlap",
+              "risk_full_gbp": 3000,
+              "risk_override": false,
+              "hit_rate": 0.6108,
+              "p90": 0.4559,
+              "p97": 0.6461,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "qualifies: reversal rate 0.6108 \u2265 0.50, typical range $4.40 \u2265 $1.00",
+                "REHEARSAL: stale feed simulated (live_override \"stale\")"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T12:00:00.000Z",
+              "end_utc": "2026-12-15T16:00:00.000Z"
+            },
+            {
+              "session_id": "ny_pm",
+              "session_name": "New York afternoon",
+              "risk_full_gbp": 1500,
+              "risk_override": false,
+              "hit_rate": 0.4954,
+              "p90": 0.4701,
+              "p97": 0.6734,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "reversal rate 0.4954 below min_hit_rate 0.50"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T16:00:00.000Z",
+              "end_utc": "2026-12-15T21:00:00.000Z"
+            },
+            {
+              "session_id": "ny_late",
+              "session_name": "New York late / break",
+              "risk_full_gbp": 0,
+              "risk_override": false,
+              "hit_rate": 0.4929,
+              "p90": 0.44,
+              "p97": 0.6294,
+              "atr_used_pct": null,
+              "atr_source": null,
+              "reasons": [
+                "enabled FALSE"
+              ],
+              "level_code": 0,
+              "risk_gbp": 0,
+              "level": "Stand aside",
+              "status": "upcoming",
+              "start_utc": "2026-12-15T21:00:00.000Z",
+              "end_utc": "2026-12-15T23:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "rehearsal": true
+    }
+  }
+}

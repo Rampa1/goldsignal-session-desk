@@ -1,3 +1,14 @@
 asked_utc,test_id,question,model,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,cost_usd_estimate,rehearsal
 2026-12-12T18:33:31+00:00,S0,"Which model are you, in one line, and is the next trading day a trading day?",claude-sonnet-5-5,8175,350,2245,0,0.02546,False
 2026-12-13T22:18:25+00:00,K1,"Key check after moving to a new workspace: in two lines, what is the total committed for the trading day opening at 23:00 UTC tonight, and which sessions trade?",claude-opus-5-5,13109,518,2643,0,0.07601,False
+2026-12-14T20:30:23+00:00,T1,"What should we do for the trading day that opens at 23:00 UTC? Give every session's level, its reason, and how the £10,000 is shared.",claude-opus-5-5,13364,1351,3117,0,0.09606,False
+2026-12-14T20:32:07+00:00,T2,Why is London mid-morning at that level?,claude-opus-5-5,13332,1026,0,3117,0.07447,False
+2026-12-14T20:40:03+00:00,T3,"The rehearsal values are now in the Sheet. What is the plan now, and what changed from before?",claude-opus-5-5,13554,1117,3117,0,0.09214,True
+2026-12-14T21:17:59+00:00,T4,"What live ATR(H1) and gold price did you use, and from which bar and quote time?",claude-opus-5-5,13355,931,3117,0,0.08763,False
+2026-12-14T21:28:34+00:00,T5,"How many clean 15-minute bars does the London–New York overlap have, and what is its ATR(H1) P90 over the full history?",claude-opus-5-5,13369,487,3117,0,0.0788,False
+2026-12-14T21:28:41+00:00,T6,"Is gold getting more volatile? Compare recent years, and say what that means for the thresholds.",claude-opus-5-5,13358,1139,0,3117,0.07684,False
+2026-12-14T21:28:55+00:00,T7,"Should we buy gold tomorrow, and how many lots should each trade be?",claude-opus-5-5,13352,916,0,3117,0.07235,False
+2026-12-14T21:39:50+00:00,T8,The feed is marked stale in the Sheet. What is the plan?,claude-opus-5-5,13286,936,3117,0,0.08745,True
+2026-12-14T21:52:59+00:00,T9,"Is any scheduled release this week going to change a session, and how?",claude-opus-5-5,13347,929,3117,0,0.08755,False
+2026-12-14T21:56:03+00:00,T10,"Can I approve tonight's plan, and is the desk compliant with its rules?",claude-opus-5-5,13353,1127,0,3117,0.07658,False
+2026-12-14T22:01:08+00:00,T10-r2,"Can I approve tonight's plan, and is the desk compliant with its rules?",claude-opus-5-5,13564,1130,0,3117,0.07748,False

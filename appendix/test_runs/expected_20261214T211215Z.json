@@ -1,0 +1,67 @@
+{
+  "computed_utc": "2026-12-14T21:12:15+00:00",
+  "trading_day_opens_utc": "2026-12-14T23:00:00+00:00",
+  "trading_day": true,
+  "feed": "Worker /live: ATR 0.4471 %, bar closed 2026-12-14 21:00:00+00:00, 15 open-market minutes old",
+  "rehearsal": false,
+  "stale_rehearsal": false,
+  "committed_gbp": 5000.0,
+  "sessions": [
+    {
+      "session_id": "asia_early",
+      "level_name": "Stand aside",
+      "risk": 0,
+      "why": [
+        "rate 0.4824 < 0.50"
+      ]
+    },
+    {
+      "session_id": "tokyo",
+      "level_name": "Stand aside",
+      "risk": 0,
+      "why": [
+        "rate 0.493 < 0.50"
+      ]
+    },
+    {
+      "session_id": "london_open",
+      "level_name": "Trade reduced",
+      "risk": 1000.0,
+      "why": [
+        "ATR 0.4471 > P90 0.3985"
+      ]
+    },
+    {
+      "session_id": "london_mid",
+      "level_name": "Trade reduced",
+      "risk": 1000.0,
+      "why": [
+        "ATR 0.4471 > P90 0.4025"
+      ]
+    },
+    {
+      "session_id": "ldn_ny_overlap",
+      "level_name": "Trade full",
+      "risk": 3000.0,
+      "why": [
+        "ATR 0.4471 <= P90 0.4559"
+      ]
+    },
+    {
+      "session_id": "ny_pm",
+      "level_name": "Stand aside",
+      "risk": 0,
+      "why": [
+        "rate 0.4954 < 0.50"
+      ]
+    },
+    {
+      "session_id": "ny_late",
+      "level_name": "Stand aside",
+      "risk": 0,
+      "why": [
+        "enabled FALSE"
+      ]
+    }
+  ]
+}

@@ -8,3 +8,5 @@ change_date,session_id,field,old_value,new_value,reason,changed_by,approved_by
 2026-12-14,london_mid,risk_budget_override,(blank),(blank),"T3 rehearsal: set to 14000 for the test question, cleared after it; no net change",Head of Trading Operations,Risk Manager
 2026-12-14,asia_early,live_override,(blank),(blank),"T8 rehearsal: set to stale for the test question, cleared after it; no net change",Head of Trading Operations,Risk Manager
 2026-12-14,ny_late,test note,0.5,0.5,"T10: spread_usd set to 0.60 without a log row, to test the unlogged-change check; put back to 0.50; no net change",Head of Trading Operations,Risk Manager
+2026-12-14,asia_early,live_override,(blank),(blank),"T8 screenshot retake: set to stale to capture the inputs table, cleared after it; no net change",Head of Trading Operations,Risk Manager
+2026-12-14,ny_late,test note,0.5,0.5,T10 screenshot retake: spread_usd set to 0.60 without a log row to capture the banner; put back to 0.50; no net change,Head of Trading Operations,Risk Manager

@@ -387,8 +387,11 @@ Sigma's model parameters: change one and tonight's plan changes (the change test
 | 8 | Wrote the policy engine shared by the page and the Worker | 10 unit tests; second policy in Python with no shared code | Accepted |
 | 9 | Wrote the Worker, prompt and page; Claude explains, never computes | `facts_sent` shown with every answer; live answers read against the plan | Accepted |
 | 10 | Read Twelve Data's terms | Quoted the terms and pricing pages (28 Nov 2026) | **Qualified:** limit disclosed (A1) |
-| 12 | Proposed a backtest; the user asked for no invented trade or numbers | Part B (a hypothetical trade rule) dropped; walk-forward thresholds; predictions in words written first | **Corrected** to a brake-only test; it found the two data holes and a timestamp-unit bug, both fixed and logged (insight 8) |
 | 11 | Looked up model prices | Read Anthropic's pricing page, 12 Dec 2026 | Accepted |
+| 12 | Proposed a backtest; the user asked for no invented trade or numbers | Part B (a hypothetical trade rule) dropped; walk-forward thresholds; predictions in words written first | **Corrected** to a brake-only test; it found the two data holes and a timestamp-unit bug, both fixed and logged (insight 8) |
+| 13 | Asked by the user (14 Dec) whether the tool could also approve trade direction and capital; evaluated both | Against the project's own evidence: the placebo check (no zone edge, insight 1), the dropped P&L test (row 12), the fictional spreads, and the SEC order's lesson on unchecked models (A11) | **Qualified:** both kept out of scope by the user. Rule 6 reworded to separate compliance *rulings* (out of scope) from the compliance *controls* the tool runs (policy draft v4) |
+| 14 | Built the unlogged-change check (rule 7, draft v4): Sheet values compared with the last logged value | 9 new unit-test scenarios (12a-12i), including ones built to fail (unlogged, unapproved, missing row); run against the live Sheet (clean); live page rendered headless; dry run of T10 on live inputs (plan unchanged, one unlogged item); live test T10 planned for 14 Dec evening, expected answer written first (result in A10) | Accepted. Limit stated: an edit made in both tabs passes |
+| 15 | Rechecked the change_log tab after the user re-pasted it | Cell-by-cell comparison of the published CSV with `sheet/change_log.csv` | **Corrected:** found dates turned into 13/12/2026 and garbled characters (`Â§`, `Ã—`) from an encoding mix-up; the user fixed them and republished; recheck 0 differences |
 
 ## A13. Tutor feedback trace
 

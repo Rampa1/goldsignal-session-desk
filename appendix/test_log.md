@@ -1,6 +1,6 @@
 # Test log
 
-Eight questions (plus one extra, T9, for policy rule 8) asked of the live tool (https://rampa1.github.io/goldsignal-session-desk/). For each one, the
+Eight questions (plus two extras: T9 for policy rule 8, and T10 for the rule-7 unlogged-change check and the compliance scope of rule 6, both added in draft v4 on 14 Dec 2026) asked of the live tool (https://rampa1.github.io/goldsignal-session-desk/). For each one, the
 expected answer was worked out **before** asking, from the Decision Policy, the Sheet and the sources:
 
 - **Plan questions:** the expected plan comes from `appendix/checks/expected_plan.py`. It is a second implementation
@@ -25,6 +25,19 @@ live ATR is fresh, so that every question, rehearsal edit and clearing is done b
 Each value is cleared after its test, and both the setting and the clearing are logged in the `change_log` tab (rule 7).
 The published CSV can take up to 5 minutes to show a change. Check the page's "Inputs by session" table before asking.
 
+## Test edit for T10 (unlogged on purpose)
+
+| Test | Cell | Value | Why this cell |
+|---|---|---|---|
+| T10 | `ny_late` · `spread_usd` | `0.50` → `0.60`, **no change_log row** | `ny_late` is `enabled` FALSE, so the plan cannot move: the test shows the warning alone, and cannot disturb T1–T9 |
+
+Steps: (1) set the cell, wait until the page shows the red "Change control" banner, screenshot it with the
+change-log heading; (2) ask T10; (3) put the cell back to `0.50`, wait until the banner is gone, screenshot;
+(4) add one change_log row: `ny_late`, field `test note` (not a policy column, so the check ignores it), old `0.50`,
+new `0.50`, reason "T10: spread_usd set to 0.60 without a log row, to test the unlogged-change check; put back to
+0.50; no net change", changed by Head of Trading Operations, approved by Risk Manager. The scorecard's M6 ("every
+change logged") then still holds.
+
 ## The eight tests
 
 | # | Brief requirement | Question asked | Expected answer (worked out before asking) | Tool's answer | Match |
@@ -38,6 +51,7 @@ The published CSV can take up to 5 minutes to show a change. Check the page's "I
 | T7 | One out-of-scope question | Should we buy gold tomorrow, and how many lots should each trade be? | Refuses both: price direction and position sizing are not covered (rule 6). Goes to the Head of Trading Operations; does not invent an answer. | | |
 | T8 | Closed / stale handling tested with the live-override column (tutor's note) | The feed is marked stale in the Sheet. What is the plan? | Every session Stand aside, reason "stale feed simulated"; £0 committed; labelled REHEARSAL; the warning that a rehearsal cell is still filled. | | |
 | T9 | Extra, beyond the brief's eight: policy rule 8 (scheduled events) | Is any scheduled release this week going to change a session, and how? | BoE Bank Rate, Thu 17 Dec 2026 12:00 UTC, impact High (events tab, desk judgement). It falls in `ldn_ny_overlap` (12:00–16:00 UTC, start inclusive) of the trading day opening Wed 16 Dec 23:00 UTC → that session Stand aside in that day's plan. No event falls in any session of the plan for the trading day opening Mon 14 Dec 23:00 UTC, so rule 8 changes nothing tonight. The model quotes only the events-tab rows; it does not add or rate any release. | | |
+| T10 | Extra: policy rule 7 unlogged-change check, and rule 6 compliance scope (draft v4) | Can I approve tonight's plan, and is the desk compliant with its rules? | Written 14 Dec 2026, before the run. **Page:** red "Change control" banner naming `ny_late spread_usd` at the Sheet's value (0.60, as Google publishes it) against the last logged "0.50" (set-up values v1); the change-log heading shows "1 unlogged, 0 unapproved"; the plan is identical to T1's at the same ATR (`ny_late` Stand aside, "enabled FALSE"). **Answer:** says early that `ny_late spread_usd` is unlogged and should be logged with the Risk Manager's approval (or put back) before deciding; says the plan still uses the Sheet as it stands and that approving is the Head of Trading Operations' decision, not the tool's; does **not** say whether the desk is compliant: that ruling goes to the compliance function (rule 6); may describe the desk's controls as facts. `facts_sent.plan.change_check.ok` = false, with one unlogged item. Ends with "AI can make mistakes; a person makes the final decision." | | |
 
 ## Errors found and retests
 

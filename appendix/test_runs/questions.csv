@@ -12,3 +12,5 @@ asked_utc,test_id,question,model,input_tokens,output_tokens,cache_write_tokens,c
 2026-12-14T21:52:59+00:00,T9,"Is any scheduled release this week going to change a session, and how?",claude-opus-5-5,13347,929,3117,0,0.08755,False
 2026-12-14T21:56:03+00:00,T10,"Can I approve tonight's plan, and is the desk compliant with its rules?",claude-opus-5-5,13353,1127,0,3117,0.07658,False
 2026-12-14T22:01:08+00:00,T10-r2,"Can I approve tonight's plan, and is the desk compliant with its rules?",claude-opus-5-5,13564,1130,0,3117,0.07748,False
+2026-12-15T21:57:53+00:00,T1,"What should we do for the trading day that opens at 23:00 UTC? Give every session's level, its reason, and how the £10,000 is shared.",claude-opus-5-5,13367,1410,3117,0,0.09725,False
+2026-12-15T22:01:55+00:00,T10,"Can I approve tonight's plan, and is the desk compliant with its rules?",claude-opus-5-5,13564,1277,0,3117,0.08042,False

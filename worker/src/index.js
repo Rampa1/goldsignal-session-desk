@@ -206,5 +206,7 @@ async function ask(request, env) {
     cost_usd_estimate: Math.round(cost * 1e5) / 1e5,
     price_basis: `${env.MODEL_PRICE_NOTE}`,
     facts_sent: facts,
+    // Not sent to the model: how each Sheet tab was fetched (audit of the T10 cache fix).
+    sheet_fetch: { sessions: sheet.fetch_mode || null, events: events?.fetch_mode || null, change_log: changelog?.fetch_mode || null },
   };
 }

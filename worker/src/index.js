@@ -80,13 +80,27 @@ async function getLive(env) {
   });
 }
 
+// Google serves a published CSV with cache-control max-age=300, so a plain fetch can return a copy
+// up to 5 minutes old (T10 run 1, 14 Dec). Ask for a fresh copy with a unique nocache parameter;
+// if that request fails (a new publish link can refuse unknown parameters for a minute), fall back
+// to the plain URL and say so in the source record.
+async function fetchSheetCsv(url, label) {
+  const sep = url.includes("?") ? "&" : "?";
+  try {
+    const r = await fetch(`${url}${sep}nocache=${Date.now()}`, { redirect: "follow" });
+    if (r.ok) return { text: await r.text(), fetch_mode: "cache-busted" };
+  } catch (_) { /* fall through to the plain URL */ }
+  const r = await fetch(url, { redirect: "follow" });
+  if (!r.ok) throw new Error(`${label} CSV HTTP ${r.status}`);
+  return { text: await r.text(), fetch_mode: "plain URL (cache-busting request failed; copy may be up to 5 min old)" };
+}
+
 async function getSheet(env) {
   return cached("sheet", async () => {
     if (!env.SHEET_SESSIONS_CSV_URL) return { value: { error: "SHEET_SESSIONS_CSV_URL not set", rows: [] }, ttl: 30 };
-    const r = await fetch(env.SHEET_SESSIONS_CSV_URL, { redirect: "follow" });
-    if (!r.ok) throw new Error(`Sheet CSV HTTP ${r.status}`);
-    const rows = parseCsv(await r.text());
-    return { value: { source: "Google Sheet, sessions tab (published CSV)", read_utc: new Date().toISOString(), rows }, ttl: 60 };
+    const f = await fetchSheetCsv(env.SHEET_SESSIONS_CSV_URL, "Sheet");
+    const rows = parseCsv(f.text);
+    return { value: { source: "Google Sheet, sessions tab (published CSV)", read_utc: new Date().toISOString(), fetch_mode: f.fetch_mode, rows }, ttl: 60 };
   });
 }
 
@@ -95,10 +109,9 @@ async function getEvents(env) {
   if (!env.SHEET_EVENTS_CSV_URL) return null;
   return cached("events", async () => {
     try {
-      const r = await fetch(env.SHEET_EVENTS_CSV_URL, { redirect: "follow" });
-      if (!r.ok) throw new Error(`events CSV HTTP ${r.status}`);
-      const rows = parseCsv(await r.text());
-      return { value: { source: "Google Sheet, events tab (published CSV)", read_utc: new Date().toISOString(), rows }, ttl: 60 };
+      const f = await fetchSheetCsv(env.SHEET_EVENTS_CSV_URL, "events");
+      const rows = parseCsv(f.text);
+      return { value: { source: "Google Sheet, events tab (published CSV)", read_utc: new Date().toISOString(), fetch_mode: f.fetch_mode, rows }, ttl: 60 };
     } catch (e) {
       return { value: { error: e.message, read_utc: new Date().toISOString() }, ttl: 30 };
     }
@@ -111,9 +124,8 @@ async function getChangelog(env) {
   if (!env.SHEET_CHANGELOG_CSV_URL) return null;
   return cached("changelog", async () => {
     try {
-      const r = await fetch(env.SHEET_CHANGELOG_CSV_URL, { redirect: "follow" });
-      if (!r.ok) throw new Error(`change_log CSV HTTP ${r.status}`);
-      return { value: { source: "Google Sheet, change_log tab (published CSV)", read_utc: new Date().toISOString(), rows: parseCsv(await r.text()) }, ttl: 60 };
+      const f = await fetchSheetCsv(env.SHEET_CHANGELOG_CSV_URL, "change_log");
+      return { value: { source: "Google Sheet, change_log tab (published CSV)", read_utc: new Date().toISOString(), fetch_mode: f.fetch_mode, rows: parseCsv(f.text) }, ttl: 60 };
     } catch (e) {
       return { value: { error: e.message, read_utc: new Date().toISOString() }, ttl: 30 };
     }

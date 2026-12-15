@@ -96,7 +96,7 @@ is done.
 - **Twelve Data:** free Basic plan, 8 credits a minute and 800 a day. Its terms allow personal or internal use;
   showing the data on a public page needs a business plan (appendix A1). A real desk must buy that plan or make the
   page private.
-- **Anthropic:** each answer costs a few US cents (the page shows the tokens and the estimated cost under each
+- **Anthropic:** each answer costs about 8 US cents (average of the 13 test answers, 14-15 Dec 2026; the page shows the tokens and the estimated cost under each
   answer). The Worker's key belongs to its own Console workspace, `goldsignal-session-desk`, which has a **$10 monthly
   spend limit** (set 13 Dec 2026): the Worker accepts questions only from the page's address, but that does not stop a
   script from calling it. To replace the key, create it in that workspace (Scope = the workspace) and run the

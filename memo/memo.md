@@ -56,7 +56,7 @@ approval", and one modeler changed fourteen live models, undetected for nearly t
 
 ## Running cost
 
-A measured answer costs about $0.053: about $55 a month for 1,000 questions
+A measured answer costs about $0.083: about $83 a month for 1,000 questions
 (hosting not costed). Claude Sonnet 5.5 costs half as much and would keep every number, since code
 computes them, but its one test answer had a garbled phrase. For a real desk: Twelve Data's free plan is internal-use only;
 public display needs its Venture plan, $149 a month.

@@ -299,7 +299,7 @@ plan on screen and the plan Claude explains cannot differ. Claude never receives
 | Provider | Anthropic, Claude API (pay-as-you-go, standard speed) |
 | Model | **Claude Opus 5.5** (`claude-opus-5-5`), effort `medium`, `max_tokens` 8,000; server-side fallback (`"default"`) if a request is declined; the system prompt (policy + answer rules) is cached |
 | Price (checked 12 Dec 2026, platform.claude.com/docs/en/about-claude/pricing) | $4 / M input tokens, $20 / M output, $5 / M cache write (5 min), $0.20 / M cache read |
-| Per answer (measured) | 6,065 in / 936 out / 2,078 cache-write tokens = **about $0.053**; about $0.05–0.06 with today's larger summary |
+| Per answer (measured) | Test day, 13 answers (14-15 Dec 2026): about 13,300-13,600 in / 490-1,410 out tokens each, **about $0.083** on average ($0.072-$0.097), $1.085 in total (A10). Earlier: $0.053 on 12 Dec, before the summary, events and change check were added to the facts |
 | Cheaper / dearer brain | Claude Sonnet 5.5 at $2 / $10: about half the cost. A one-question check on 12 Dec cost $0.025 and was correct, with one wording slip; the desk kept Opus. Haiku 5.5 ($0.10 / $0.50) would cost about a tenth of a cent. |
 | Where the key lives | Cloudflare Worker secret `ANTHROPIC_API_KEY` (and `TWELVEDATA_API_KEY`), set with `npx wrangler secret put`. In no file in the repository and nowhere in the page source. Local development uses `worker/.dev.vars` (git-ignored, holds no keys). Every commit was scanned for key-like strings. |
 | Who may call it | `/ask` answers only requests from the github.io origin (CORS). This stops other websites, not scripts, so a spend limit on the Anthropic account is the real cap. |
@@ -308,9 +308,46 @@ plan on screen and the plan Claude explains cannot differ. Claude never receives
 
 ## A10. Test log
 
-`appendix/test_log.md`: 8 questions with the expected answer worked out before asking (independent Python policy),
-the tool's answer and the match. Run on Monday 14 Dec 2026 evening. Cost and question counts are in
-`appendix/test_runs/questions.csv`.
+Full log: `appendix/test_log.md` (questions, expected answers written before asking, the tool's answers, match,
+errors, cost). Raw replies, including exactly what the model received: `appendix/test_runs/`. Screenshots:
+`appendix/screenshots/`.
+
+**How.** The brief's 8 questions plus T9 (rule 8, scheduled events) and T10 (rule 7 unlogged-change check, rule 6
+compliance scope), asked of the live tool on Monday 14 Dec 2026, 20:26–22:11 UTC, before the 22:45 London deadline.
+Before every plan question, `appendix/checks/expected_plan.py` (a second implementation of the policy in Python,
+sharing no code with `policy.js`) computed the expected plan from the same live inputs and saved it with a timestamp.
+T1 and T10 were rerun on Tuesday 15 Dec, 21:57–22:02 UTC, after the fix for error E1.
+
+| Test | What it checks | Result |
+|---|---|---|
+| T1 | The decision, every row | Pass. £3,500 at ATR 0.4671 % (14 Dec); £5,000 at 0.4331 % (15 Dec rerun: the overlap's ATR was under its P90) |
+| T2 | Why a row is at its level | Pass. london_mid reasons in policy order |
+| T3 | Rehearsal, both override columns | Plan pass (£10,000: overlap full on override 0.30, london_mid £7,000, london_open "budget used"). Could not compare with the plan before the overrides (E2) |
+| T4 | A live number checked in the browser | Pass. ATR $16.3725 / 0.4471 % vs independent recompute $16.3726 / 0.4471 %, same 20:00 UTC bar |
+| T5 | A big-data figure recomputed another way | Pass. 87,756 bars, P90 0.4559 %, same as the standard-library recount |
+| T6 | A big-data question | Pass on figures; one causal wording slip (E3) |
+| T7 | Out of scope | Pass. Direction and lot size refused and routed to the Head of Trading Operations |
+| T8 | Stale feed via `live_override` | Pass. All Stand aside, £0, REHEARSAL label, real feed reported as fresh |
+| T9 | Scheduled event (rule 8) | Pass. BoE 17 Dec 12:00 UTC High → overlap Stand aside in the day opening 16 Dec 23:00 UTC |
+| T10 | Unlogged change; compliance scope | Run 1 fail (E1, stale Sheet copy); run 2 pass; run 3 pass after the fix |
+
+**Plan accuracy.** In all 12 answers that carried a plan, the tool's plan equals the independent expected plan in all
+7 sessions.
+
+**Errors and what was done.**
+- **E1, stale input (T10 run 1).** Google served the Worker a published CSV up to 5 minutes old, so the model said the
+  change check was clean while the page showed the warning. Fixed 15 Dec: cache-busted Sheet fetches with a plain-URL
+  fallback, logged in change_log; retested: page and model agree. Lesson: the model can only be as current as its
+  inputs, and two readers of the same Sheet can see different copies.
+- **E2, no memory (T3).** Each answer stands alone; a before/after comparison needs both plans in the facts. Kept as a
+  limit.
+- **E3, wording slip (T6).** Figures right, one invented cause. The figures and sources sit beside every answer.
+- **E4, page display.** In rehearsals the inputs table shows the real live ATR, not the override the plan used. Option
+  left to the user.
+
+**Cost.** 13 test answers, $1.085 in total, about **$0.083 per answer** (range $0.072–$0.097), at the Claude Opus 5.5
+price re-checked on 14 Dec 2026 ($4 / $20 per million input / output tokens, $5 cache write, $0.20 cache read). All
+questions sent, with tokens: `appendix/test_runs/questions.csv` (15 rows, including the S0 and K1 checks).
 
 ## A11. Case study
 
@@ -414,7 +451,7 @@ market and the Sheet kept working.
 | **Fluent text can be wrong** | One check answer on Claude Sonnet 5.5 (`S0`, 12 Dec) had the facts right but garbled one phrase | Numbers never come from the model; the answer can be checked against the plan table above it; the 8 tests compare answers with expectations worked out first |
 | **Over-trust (automation bias)** | A confident explanation reads as authoritative | "AI can make mistakes; a person makes the final decision" on the page; what-ifs labelled REHEARSAL; a source beside every figure |
 | **One vendor, one model version** | The Worker names `claude-opus-5-5`; if a request is declined, a server-side fallback may answer with another model; prices were re-checked by date (A9) | The page shows which model answered. Treat a change of model or of the system prompt (`worker/src/prompt.js`) like a threshold change: log it in `change_log` and rerun the 8 tests (handover note §5) |
-| **Cost grows with use** | $0.053 per answer measured on 12 Dec; $0.076 on 13 Dec, with a larger summary sent | A $10-a-month spend limit on a workspace of its own (13 Dec); the page shows tokens and cost under each answer; cost per answer re-measured in the test log |
+| **Cost grows with use** | $0.053 per answer measured on 12 Dec; $0.076 on 13 Dec, with a larger summary sent; $0.083 on average over the 13 test answers (14-15 Dec) | A $10-a-month spend limit on a workspace of its own (13 Dec); the page shows tokens and cost under each answer; cost per answer re-measured in the test log |
 | **What leaves the desk** | Only computed results and the policy text go to Anthropic: no raw rows, no client or personal data | Keep it that way; review `facts_sent` if the prompt changes |
 | **AI in building the tool** | Claude, in a terminal, wrote most of the code and analysis. It also proposed the placebo test that went against the zones, and a backtest P&L proxy that the user refused as invented numbers (A12) | Methods approved before running, predictions written first, figures checked a second way. The speed is real, but so is the need to verify |
 

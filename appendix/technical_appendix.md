@@ -342,8 +342,8 @@ T1 and T10 were rerun on Tuesday 15 Dec, 21:57–22:02 UTC, after the fix for er
 - **E2, no memory (T3).** Each answer stands alone; a before/after comparison needs both plans in the facts. Kept as a
   limit.
 - **E3, wording slip (T6).** Figures right, one invented cause. The figures and sources sit beside every answer.
-- **E4, page display.** In rehearsals the inputs table shows the real live ATR, not the override the plan used. Option
-  left to the user.
+- **E4, page display.** In rehearsals the inputs table showed the real live ATR, not the override the plan used.
+  Fixed 15 Dec (display only, logged): the badge now shows the rehearsal value, labelled REHEARSAL.
 
 **Cost.** 13 test answers, $1.085 in total, about **$0.083 per answer** (range $0.072–$0.097), at the Claude Opus 5.5
 price re-checked on 14 Dec 2026 ($4 / $20 per million input / output tokens, $5 cache write, $0.20 cache read). All

@@ -2,7 +2,7 @@
 
 Every number on a slide is read here from a traceable file, not typed in:
   docs/data/session_summary.json (frozen notebook output, v1.1), the Worker's /live (saved to deck/assets/live.json),
-  appendix/test_runs/B2_20261212T1812Z.json (a real Claude Opus 5.5 answer) and deck/assets/plan.png (page screenshot).
+  appendix/test_runs/T1_20261215T215753Z.json (test T1, a real Claude Opus 5.5 answer) and deck/assets/plan.png (page screenshot).
 Run from the repository root:  .venv\\Scripts\\python.exe deck\\build_deck.py   then   node deck\\print_pdf.mjs
 """
 import html
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 S = json.loads((ROOT / "docs/data/session_summary.json").read_text(encoding="utf-8"))
 LIVE = json.loads((ROOT / "deck/assets/live.json").read_text(encoding="utf-8"))
 EVT = list(__import__("csv").DictReader(open(ROOT / "data/events/event_test_results.csv", encoding="utf-8")))
-ANS = json.loads((ROOT / "appendix/test_runs/B2_20261212T1812Z.json").read_text(encoding="utf-8"))
+ANS = json.loads((ROOT / "appendix/test_runs/T1_20261215T215753Z.json").read_text(encoding="utf-8"))
 SESS = {x["session_id"]: x for x in S["sessions"]}
 ORDER = ["asia_early", "tokyo", "london_open", "london_mid", "ldn_ny_overlap", "ny_pm", "ny_late"]
 SHORT = {"asia_early": "Asia early", "tokyo": "Tokyo", "london_open": "London open", "london_mid": "London mid",
@@ -270,8 +270,8 @@ slides.append(slide(6, "Insight · history vs today", "The brake is on today, bu
 slides.append(slide(7, "Visual · the tool answering", "Every figure on screen carries its source and time; Claude explains the computed plan",
                     f"""<div class="cols2 shot"><img src="assets/plan.png" alt="The live page's plan panel">
 <div class="answer"><div class="qa">Q: “{e(ANS['question'])}”</div><div class="a"><p>{md_light(excerpt)}</p></div>
-<div class="meta">{e(reply['model'])} · {u['input_tokens']:,} in / {u['output_tokens']:,} out tokens · est. ${reply['cost_usd_estimate']:.3f} · asked 12 Dec 2026 18:12 UTC (weekend)</div></div></div>""",
-                    "Screenshot of rampa1.github.io/goldsignal-session-desk taken 12 Dec 2026 22:05 UTC (weekend); answer saved in appendix/test_runs/B2_20261212T1812Z.json (first paragraphs shown)"))
+<div class="meta">{e(reply['model'])} · {u['input_tokens']:,} in / {u['output_tokens']:,} out tokens · est. ${reply['cost_usd_estimate']:.3f} · asked 15 Dec 2026 21:57 UTC (test T1)</div></div></div>""",
+                    "Screenshot of rampa1.github.io/goldsignal-session-desk taken 15 Dec 2026 22:13 UTC (22:00 bar, ATR 0.417 %); answer to test T1 asked 21:57 UTC (21:00 bar, ATR 0.433 %): same plan, £5,000; saved in appendix/test_runs/T1_20261215T215753Z.json (first paragraphs shown)"))
 
 slides.append(slide(8, "Governance and cost", "Controls first: rules in code, every change logged, every what-if labelled", """
 <div class="cols3">
@@ -321,7 +321,7 @@ h1.big {{ font-size: 60px; margin-top: 150px; }}
 .facts {{ font-size: 21px; margin-top: 18px; }} .facts li {{ margin-bottom: 8px; }}
 .cta {{ font-size: 23px; line-height: 1.5; }} .cta li {{ margin-bottom: 10px; }}
 .shot {{ grid-template-columns: 620px 1fr; }}
-.shot img {{ width: 620px; height: 500px; object-fit: contain; object-position: top left; background: #fff; border: 1px solid #ddd; border-radius: 6px; }}
+.shot img {{ width: 620px; height: auto; max-height: 500px; object-fit: contain; object-position: top left; border-radius: 6px; }}
 .answer {{ font-size: 14px; line-height: 1.45; border-left: 4px solid {GOLD}; padding-left: 16px; }}
 .answer .qa {{ font-weight: 600; margin-bottom: 8px; font-size: 15px; }}
 .answer .a p {{ margin: 0 0 8px; }}

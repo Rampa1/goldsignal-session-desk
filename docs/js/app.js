@@ -3,7 +3,7 @@
 // Every figure is shown with its source and time. No key is used or held here.
 import { CONFIG } from "./config.js";
 import { parseCsv } from "./csv.js";
-import { buildPlans } from "./policy.js";
+import { buildPlans, rehearsalState } from "./policy.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { sheet: null, summary: null, live: null, changelog: null, events: null, plans: null };
@@ -137,6 +137,18 @@ function liveBand(atr, p90, p97) {
   return ["at or below P90", "ok"];
 }
 
+// The badge must show what the plan used (rule 4): "stale" in any row = the whole plan stale; a number in live_override
+// replaces live ATR for that row. Both are labelled REHEARSAL. With no rehearsal value it shows the real Twelve Data ATR.
+function liveBadge(row, reh, liveAtr, p90, p97) {
+  if (reh.stale) return ["REHEARSAL · feed stale", "bad reh", 'live_override "stale" is set in the Sheet: the plan treats the feed as stale for every session'];
+  const ov = num(row.live_override);
+  if (ov != null) {
+    const [band, cls] = liveBand(ov, p90, p97);
+    return [`REHEARSAL ${ov.toFixed(3)} % · ${band}`, `${cls} reh`, `live_override ${row.live_override} replaces the live ATR for this row (real Twelve Data ATR ${liveAtr == null ? "not read" : liveAtr.toFixed(3) + " %"})`];
+  }
+  return [...liveBand(liveAtr, p90, p97), null];
+}
+
 function renderSessions() {
   const t = $("sessions"); t.replaceChildren();
   const S = state.summary, Sh = state.sheet, L = state.live;
@@ -148,12 +160,13 @@ function renderSessions() {
     h("tr", {}, ...["Session (UTC)", "Enabled", "Risk full", "Min rate", "Spread", "Reversal rate*", "Placebo", "ATR% P90", "ATR% P97", "Typical range", "Live ATR% vs P90/P97", "Notes", "Overrides"]
       .map((c, i) => h("th", { class: [2, 3, 4, 5, 6, 7, 8, 9].includes(i) ? "n" : null }, c)))));
   const tb = h("tbody");
+  const reh = rehearsalState((Sh && Sh.rows) || []);
   const ids = (Sh && Sh.rows && Sh.rows.length ? Sh.rows.map((r) => r.session_id) : (S && S.sessions ? S.sessions.map((s) => s.session_id) : []));
   for (const sid of ids) {
     const r = (Sh && Sh.rows && Sh.rows.find((x) => x.session_id === sid)) || {};
     const s = summaryRow(sid);
     const en = r.enabled == null ? null : truthy(r.enabled);
-    const [band, cls] = liveBand(L && L.atr_h1_pct, s && s.h.atr_pct_p90, s && s.h.atr_pct_p97);
+    const [band, cls, tip] = liveBadge(r, reh, L && !L.error ? L.atr_h1_pct : null, s && s.h.atr_pct_p90, s && s.h.atr_pct_p97);
     const ov = ["live_override", "risk_budget_override"].filter((c) => (r[c] || "").trim()).map((c) => `${c}: ${r[c]}`).join("; ");
     tb.append(h("tr", { class: en === false ? "disabled" : null },
       h("td", {}, h("strong", {}, r.session_name || (s && s.session_name) || sid), h("br"), h("span", { class: "muted" }, s ? `${String(s.start_utc).padStart(2, "0")}:00–${String(s.end_utc).padStart(2, "0")}:00` : `${r.start_utc || ""}–${r.end_utc || ""}`)),
@@ -166,7 +179,7 @@ function renderSessions() {
       h("td", { class: "n" }, s ? pct(s.h.atr_pct_p90) : "—"),
       h("td", { class: "n" }, s ? pct(s.h.atr_pct_p97) : "—"),
       h("td", { class: "n" }, s ? `$${s.median_15m_range_usd_l3.toFixed(2)}` : "—"),
-      h("td", {}, cls ? h("span", { class: `badge ${cls}` }, band) : band),
+      h("td", {}, cls ? h("span", { class: `badge ${cls}`, title: tip }, band) : band),
       h("td", {}, r.notes || ""),
       h("td", {}, ov),
     ));

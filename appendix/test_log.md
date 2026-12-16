@@ -77,7 +77,7 @@ Expected results were computed with the tool's own `policy.js` on the live input
 | Cleared (21:51 UTC) | both empty again; two clearing rows in `change_log` | £2,000, no banner | Page: £2,000, no rehearsal banner; change_log tab = template (18 rows, 0 differences); change check clean | **Yes** |
 
 Screenshots: `appendix/screenshots/R1_before_*`, `R1_after_*`, `R1_cleared_*` (page: plan and inputs table), plus
-the user's screenshots of the sessions tab before and after. **Caught before asking:** the first entry put 14000 in
+the sessions tab with the cells before and after (`R1_sheet_before.png`, `R1_sheet_after.png`). **Caught before asking:** the first entry put 14000 in
 `london_mid`'s `live_override` instead of `risk_budget_override`; reading the published CSV showed it, it was moved,
 and the after screenshot of the tab was retaken. Answers: `appendix/test_runs/R1-before_*.json`, `R1-after_*.json`.
 

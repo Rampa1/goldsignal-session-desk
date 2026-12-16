@@ -1,0 +1,12 @@
+flowchart LR
+  HTO([Head of Trading Operations]) -->|opens, asks| PAGE[github.io page<br/>docs/ · policy.js]
+  PAGE -->|reads at each question| SHEET[(Google Sheet<br/>sessions · events · change_log<br/>published CSV)]
+  PAGE -->|reads| SUM[(Stored summary<br/>session_summary.json<br/>from the notebook)]
+  NB[Notebook<br/>489,044 Kaggle bars] -->|writes once| SUM
+  PAGE -->|/live, /ask| W[Cloudflare Worker<br/>same policy.js<br/>holds both keys as secrets]
+  W -->|fetches| TD[(Twelve Data<br/>XAU/USD 1h + quote<br/>key: TWELVEDATA_API_KEY)]
+  W -->|reads| SHEET
+  W -->|reads| SUM
+  W -->|computed plan + policy only| AI[Claude Opus 5.5<br/>Anthropic API<br/>key: ANTHROPIC_API_KEY]
+  AI -->|explanation| W --> PAGE
+  PAGE -->|plan, sources, times<br/>'a person makes the final decision'| HTO

@@ -52,7 +52,7 @@ refuse the plan.
 ## The published case: SEC v Two Sigma
 
 On 16 January 2025 the SEC fined Two Sigma $90 million. Staff could change model parameters "without review or
-approval", and one modeler changed fourteen live models, undetected for nearly two years. The lesson: a model is only as safe as its change control. Only you change a threshold, the Risk Manager approves, and every change is logged.
+approval", and one modeler changed fourteen live models, undetected for nearly two years. The lesson: a model is only as safe as its change control, so only you change a threshold, the Risk Manager approves, and every change is logged.
 
 ## Running cost
 

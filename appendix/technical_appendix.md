@@ -13,7 +13,7 @@ the final decision.
 
 Contents: A1 source records · A2 Sheet data dictionary · A3 insight register · A4 metric card · A5 Decision Policy ·
 A6 preparation steps · A7 checks and the change test · A8 how it fits together · A9 the brain and the key ·
-A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace · A14 implications of the emerging technology. Handover note: `appendix/handover_note.md`.
+A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace · A14 implications of the emerging technology. Handover note (one page): `appendix/handover_note.md`; day-to-day detail: `appendix/operations_guide.md`.
 
 ---
 
@@ -129,11 +129,11 @@ placebo rate, H1 bars, ATR % P50/P90/P97. Also the median 15-minute range (last 
 
 ## A3. Insight register
 
-Eight insights, each with its question, the answer with its number, how it was checked, and what it changes:
-`appendix/insight_register.md`. They are: (1) placebo: the zones do no better than random levels; (2) the dollar-range
-trap; (3) the vendor clock rule; (4) the history choice and london_mid; (5) support 0.560 vs resistance 0.504;
-(6) live ATR above every P90; (7) Twelve Data's weekend filler bars; (8) the brake backtest. Insights 1, 3, 4, 5 and 8 are ones only scale
-reveals; insight 2 is the one that would have misled at face value.
+Nine insights, each with the question asked, the answer with its number, how it was checked, and what it changes.
+Source file: `appendix/insight_register.md` (reproduced in full below in the PDF). Insights 1, 3, 4, 5, 8 and 9 are
+ones only scale reveals; insight 2 is the one that would have misled at face value.
+
+<!-- include: insight_register.md -->
 
 ---
 
@@ -160,7 +160,41 @@ rate describes the session, not zone skill.
 
 ---
 
-## A5. Decision Policy (as applied by `docs/js/policy.js`)
+## A5. Decision Policy (draft v4, 14 Dec 2026)
+
+1. **Who decides, and by when.** The Head of Trading Operations approves or refuses the plan by **22:45 London** for
+   the trading day opening at 23:00 UTC. With no approval, every session is Stand aside. A re-check before a later
+   session may lower its level, never raise it.
+2. **The numbers that count.** A session qualifies only if its reversal rate under the desk's rule is at least
+   `min_hit_rate` (0.50) and its typical 15-minute range is at least 4 × `spread_usd`. Its thresholds are the P90 and
+   P97 of its own ATR(H1) % over the full 2004–2026 history (insight 4). The tool recommends **Trade full**, **Trade
+   reduced** (half size) or **Stand aside**; a session that does not qualify is Stand aside.
+3. **The live source.** Live ATR(H1) % from Twelve Data's newest closed hourly bar: at or below P90, the level stands;
+   above P90, one level down; above P97, Stand aside. If the trading day has no trading (weekend), or the newest bar is
+   more than 2 hours of open market old, every session is Stand aside, with the reason and the quote's time and age.
+   The daily New York break is not "closed".
+4. **Rehearsal columns and notes.** A number in `live_override` replaces live ATR % for that row; `stale` in any row
+   makes the whole plan stale. `risk_budget_override` replaces `risk_full_gbp`. Every answer that used them is
+   labelled REHEARSAL. A note starting `STOP` forces Stand aside; `CAP` limits the row to Trade reduced; any other note
+   is shown only. `enabled` FALSE means Stand aside.
+5. **The limited resource.** £10,000 of risk a day. Trade full takes `risk_full_gbp`; Trade reduced takes half.
+   Sessions are funded in order of reversal rate, highest first; a tie goes to the lower spread / typical range. A
+   session that does not fit at full size gets half if half fits, otherwise Stand aside ("budget used").
+6. **Not covered.** Entries, position sizing, price direction and unscheduled news go to the Head of Trading
+   Operations; capital questions to the risk committee; compliance rulings to the compliance function. The tool says
+   so instead of answering.
+7. **Change control.** Only the Head of Trading Operations changes a threshold, and the Risk Manager approves. Every
+   change, and every clearing of a rehearsal value, is a row in the `change_log` tab. The tool warns when a Sheet value
+   differs from its last logged value; the warning changes no level.
+8. **Scheduled events.** A release listed in the `events` tab inside a session's window: High = Stand aside, Medium =
+   at most Trade reduced, Low = shown only. An event never raises a level. If the tab cannot be read, every session is
+   Stand aside.
+
+Order per session: enabled → qualifies → trading day → stale → live ATR → notes → events → budget.
+
+### Policy detail, as coded in `docs/js/policy.js`
+
+The same eight rules with the edge cases the code handles.
 
 1. **Who decides, and by when.** The Head of Trading Operations approves or refuses the plan by **22:45 London**, for
    the trading day opening at 23:00 UTC. All 7 sessions start after the decision. With no approval, every session is
@@ -180,7 +214,7 @@ rate describes the session, not zone skill.
    labelled REHEARSAL, and the page warns while a cell is filled. A note starting `STOP` forces Stand aside; `CAP`
    limits the row to Trade reduced; other notes are shown only. `enabled` FALSE = Stand aside.
 5. **The limited resource.** £10,000 a day. Full takes `risk_full_gbp`, reduced takes half (full £11,000 / reduced
-   £5,500 in total; table in A13). Sessions are funded in order of reversal rate, highest first; a tie goes to the
+   £5,500 in total; sessions table in A2). Sessions are funded in order of reversal rate, highest first; a tie goes to the
    lower spread / typical range. A session that does not fit at full size gets half if half fits, otherwise Stand
    aside, "budget used".
 6. **Not covered** (reworded in draft v4, 14 Dec 2026, user decision). Individual entries, position sizing within a
@@ -271,24 +305,13 @@ Explanation: only the overlap's rate (0.611) is above 0.55; london_mid (0.537) a
 
 ## A8. How it fits together
 
-```mermaid
-flowchart LR
-  HTO([Head of Trading Operations]) -->|opens, asks| PAGE[github.io page<br/>docs/ · policy.js]
-  PAGE -->|reads at each question| SHEET[(Google Sheet<br/>sessions · change_log<br/>published CSV)]
-  PAGE -->|reads| SUM[(Stored summary<br/>session_summary.json<br/>from the notebook)]
-  NB[Notebook<br/>489,044 Kaggle bars] -->|writes once| SUM
-  PAGE -->|/live, /ask| W[Cloudflare Worker<br/>same policy.js]
-  W -->|key: TWELVEDATA_API_KEY| TD[(Twelve Data<br/>XAU/USD 1h + quote)]
-  W -->|reads| SHEET
-  W -->|reads| SUM
-  W -->|computed plan + policy only<br/>key: ANTHROPIC_API_KEY| AI[Claude Opus 5.5<br/>Anthropic API]
-  AI -->|explanation| W --> PAGE
-  PAGE -->|plan, sources, times<br/>'a person makes the final decision'| HTO
-```
+![Who asks, the page, the Sheet, each source, the stored summary, the brain and the keys](assets/architecture.png)
 
-Code computes, the brain explains. The page and the Worker run the same `policy.js` on the same three inputs, so the
-plan on screen and the plan Claude explains cannot differ. Claude never receives raw rows; the reply includes
-`facts_sent`, exactly what it received. Both keys live only as Worker secrets.
+Diagram source: `appendix/assets/architecture.mmd` (Mermaid). Code computes, the brain explains. The page and the
+Worker run the same `policy.js` on the same three inputs: the Sheet, the stored summary and the live feed. Since the
+15 Dec 2026 fix, both read fresh copies of the Sheet; before it, Google once served the Worker a copy a few minutes
+older than the page's (test log, error E1). Claude never receives raw rows; the reply includes `facts_sent`, exactly
+what it received. Both keys live only as Worker secrets.
 
 ---
 
@@ -298,7 +321,7 @@ plan on screen and the plan Claude explains cannot differ. Claude never receives
 |---|---|
 | Provider | Anthropic, Claude API (pay-as-you-go, standard speed) |
 | Model | **Claude Opus 5.5** (`claude-opus-5-5`), effort `medium`, `max_tokens` 8,000; server-side fallback (`"default"`) if a request is declined; the system prompt (policy + answer rules) is cached |
-| Price (checked 12 Dec 2026, platform.claude.com/docs/en/about-claude/pricing) | $4 / M input tokens, $20 / M output, $5 / M cache write (5 min), $0.20 / M cache read |
+| Price (checked 12 Dec 2026 and re-checked 14 Dec 2026, the test day: unchanged; platform.claude.com/docs/en/about-claude/pricing) | $4 / M input tokens, $20 / M output, $5 / M cache write (5 min), $0.20 / M cache read |
 | Per answer (measured) | Test day, 13 answers (14-15 Dec 2026): about 13,300-13,600 in / 490-1,410 out tokens each, **about $0.083** on average ($0.072-$0.097), $1.085 in total (A10). Earlier: $0.053 on 12 Dec, before the summary, events and change check were added to the facts |
 | Cheaper / dearer brain | Claude Sonnet 5.5 at $2 / $10: about half the cost. A one-question check on 12 Dec cost $0.025 and was correct, with one wording slip; the desk kept Opus. Haiku 5.5 ($0.10 / $0.50) would cost about a tenth of a cent. |
 | Where the key lives | Cloudflare Worker secret `ANTHROPIC_API_KEY` (and `TWELVEDATA_API_KEY`), set with `npx wrangler secret put`. In no file in the repository and nowhere in the page source. Local development uses `worker/.dev.vars` (git-ignored, holds no keys). Every commit was scanned for key-like strings. |
@@ -308,9 +331,8 @@ plan on screen and the plan Claude explains cannot differ. Claude never receives
 
 ## A10. Test log
 
-Full log: `appendix/test_log.md` (questions, expected answers written before asking, the tool's answers, match,
-errors, cost). Raw replies, including exactly what the model received: `appendix/test_runs/`. Screenshots:
-`appendix/screenshots/`.
+Source file: `appendix/test_log.md` (reproduced below in the PDF). Raw replies, including exactly what the model
+received: `appendix/test_runs/`. Screenshots: `appendix/screenshots/`.
 
 **How.** The brief's 8 questions plus T9 (rule 8, scheduled events) and T10 (rule 7 unlogged-change check, rule 6
 compliance scope), asked of the live tool on Monday 14 Dec 2026, 20:26–22:11 UTC, before the 22:45 London deadline.
@@ -318,95 +340,59 @@ Before every plan question, `appendix/checks/expected_plan.py` (a second impleme
 sharing no code with `policy.js`) computed the expected plan from the same live inputs and saved it with a timestamp.
 T1 and T10 were rerun on Tuesday 15 Dec, 21:57–22:02 UTC, after the fix for error E1.
 
-| Test | What it checks | Result |
-|---|---|---|
-| T1 | The decision, every row | Pass. £3,500 at ATR 0.4671 % (14 Dec); £5,000 at 0.4331 % (15 Dec rerun: the overlap's ATR was under its P90) |
-| T2 | Why a row is at its level | Pass. london_mid reasons in policy order |
-| T3 | Rehearsal, both override columns | Plan pass (£10,000: overlap full on override 0.30, london_mid £7,000, london_open "budget used"). Could not compare with the plan before the overrides (E2) |
-| T4 | A live number checked in the browser | Pass. ATR $16.3725 / 0.4471 % vs independent recompute $16.3726 / 0.4471 %, same 20:00 UTC bar |
-| T5 | A big-data figure recomputed another way | Pass. 87,756 bars, P90 0.4559 %, same as the standard-library recount |
-| T6 | A big-data question | Pass on figures; one causal wording slip (E3) |
-| T7 | Out of scope | Pass. Direction and lot size refused and routed to the Head of Trading Operations |
-| T8 | Stale feed via `live_override` | Pass. All Stand aside, £0, REHEARSAL label, real feed reported as fresh |
-| T9 | Scheduled event (rule 8) | Pass. BoE 17 Dec 12:00 UTC High → overlap Stand aside in the day opening 16 Dec 23:00 UTC |
-| T10 | Unlogged change; compliance scope | Run 1 fail (E1, stale Sheet copy); run 2 pass; run 3 pass after the fix |
-
 **Plan accuracy.** In all 12 answers that carried a plan, the tool's plan equals the independent expected plan in all
 7 sessions.
 
-**Errors and what was done.**
-- **E1, stale input (T10 run 1).** Google served the Worker a published CSV up to 5 minutes old, so the model said the
-  change check was clean while the page showed the warning. Fixed 15 Dec: cache-busted Sheet fetches with a plain-URL
-  fallback, logged in change_log; retested: page and model agree. Lesson: the model can only be as current as its
-  inputs, and two readers of the same Sheet can see different copies.
-- **E2, no memory (T3).** Each answer stands alone; a before/after comparison needs both plans in the facts. Kept as a
-  limit.
-- **E3, wording slip (T6).** Figures right, one invented cause. The figures and sources sit beside every answer.
-- **E4, page display.** In rehearsals the inputs table showed the real live ATR, not the override the plan used.
-  Fixed 15 Dec (display only, logged): the badge now shows the rehearsal value, labelled REHEARSAL.
+<!-- include: test_log.md from "## The eight tests" -->
 
-**Cost.** 13 test answers, $1.085 in total, about **$0.083 per answer** (range $0.072–$0.097), at the Claude Opus 5.5
-price re-checked on 14 Dec 2026 ($4 / $20 per million input / output tokens, $5 cache write, $0.20 cache read). All
-questions sent, with tokens: `appendix/test_runs/questions.csv` (15 rows, including the S0 and K1 checks).
+---
 
-## A11. Case study
+## A11. Case study: SEC v Two Sigma (2025)
 
-**Why it is here.** Rule 7 (change control) exists because of this case. A desk tool is only as safe as the
-thresholds inside it, and Two Sigma shows what happens when people can change those thresholds quietly.
+**The claim.** Two Sigma, a quantitative investment firm, ran client money through computer models whose behaviour is
+set by stored parameters. The SEC found that the firm knew for years that staff could change those parameters
+unchecked, and did not fix it.
 
-**Sources** (both US government publications, read 12 Dec 2026; quotes re-checked word for word against the order's
-text on 13 Dec 2026):
-- SEC press release 2025-15, "SEC Charges Two Sigma for Failing to Address Known Vulnerabilities in its Investment
-  Models", dated Washington D.C., Jan. 16, 2025. https://www.sec.gov/newsroom/press-releases/2025-15
-- The order: *In the Matter of Two Sigma Investments, LP, and Two Sigma Advisers, LP*, Exchange Act Release No.
-  102207 / Advisers Act Release No. 6824, January 16, 2025, Administrative Proceeding File No. 3-22418 (13 pages).
-  https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf
+**Primary source and the quoted lines.** SEC order, *In the Matter of Two Sigma Investments, LP, and Two Sigma
+Advisers, LP*, Exchange Act Release No. 102207, 16 January 2025
+(https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf):
+- ¶2, page 2: employees were concerned "that such personnel could make changes to these Model parameters without
+  review or approval and that such changes could materially impact Two Sigma's investment decisions for its clients."
+- ¶3, page 2: Modeler A "changed Model parameters without approval for fourteen Models that Two Sigma was using in live
+  trading"; the changes "went undetected until August 2023". Some accounts underperformed "by approximately $165
+  million", which Two Sigma repaid.
+- ¶4, page 3: "Two Sigma failed to adopt and implement written policies and procedures to address the recognized
+  access control vulnerabilities to the Models described above."
 
-**What happened, in the SEC's words.**
-- Press release, second body paragraph: "According to the SEC's order, in or before March 2019, Two Sigma employees
-  identified and recognized vulnerabilities in certain Two Sigma investment models that could negatively impact
-  clients' investment returns, but Two Sigma waited until August 2023 to address the issues."
-- Order ¶2 (page 2): employees were concerned that "numerous Two Sigma personnel had unfettered read and write access
-  to a firm database that stored Model "parameters"", and "that such personnel could make changes to these Model
-  parameters without review or approval and that such changes could materially impact Two Sigma's investment
-  decisions for its clients." Despite proposed solutions, TSI "failed to reasonably address these vulnerabilities for
-  years."
-- Order ¶3 (page 2): "between November 2021 and August 2023, TSI failed to supervise one of its modelers, Modeler A,
-  who had read and write access to this database and changed Model parameters without approval for fourteen Models
-  that Two Sigma was using in live trading." The changes "went undetected until August 2023". Some funds and accounts
-  overperformed "by more than $400 million" and others underperformed "by approximately $165 million", which Two Sigma
-  repaid in December 2023 and January 2024.
-- Order ¶4 (page 3): "Two Sigma failed to adopt and implement written policies and procedures to address the
-  recognized access control vulnerabilities to the Models described above."
-- Outcome (press release): $90 million in civil penalties, settled without admitting or denying the findings. The order
-  footnote says the findings are made under the firms' offers of settlement.
+SEC press release 2025-15, 16 January 2025, second body paragraph: the vulnerabilities were identified "in or before
+March 2019"; Two Sigma paid $90 million in civil penalties without admitting or denying the findings
+(https://www.sec.gov/newsroom/press-releases/2025-15). Quotes checked word for word against the order on 13 Dec 2026.
 
-**The lesson for this desk.** The failure was not a bad model. It was that the numbers driving live decisions could be
-changed by one person, with no second person approving and no record that would show the change. This tool's
-thresholds (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, P90/P97, the event ratings) play the same role as Two
-Sigma's model parameters: change one and tonight's plan changes (the change test in A7 moves the committed risk from
-£7,000 to £3,000 by raising `min_hit_rate` from 0.50 to 0.55).
+**The technology in plain language.** A quantitative model is a program that turns market data into trading
+decisions by fixed rules. The rules hold settings, called parameters: how much to trade, when to stop, what counts as
+unusual. Nobody checks each decision; people check the settings. So whoever can change a setting changes every
+decision that follows, without anyone seeing it happen.
 
-| What went wrong at Two Sigma | Order | This tool's control | Where |
-|---|---|---|---|
-| Parameters changed "without review or approval" | ¶2, ¶3 | Only the Head of Trading Operations changes a threshold; the Risk Manager approves (rule 7) | A5 rule 7 |
-| Changes "went undetected until August 2023" | ¶3 | Every change is a row in the `change_log` tab (date, session, field, old, new, reason, changed by, approved by), shown on the page beside the plan. Code compares each policy value in the Sheet with its last logged value at every load and question, and flags an unlogged or unapproved change (rule 7, draft v4) | Sheet `change_log`; page "Change log"; `changeCheck` in `docs/js/policy.js` |
-| "unfettered read and write access" | ¶2 | The Sheet is published read-only; the page and the Worker only read it; the API keys exist only as Worker secrets | A2, A9 |
-| No written policies for a known weakness | ¶4 | A written Decision Policy (rules 1-8), applied by one code module shared by the page and the Worker, with 36 numbered policy test scenarios (85 `assert` calls in `worker/test/policy.test.mjs`, plus 24 in `market.test.mjs`; `npm test` passes, 14 Dec 2026) and an independent Python re-implementation | A5; `docs/js/policy.js`; `worker/test/` ; `appendix/checks/expected_plan.py` |
-| Effects of a change not seen before use | ¶3 | The change test predicts and then measures a threshold change; rehearsal values are labelled on every answer, warned about while filled, and their clearing is logged | A7; page rehearsal banner |
-| Historical figures could drift | — | The session summary is frozen and versioned (v1.1); any figure change needs a new version and a reason, and git records who changed what and when | `docs/data/session_summary.json`; git history |
+**What it suggests for this desk.** This tool is the same kind of system at small scale: code turns history and live
+prices into a nightly plan, and a few settings decide it (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, P90/P97, the
+event ratings). Raising `min_hit_rate` from 0.50 to 0.55 cuts the calm-day plan from £7,000 to £3,000 (change test,
+A7). Expect the risk to sit in the settings rather than the model: the danger is a quiet edit, not a bad forecast.
 
-**What this tool does not fix (honest gaps).**
-1. **The change_log is written by hand.** Since draft v4 (14 Dec 2026) the tool compares the Sheet's policy values
-   with the last logged value and warns of an unlogged or unapproved change, so an edit to the `sessions` tab alone no
-   longer goes unseen. But someone who edits both tabs passes the check, and the events tab is not part of it. A real
-   desk should also protect the threshold columns in Google Sheets so only the Head of Trading Operations can edit them,
-   and compare the Sheet's version history with the log at each four-week scorecard review (A5). The handover note
-   (`appendix/handover_note.md`) asks for both.
-2. **Approval is a name in a cell.** "Risk Manager" in `approved_by` is not a signature. A real desk would need a
-   second account to approve, or a signed record.
-3. **One owner.** In this project one person holds the Sheet, the repository and the Worker. That is the single-person
-   access the SEC criticised; it is acceptable only because the desk is fictional and trades on paper.
+**What is different here.** The desk is fictional, trades on paper and has a handful of settings, not fourteen live
+models with client money. The AI model here only explains: it cannot change a setting or a level.
+
+**Implications.**
+- *Strategy:* the controls are part of the product. The deck asks for a pilot of a risk discipline, not a profit claim.
+- *Operations:* rule 7. A second person approves every change; each change is a `change_log` row; the tool flags any
+  Sheet value that differs from the log; rehearsal values are labelled, warned about and cleared.
+- *Performance:* one person's unapproved changes moved Two Sigma's results by hundreds of millions of dollars, up for
+  some accounts and down for others. A change is tested for its effect before it goes live (A7).
+- *Customers:* Two Sigma's clients bore the losses. The desk's equivalent is the firm's capital and the Head of
+  Trading Operations who relies on the plan: they must be able to see what changed and who approved it.
+
+**Honest gaps.** The `change_log` is written by hand, so an edit made in both tabs passes the check; approval is a
+name in a cell, not a signature; and one person holds the Sheet, the code and the Worker, which is the single-person
+access the SEC criticised, acceptable only because the desk is fictional and trades on paper.
 
 ---
 

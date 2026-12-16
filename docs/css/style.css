@@ -164,6 +164,7 @@ textarea::placeholder { color: #7d889c; }
   border-left: 4px solid #a78bfa;
 }
 #answer details { margin-top: 0.6rem; font-size: 0.82rem; }
+#answer .ans-note { margin: 0.45rem 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 #answer summary { cursor: pointer; color: var(--blue); }
 #answer pre { max-height: 22rem; overflow: auto; max-width: 100%; background: rgba(9, 14, 26, 0.7); border: 1px solid var(--line); padding: 0.7rem; border-radius: 10px; font-size: 0.75rem; }
 

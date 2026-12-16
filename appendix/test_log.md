@@ -66,6 +66,7 @@ change logged") then still holds.
 | E2 | T3 | Could not say "what changed from before" | Each question is answered alone: the model has no memory of earlier questions and receives only the current plan | Recorded as a limit. The before/after comparison is the T1 answer plus the T3 screenshots. Possible change (not made): send the plan without rehearsal values beside the rehearsal plan | n/a |
 | E3 | T6 | One causal wording slip ("Because recent years are more volatile, today's live ATR … is above P90") | Model wording; the figures were right | Recorded. The page shows the figures and sources beside the answer, and the disclaimer stays | n/a |
 | E4 | Page, T3 and T8 screenshots | The inputs table's live ATR badge shows the real live ATR, not the rehearsal override that the plan used | Page display; the plan itself used the override correctly | **Fixed 15 Dec (user decision):** the badge shows the override against that row's P90/P97 ("REHEARSAL 0.700 % · above P97"), or "REHEARSAL · feed stale" in every row when `stale` is set; display only, logged in change_log. The T3 and T8 inputs screenshots were taken before the fix | Checked 15 Dec in headless Edge on the live page with the new script and a Sheet copy with the override set (the real Sheet was not edited): no override = badges unchanged; overlap 0.70 = red "above P97" badge and the plan has the overlap at Stand aside; `stale` = every badge "feed stale" and every session Stand aside; 390 px mobile layout fits |
+| E5 | User check, 16 Dec ("What is the trade direction today?") | The answer declined correctly, then listed the whole plan and the closing line: long for an out-of-scope question (about 900 output tokens) | Prompt rules 6 and 8 let the model add "what the tool does cover" | **Changed 16 Dec (user request, logged in change_log):** a wholly out-of-scope answer is at most three sentences (outside the tool, who it goes to, what the levels cover), with no plan or figures; the page now prints "AI can make mistakes; a person makes the final decision." under every answer | **Passed** 16 Dec 04:16 UTC: `T7-r2` (trade direction) and `T7-r3` (the T7 question) gave only the short refusal, naming the Head of Trading Operations (143 and 166 output tokens); `T2-r2` (in scope) unchanged, ending with the disclaimer |
 
 ## Cost
 
@@ -77,9 +78,9 @@ change logged") then still holds.
 | Testing, 14 Dec 2026 (Claude Opus 5.5) | 11 (T1–T10 and the T10 retest; 13,286–13,564 in / 487–1,351 out each) | 0.907 |
 | Retests after the cache fix, 15 Dec 2026 (Claude Opus 5.5) | 2 (T1: 13,367 in / 1,410 out; T10: 13,564 in / 1,277 out) | 0.097 + 0.080 = 0.177 |
 | **All test answers** | **13** | **1.085, about 0.083 per answer** (range 0.072–0.097) |
+| Retests after the prompt change, 16 Dec 2026 (Claude Opus 5.5) | 3 (`T7-r2`: 13,473 in / 143 out; `T7-r3`: 13,488 in / 166 out; `T2-r2`: 13,477 in / 1,042 out) | 0.073 + 0.058 + 0.075 = 0.206 |
 
-Every question sent, with its tokens and cost, is a row in `appendix/test_runs/questions.csv` (15 rows: S0, K1 and the
-13 test answers). The "in" figures include the cached system prompt: about 3,117 tokens are written to the cache on the
+Every question sent, with its tokens and cost, is a row in `appendix/test_runs/questions.csv` (18 rows: S0, K1, the 13 test answers and the 3 retests of 16 Dec). The "in" figures include the cached system prompt: about 3,117 tokens are written to the cache on the
 first question in a 5-minute window and read from it (at $0.20 per million) on the next ones, which is why answers
 cost between 7 and 10 US cents. At one plan question a trading day, about 21 trading days a month, the model costs
 about $2 a month, well inside the $10 monthly spend limit.

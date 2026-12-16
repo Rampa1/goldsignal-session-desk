@@ -386,6 +386,7 @@ async function ask(ev) {
     const u = j.usage || {};
     out.append(
       renderAnswer(j.answer),
+      h("p", { class: "ans-note" }, "AI can make mistakes; a person makes the final decision."),
       h("p", { class: "src" }, `${j.model} · ${fmtUtc(j.facts_sent.asked_utc)} · ${u.input_tokens ?? 0} in / ${u.output_tokens ?? 0} out tokens`,
         u.cache_read_input_tokens ? ` (${u.cache_read_input_tokens} cached)` : "", ` · est. $${j.cost_usd_estimate.toFixed(4)}`,
         j.facts_sent.rehearsal ? " · REHEARSAL" : "", j.truncated ? " · answer cut at the token limit" : ""),

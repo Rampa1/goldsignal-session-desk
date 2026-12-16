@@ -219,6 +219,8 @@ details.fold-inner[open] > summary { margin-bottom: 0.6rem; }
 /* ---------- small screens: stack tables into cards ---------- */
 .mobile-only { display: none; }
 td, .banner, .src, .stat .k { overflow-wrap: anywhere; }
+/* Money and counts stay on one line ("£2,000" must not split). */
+td.n { white-space: nowrap; overflow-wrap: normal; }
 @media (max-width: 760px) {
   .top { position: static; padding: 0.8rem 1rem; }
   .top-actions { width: 100%; justify-content: space-between; }

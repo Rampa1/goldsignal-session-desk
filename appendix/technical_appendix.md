@@ -377,7 +377,7 @@ decision that follows, without anyone seeing it happen.
 
 **What it suggests for this desk.** This tool is the same kind of system at small scale: code turns history and live
 prices into a nightly plan, and a few settings decide it (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, P90/P97, the
-event ratings). Raising `min_hit_rate` from 0.50 to 0.55 cuts the calm-day plan from £7,000 to £3,000 (change test,
+news ratings). Raising `min_hit_rate` from 0.50 to 0.55 cuts the calm-day plan from £7,000 to £3,000 (change test,
 A7). Expect the risk to sit in the settings rather than the model: the danger is a quiet edit, not a bad forecast.
 
 **What is different here.** The desk is fictional, trades on paper and has a handful of settings, not fourteen live
@@ -389,7 +389,7 @@ models with client money. The AI model here only explains: it cannot change a se
   Sheet value that differs from the log; rehearsal values are labelled, warned about and cleared.
 - *Performance:* one person's unapproved changes moved Two Sigma's results by hundreds of millions of dollars, up for
   some accounts and down for others. A change is tested for its effect before it goes live (A7).
-- *Customers:* Two Sigma's clients bore the losses. The desk's equivalent is the firm's capital and the Head of
+- *Customers:* Two Sigma's clients bore the losses until the firm repaid them. The desk's equivalent is the firm's capital and the Head of
   Trading Operations who relies on the plan: they must be able to see what changed and who approved it.
 
 **Honest gaps.** The `change_log` is written by hand, so an edit made in both tabs passes the check; approval is a

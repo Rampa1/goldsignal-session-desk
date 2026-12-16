@@ -66,7 +66,9 @@ button:disabled { opacity: 0.55; cursor: wait; transform: none; }
 .sub, .muted { color: var(--muted); }
 
 /* ---------- layout and cards ---------- */
-main { max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 2.5rem; display: grid; gap: 1.1rem; }
+main { max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+/* minmax(0, 1fr): a wide child (the facts_sent JSON) must scroll inside its box, not widen every card past the screen. */
+.card { min-width: 0; }
 .card {
   position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 1.15rem 1.35rem; box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -148,14 +150,22 @@ textarea {
 textarea:focus { border-color: rgba(244, 183, 64, 0.6); box-shadow: 0 0 0 3px rgba(244, 183, 64, 0.15); outline: none; }
 textarea::placeholder { color: #7d889c; }
 .row { display: flex; gap: 0.75rem; align-items: center; }
+#answer .ans p { margin: 0 0 0.6rem; }
+#answer .ans ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+#answer .ans li { margin: 0.15rem 0; }
+#answer .ans > :last-child { margin-bottom: 0; }
+/* Tables in an answer keep whole words and scroll sideways inside the answer box on a narrow screen. */
+#answer .ans .table-wrap { overflow-x: auto !important; margin: 0 0 0.6rem; }
+#answer .ans table { min-width: 520px; }
+#answer .ans td, #answer .ans th { overflow-wrap: normal; word-break: normal; }
 #answer .ans {
-  margin-top: 1rem; padding: 0.95rem 1.1rem; border-radius: 12px; white-space: pre-wrap;
+  margin-top: 1rem; padding: 0.95rem 1.1rem; border-radius: 12px; overflow-wrap: break-word;
   background: linear-gradient(160deg, rgba(167, 139, 250, 0.08), rgba(90, 169, 255, 0.05)); border: 1px solid var(--line);
   border-left: 4px solid #a78bfa;
 }
 #answer details { margin-top: 0.6rem; font-size: 0.82rem; }
 #answer summary { cursor: pointer; color: var(--blue); }
-#answer pre { max-height: 22rem; overflow: auto; background: rgba(9, 14, 26, 0.7); border: 1px solid var(--line); padding: 0.7rem; border-radius: 10px; font-size: 0.75rem; }
+#answer pre { max-height: 22rem; overflow: auto; max-width: 100%; background: rgba(9, 14, 26, 0.7); border: 1px solid var(--line); padding: 0.7rem; border-radius: 10px; font-size: 0.75rem; }
 
 .limits { font-size: 0.84rem; color: var(--muted); padding-left: 1.1rem; margin-bottom: 0; }
 .limits li { margin-bottom: 0.3rem; }

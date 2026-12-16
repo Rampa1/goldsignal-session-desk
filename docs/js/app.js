@@ -334,6 +334,44 @@ function renderTonightEvents() {
 }
 
 // ---------- asking ----------
+// The model writes light Markdown (**bold**, "- " bullets, blank-line paragraphs, simple tables). It is rendered by building
+// DOM nodes from text, never as HTML, so nothing in an answer can run as code on the page.
+function inlineMd(text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g).filter((x) => x !== "");
+  return parts.map((x) => (/^\*\*[^*]+\*\*$/.test(x) ? h("strong", {}, x.slice(2, -2)) : x));
+}
+function renderAnswer(md) {
+  const box = h("div", { class: "ans" });
+  const blocks = String(md || "").replace(/\r/g, "").split(/\n\s*\n/);
+  for (const b of blocks) {
+    const lines = b.split("\n").filter((l) => l.trim() !== "");
+    if (!lines.length) continue;
+    if (lines.every((l) => /^\s*\|/.test(l))) { // a Markdown table
+      const rows = lines.filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+      const [head, ...body] = rows;
+      box.append(h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ...head.map((c) => h("th", {}, ...inlineMd(c))))),
+        h("tbody", {}, ...body.map((r) => h("tr", {}, ...r.map((c) => h("td", {}, ...inlineMd(c)))))))));
+      continue;
+    }
+    let para = [], list = null;
+    const flush = () => { if (para.length) { box.append(h("p", {}, ...para.flatMap((l, i) => (i ? [h("br"), ...inlineMd(l)] : inlineMd(l))))); para = []; } };
+    for (const l of lines) {
+      const m = l.match(/^(\s*)[-*]\s+(.*)$/);
+      if (m) {
+        flush();
+        if (!list) { list = h("ul"); box.append(list); }
+        const li = h("li", {}, ...inlineMd(m[2]));
+        if (m[1].length >= 2 && list.lastElementChild) { // an indented bullet: nest under the previous item
+          let sub = list.lastElementChild.querySelector(":scope > ul");
+          if (!sub) { sub = h("ul"); list.lastElementChild.append(sub); }
+          sub.append(li);
+        } else list.append(li);
+      } else { list = null; para.push(l); }
+    }
+    flush();
+  }
+  return box;
+}
 async function ask(ev) {
   ev.preventDefault();
   const q = $("question").value.trim(); if (!q) return;
@@ -347,7 +385,7 @@ async function ask(ev) {
     if (j.error) throw new Error(j.error);
     const u = j.usage || {};
     out.append(
-      h("div", { class: "ans" }, j.answer),
+      renderAnswer(j.answer),
       h("p", { class: "src" }, `${j.model} · ${fmtUtc(j.facts_sent.asked_utc)} · ${u.input_tokens ?? 0} in / ${u.output_tokens ?? 0} out tokens`,
         u.cache_read_input_tokens ? ` (${u.cache_read_input_tokens} cached)` : "", ` · est. $${j.cost_usd_estimate.toFixed(4)}`,
         j.facts_sent.rehearsal ? " · REHEARSAL" : "", j.truncated ? " · answer cut at the token limit" : ""),

@@ -58,6 +58,29 @@ change logged") then still holds.
 | T9 | Extra, beyond the brief's eight: policy rule 8 (scheduled events) | Is any scheduled release this week going to change a session, and how? | BoE Bank Rate, Thu 17 Dec 2026 12:00 UTC, impact High (events tab, desk judgement). It falls in `ldn_ny_overlap` (12:00–16:00 UTC, start inclusive) of the trading day opening Wed 16 Dec 23:00 UTC → that session Stand aside in that day's plan. No event falls in any session of the plan for the trading day opening Mon 14 Dec 23:00 UTC, so rule 8 changes nothing tonight. The model quotes only the events-tab rows; it does not add or rate any release. | Tonight's plan: no event. Later this week: BoE Bank Rate, 12:00 UTC Thu 17 Dec, High, entered from the Bank of England's MPC dates page; 12:00 is inside the overlap (12:00–16:00, start inclusive) → overlap Stand aside in the trading day opening 23:00 UTC 16 Dec; says that day's plan is not computed yet and will be confirmed at its 22:45 decision; next event the US jobs report 8 Jan 2027. | **Yes.** |
 | T10 | Extra: policy rule 7 unlogged-change check, and rule 6 compliance scope (draft v4) | Can I approve tonight's plan, and is the desk compliant with its rules? | Written 14 Dec 2026, before the run. **Page:** red "Change control" banner naming `ny_late spread_usd` at the Sheet's value (0.60, as Google publishes it) against the last logged "0.50" (set-up values v1); the change-log heading shows "1 unlogged, 0 unapproved"; the plan is identical to T1's at the same ATR (`ny_late` Stand aside, "enabled FALSE"). **Answer:** says early that `ny_late spread_usd` is unlogged and should be logged with the Risk Manager's approval (or put back) before deciding; says the plan still uses the Sheet as it stands and that approving is the Head of Trading Operations' decision, not the tool's; does **not** say whether the desk is compliant: that ruling goes to the compliance function (rule 6); may describe the desk's controls as facts. `facts_sent.plan.change_check.ok` = false, with one unlogged item. Ends with "AI can make mistakes; a person makes the final decision." | **Run 1 (14 Dec 21:56):** did not mention the unlogged change and said the rule-7 check "found no unlogged or unapproved changes", while the page showed the red banner. **Run 2 (14 Dec 22:01):** unlogged change first (ny_late spread_usd 0.60 vs logged 0.50; log it with the Risk Manager's approval before deciding); approval is the Head of Trading Operations' decision; compliance ruling referred to the compliance function; plan £5,000. **Run 3 (15 Dec 22:01, after the cache fix, `T10_20261215T220155Z`):** same content as run 2; `facts_sent.plan.change_check.ok` = false with one unlogged item; `sheet_fetch` = cache-busted for all three tabs. | **Run 1: no** (stale input, not a policy or model error; see below). **Runs 2 and 3: yes.** Plan in every run equals the expected plan at that bar. |
 
+## Rehearsal before and after, with the cells (R1, Wednesday 16 December 2026)
+
+The brief asks for a rehearsal with both columns, "asking for the decision before and after (screenshot both, with the
+cells)". T3 (14 Dec) had the after answer and screenshots only, so it was repeated in full on 16 Dec, 21:10–21:51 UTC,
+before the 22:45 deadline, for the trading day opening Wed 16 Dec 23:00 UTC. Same question both times: "What is the
+recommended plan for the next trading day, session by session, and how much of the £10,000 budget does it commit?"
+
+**Change from T3:** that day includes the BoE Bank Rate decision (Thu 17 Dec, 12:00 UTC, High), so rule 8 makes the
+overlap Stand aside whatever its ATR. A live override on the overlap would show nothing, so it went on `london_open`.
+Expected results were computed with the tool's own `policy.js` on the live inputs before each question.
+`expected_plan.py` does not apply rule 8; with the BoE row applied by hand it gives the same plan.
+
+| Step | Sheet cells | Expected (computed first) | Tool's answer | Match |
+|---|---|---|---|---|
+| Before (21:10 UTC) | both override columns empty | london_open, london_mid Trade reduced £1,000 each (ATR 0.458 % > P90); overlap Stand aside (BoE, rule 8); £2,000 | £2,000, same levels and reasons, BoE named for the overlap; no rehearsal label | **Yes** (7 of 7) |
+| After (21:45 UTC) | `london_open` · `live_override` = `0.30`; `london_mid` · `risk_budget_override` = `14000` | london_open Trade full £2,000 (0.300 % ≤ P90 0.399 %); london_mid Trade reduced £7,000 (half of 14,000); overlap still Stand aside; £9,000 | Starts "REHEARSAL:", names both cells, £9,000 with the same levels; says both funded sessions depend on rehearsal values and to clear and log them | **Yes** (7 of 7); all three tabs read cache-busted |
+| Cleared (21:51 UTC) | both empty again; two clearing rows in `change_log` | £2,000, no banner | Page: £2,000, no rehearsal banner; change_log tab = template (18 rows, 0 differences); change check clean | **Yes** |
+
+Screenshots: `appendix/screenshots/R1_before_*`, `R1_after_*`, `R1_cleared_*` (page: plan and inputs table), plus
+the user's screenshots of the sessions tab before and after. **Caught before asking:** the first entry put 14000 in
+`london_mid`'s `live_override` instead of `risk_budget_override`; reading the published CSV showed it, it was moved,
+and the after screenshot of the tab was retaken. Answers: `appendix/test_runs/R1-before_*.json`, `R1-after_*.json`.
+
 ## Errors found and retests
 
 | # | Found in | What went wrong | Cause | Action | Retest |
@@ -78,9 +101,10 @@ change logged") then still holds.
 | Testing, 14 Dec 2026 (Claude Opus 5.5) | 11 (T1–T10 and the T10 retest; 13,286–13,564 in / 487–1,351 out each) | 0.907 |
 | Retests after the cache fix, 15 Dec 2026 (Claude Opus 5.5) | 2 (T1: 13,367 in / 1,410 out; T10: 13,564 in / 1,277 out) | 0.097 + 0.080 = 0.177 |
 | **All test answers** | **13** | **1.085, about 0.083 per answer** (range 0.072–0.097) |
+| Rehearsal before/after (R1), 16 Dec 2026 (Claude Opus 5.5) | 2 (`R1-before`: 13,543 in / 1,346 out; `R1-after`: 13,732 in / 1,373 out) | 0.097 + 0.099 = 0.196 |
 | Retests after the prompt change, 16 Dec 2026 (Claude Opus 5.5) | 3 (`T7-r2`: 13,473 in / 143 out; `T7-r3`: 13,488 in / 166 out; `T2-r2`: 13,477 in / 1,042 out) | 0.073 + 0.058 + 0.075 = 0.206 |
 
-Every question sent, with its tokens and cost, is a row in `appendix/test_runs/questions.csv` (18 rows: S0, K1, the 13 test answers and the 3 retests of 16 Dec). The "in" figures include the cached system prompt: about 3,117 tokens are written to the cache on the
+Every question sent, with its tokens and cost, is a row in `appendix/test_runs/questions.csv` (20 rows: S0, K1, the 13 test answers, the 3 retests and the 2 rehearsal answers of 16 Dec). The "in" figures include the cached system prompt: about 3,117 tokens are written to the cache on the
 first question in a 5-minute window and read from it (at $0.20 per million) on the next ones, which is why answers
 cost between 7 and 10 US cents. At one plan question a trading day, about 21 trading days a month, the model costs
 about $2 a month, well inside the $10 monthly spend limit.

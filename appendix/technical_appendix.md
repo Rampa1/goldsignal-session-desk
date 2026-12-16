@@ -344,7 +344,8 @@ sharing no code with `policy.js`) computed the expected plan from the same live 
 T1 and T10 were rerun on Tuesday 15 Dec, 21:57–22:02 UTC, after the fix for error E1.
 
 **Plan accuracy.** In all 12 answers that carried a plan, the tool's plan equals the independent expected plan in all
-7 sessions.
+7 sessions. The rehearsal was repeated before and after with the cells on 16 Dec (R1): £2,000 before, £9,000 with both
+override columns, £2,000 again after clearing, each as computed beforehand.
 
 <!-- include: test_log.md from "## The eight tests" -->
 

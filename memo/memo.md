@@ -20,8 +20,8 @@ committee; compliance rulings go to compliance.
 
 Approve a four-week paper pilot as a **risk discipline**: it decides when, and how much, the desk may
 risk in each session, not which way to trade. We have no evidence it adds profit. Fund only the three sessions meeting the 0.50 reversal-rate minimum: the London–New York
-overlap (0.611), London mid-morning (0.537) and London open (0.501). Today's hourly volatility, 0.519 % of price,
-is above every session's 90th percentile, so the policy halves committed risk from £7,000 to £3,500.
+overlap (0.611), London mid-morning (0.537) and London open (0.501). On 12 December, hourly volatility, 0.519 % of price,
+was above every session's 90th percentile, so the policy halved committed risk from £7,000 to £3,500.
 
 **Backtest.** Replaying every trading day, 2006 to January 2026 (thresholds from earlier years only),
 sessions the policy cut turned out 1.7 times as wide as usual, and those it stood aside 2.3 times. The plan put 5.1 %
@@ -76,5 +76,5 @@ public display needs its Venture plan, $149 a month.
 1. SEC, press release 2025-15, 16 January 2025, and Order 34-102207, paragraphs 2–3:
    https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf
 2. Twelve Data, Terms of Use (updated 28 November 2026) and pricing: https://twelvedata.com/terms
-3. Anthropic, Claude API pricing (read 12 December 2026): https://platform.claude.com/docs/en/about-claude/pricing
+3. Anthropic, Claude API pricing (read 12 December, re-checked 14 December 2026): https://platform.claude.com/docs/en/about-claude/pricing
 4. N. Anugrah, *XAU/USD Gold Price Historical Data (2004–2026)*, Kaggle, CC0.

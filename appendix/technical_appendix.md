@@ -186,9 +186,11 @@ rate describes the session, not zone skill.
 7. **Change control.** Only the Head of Trading Operations changes a threshold, and the Risk Manager approves. Every
    change, and every clearing of a rehearsal value, is a row in the `change_log` tab. The tool warns when a Sheet value
    differs from its last logged value; the warning changes no level.
-8. **Scheduled events.** A release listed in the `events` tab inside a session's window: High = Stand aside, Medium =
-   at most Trade reduced, Low = shown only. An event never raises a level. If the tab cannot be read, every session is
-   Stand aside.
+8. **Scheduled news on the day.** Known news releases that can move gold on the trading day (central-bank rate
+   decisions, the US jobs report and similar) are listed in the `events` tab from official calendars, each rated by
+   the Head of Trading Operations. A release inside a session's window: High = Stand aside, Medium = at most Trade
+   reduced, Low = shown only. It never raises a level. If the tab cannot be read, every session is Stand aside.
+   Unscheduled news stays with the Head of Trading Operations (rule 6).
 
 Order per session: enabled → qualifies → trading day → stale → live ATR → notes → events → budget.
 
@@ -234,7 +236,7 @@ The same eight rules with the edge cases the code handles.
    part of this check (notes can only lower a level; rehearsal cells have their own warning). If `change_log` cannot
    be read, the page says the check was not run. Limit: an edit made in both tabs passes; Google Sheets version
    history is the audit trail.
-8. **Scheduled events** (added 13 Dec 2026, user decision). The `events` tab lists scheduled releases (central-bank
+8. **Scheduled news on the day** (added 13 Dec 2026, user decision). The `events` tab lists scheduled news releases that can affect trading on the day (central-bank
    decisions, US jobs and inflation figures and similar) with a UTC date and time and an impact set by the Head of
    Trading Operations from an official calendar. An event inside a session's window (start inclusive, end exclusive)
    applies after rules 3 and 4: **High** = Stand aside; **Medium** = at most Trade reduced; **Low** = shown only. An

@@ -316,6 +316,17 @@ older than the page's (test log, error E1). Claude never receives raw rows. The 
 what it received (saved for every test question in `appendix/test_runs/`); the page lists those sources and times in
 one plain line under each answer. Both keys live only as Worker secrets.
 
+<div class="page-figure">
+
+**The tool as served, Wednesday 16 Dec 2026, 16:24 London** (market open; screenshot taken in a browser, cropped to
+the page column: `appendix/screenshots/home_full_20261216.png`). Live ATR(H1) 0.478 % above P90 cuts London open and
+London mid-morning to Trade reduced; the Bank of England decision (events tab, High) stands the overlap aside; £2,000
+committed. Taken before the 16 Dec number-cell fix, so "£1,000" wraps in the risk column.
+
+![The live page: live market, tonight's plan, scheduled events, ask box and the folded sections](screenshots/home_full_20261216_column.png)
+
+</div>
+
 ---
 
 ## A9. The brain and the key

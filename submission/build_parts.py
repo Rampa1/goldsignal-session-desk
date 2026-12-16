@@ -85,6 +85,7 @@ hr { border: 0; border-top: 1px solid #ddd; margin: 8pt 0; }
 img { max-width: 100%; }
 a { color: #1a5fb4; overflow-wrap: anywhere; }
 .policy-detail { break-before: page; }
+.page-figure { break-before: page; } .page-figure img { max-height: 232mm; display: block; margin: 0 auto; }
 """
 
 

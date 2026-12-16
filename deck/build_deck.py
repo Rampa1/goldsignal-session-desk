@@ -285,7 +285,7 @@ slides.append(slide(8, "Governance and cost", "Controls first: rules in code, ev
  questions (Sonnet 5.5 ≈ half). A real desk must also license the live feed: Twelve Data's free plan is internal-use only;
  public display needs Venture, <b>$149 a month</b>.</p></div>
 </div>
-<p class="lead"><b>The AI explains, it never decides.</b> Claude receives only the computed plan and the policy text, and the page shows exactly what it received. If it is wrong or down, the plan does not change. A change of model or prompt is logged and re-tested like a threshold change.</p>""", "Notebook §10–11; appendix A7, A9, A1, A13; SEC order 34-102207 ¶2–3 (p. 2) and press release 2025-15; Anthropic pricing page re-checked 14 Dec 2026 (unchanged); Twelve Data pricing page read 12 Dec 2026"))
+<p class="lead"><b>The AI explains, it never decides.</b> Claude receives only the computed plan and the policy text, and the page lists every source it was given, with its time. If it is wrong or down, the plan does not change. A change of model or prompt is logged and re-tested like a threshold change.</p>""", "Notebook §10–11; appendix A7, A9, A1, A13; SEC order 34-102207 ¶2–3 (p. 2) and press release 2025-15; Anthropic pricing page re-checked 14 Dec 2026 (unchanged); Twelve Data pricing page read 12 Dec 2026"))
 
 slides.append(slide(9, "Call to action", "Approve a 4-week paper pilot: a risk discipline, not a profit claim", f"""
 <ol class="cta">

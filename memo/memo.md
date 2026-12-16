@@ -68,7 +68,7 @@ public display needs its Venture plan, $149 a month.
 | A wrong number | Key figures recomputed independently; the policy is coded twice and both agree |
 | A source failing | A stale or closed feed sets every session to Stand aside |
 | A leaked key | Keys live only as Worker secrets; a $10 monthly spend limit; one command replaces a key |
-| Over-trust | You approve every plan; what-ifs are labelled REHEARSAL; the page shows exactly what Claude received |
+| Over-trust | You approve every plan; what-ifs are labelled REHEARSAL; the page lists every source Claude was given, with its time |
 | An unapproved change | The page flags any Sheet value not in the approved change log |
 
 ## Sources

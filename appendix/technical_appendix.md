@@ -312,8 +312,9 @@ Explanation: only the overlap's rate (0.611) is above 0.55; london_mid (0.537) a
 Diagram source: `appendix/assets/architecture.mmd` (Mermaid). Code computes, the brain explains. The page and the
 Worker run the same `policy.js` on the same three inputs: the Sheet, the stored summary and the live feed. Since the
 15 Dec 2026 fix, both read fresh copies of the Sheet; before it, Google once served the Worker a copy a few minutes
-older than the page's (test log, error E1). Claude never receives raw rows; the reply includes `facts_sent`, exactly
-what it received. Both keys live only as Worker secrets.
+older than the page's (test log, error E1). Claude never receives raw rows. The Worker's reply includes `facts_sent`, exactly
+what it received (saved for every test question in `appendix/test_runs/`); the page lists those sources and times in
+one plain line under each answer. Both keys live only as Worker secrets.
 
 ---
 
@@ -432,7 +433,7 @@ This section weighs what it adds against what it puts at risk, using only what t
 
 **The design choice that decides most of the answer: code computes, the model explains.** Every level, threshold and
 pound figure comes from `docs/js/policy.js`. Claude receives only those computed results and the policy text, and the
-page shows exactly what it received (`facts_sent`). If the model is wrong or unavailable, the plan does not change. On
+page lists every source it was given, with its time (the full record, `facts_sent`, is in each reply). If the model is wrong or unavailable, the plan does not change. On
 13 Dec 2026 the Worker held a bad Anthropic key for a few minutes: the Ask box failed (HTTP 401), and the plan, the live
 market and the Sheet kept working.
 

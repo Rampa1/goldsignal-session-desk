@@ -340,6 +340,16 @@ function inlineMd(text) {
   const parts = String(text).split(/(\*\*[^*]+\*\*)/g).filter((x) => x !== "");
   return parts.map((x) => (/^\*\*[^*]+\*\*$/.test(x) ? h("strong", {}, x.slice(2, -2)) : x));
 }
+// One plain line saying what the model was given, with each source's time (no code or raw data on the page).
+function givenTo(f) {
+  const parts = [];
+  if (f.plan) parts.push(`the plan computed by code ${fmtUtc(f.plan.computed_utc)}`);
+  if (f.live) parts.push(f.live.status === "ok" || f.live.status === "break" ? `Twelve Data ATR(H1) ${f.live.atr_h1_pct?.toFixed(3)} % (bar closing ${fmtUtc(f.live.newest_closed_bar_close_utc)})` : `Twelve Data feed status "${f.live.status}"`);
+  if (f.sheet) parts.push(`the sessions tab read ${fmtUtc(f.sheet.read_utc)}`);
+  if (f.events && f.events.read_utc) parts.push(`the events tab read ${fmtUtc(f.events.read_utc)}`);
+  if (f.summary) parts.push(`summary v${f.summary.summary_version} (${f.summary.policy_history} history)`);
+  return `Given to the model: ${parts.join(", ")} and the policy text. No raw price rows.`;
+}
 function renderAnswer(md) {
   const box = h("div", { class: "ans" });
   const blocks = String(md || "").replace(/\r/g, "").split(/\n\s*\n/);
@@ -390,7 +400,7 @@ async function ask(ev) {
       h("p", { class: "src" }, `${j.model} · ${fmtUtc(j.facts_sent.asked_utc)} · ${u.input_tokens ?? 0} in / ${u.output_tokens ?? 0} out tokens`,
         u.cache_read_input_tokens ? ` (${u.cache_read_input_tokens} cached)` : "", ` · est. $${j.cost_usd_estimate.toFixed(4)}`,
         j.facts_sent.rehearsal ? " · REHEARSAL" : "", j.truncated ? " · answer cut at the token limit" : ""),
-      h("details", {}, h("summary", {}, "Exactly what the model was given (computed results, no raw rows)"), h("pre", {}, JSON.stringify(j.facts_sent, null, 2))),
+      h("p", { class: "src" }, givenTo(j.facts_sent)),
     );
   } catch (e) {
     out.append(h("p", { class: "banner bad" }, `No answer: ${e.message}`));

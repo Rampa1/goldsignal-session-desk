@@ -377,7 +377,7 @@ decision that follows, without anyone seeing it happen.
 
 **What it suggests for this desk.** This tool is the same kind of system at small scale: code turns history and live
 prices into a nightly plan, and a few settings decide it (`min_hit_rate`, `spread_usd`, `risk_full_gbp`, P90/P97, the
-news ratings). Raising `min_hit_rate` from 0.50 to 0.55 cuts the calm-day plan from £7,000 to £3,000 (change test,
+news event ratings). Raising `min_hit_rate` from 0.50 to 0.55 cuts the calm-day plan from £7,000 to £3,000 (change test,
 A7). Expect the risk to sit in the settings rather than the model: the danger is a quiet edit, not a bad forecast.
 
 **What is different here.** The desk is fictional, trades on paper and has a handful of settings, not fourteen live

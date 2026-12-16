@@ -18,3 +18,6 @@ worker/.wrangler/
 
 # Brief, proposal and tutor feedback stay local (not published)
 reference/
+
+# Submission output (holds the cover page with personal details): never committed
+submission/out/

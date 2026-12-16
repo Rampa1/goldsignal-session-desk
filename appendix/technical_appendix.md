@@ -321,7 +321,7 @@ what it received. Both keys live only as Worker secrets.
 
 | Item | Value |
 |---|---|
-| Provider | Anthropic, Claude API (pay-as-you-go, standard speed) |
+| Provider | Anthropic, Claude API (pay-as-you-go, standard speed; prepaid credit with auto-reload **off**, confirmed by the user 16 Dec 2026; $10 monthly spend limit on the workspace) |
 | Model | **Claude Opus 5.5** (`claude-opus-5-5`), effort `medium`, `max_tokens` 8,000; server-side fallback (`"default"`) if a request is declined; the system prompt (policy + answer rules) is cached |
 | Price (checked 12 Dec 2026 and re-checked 14 Dec 2026, the test day: unchanged; platform.claude.com/docs/en/about-claude/pricing) | $4 / M input tokens, $20 / M output, $5 / M cache write (5 min), $0.20 / M cache read |
 | Per answer (measured) | Test day, 13 answers (14-15 Dec 2026): about 13,300-13,600 in / 490-1,410 out tokens each, **about $0.083** on average ($0.072-$0.097), $1.085 in total (A10). Earlier: $0.053 on 12 Dec, before the summary, events and change check were added to the facts |

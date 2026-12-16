@@ -34,7 +34,7 @@ with the Risk Manager's approval. After a model or prompt change, rerun the test
 
 **6. Replace a key.** Keys live only as Cloudflare Worker secrets. In an ordinary PowerShell window, from `worker\`:
 `npx wrangler secret put ANTHROPIC_API_KEY` (create the new key in the Console workspace `goldsignal-session-desk`,
-which has a $10 monthly spend limit) or `npx wrangler secret put TWELVEDATA_API_KEY`. Then revoke the old key and ask
+which has a $10 monthly spend limit; auto-reload is off, so top up the prepaid credit by hand) or `npx wrangler secret put TWELVEDATA_API_KEY`. Then revoke the old key and ask
 one question to confirm. Never put a key in the repository, the Sheet or the page.
 
 **7. Stop and escalate to the Risk Manager when:**

@@ -13,7 +13,7 @@ the final decision.
 
 Contents: A1 source records · A2 Sheet data dictionary · A3 insight register · A4 metric card · A5 Decision Policy ·
 A6 preparation steps · A7 checks and the change test · A8 how it fits together · A9 the brain and the key ·
-A10 test log · A11 case study · A12 AI-use log · A13 tutor feedback trace · A14 implications of the emerging technology. Handover note (one page): `appendix/handover_note.md`; day-to-day detail: `appendix/operations_guide.md`.
+A10 test log · A11 case study · A12 AI-use log · A13 implications of the emerging technology. Handover note (one page): `appendix/handover_note.md`; day-to-day detail: `appendix/operations_guide.md`.
 
 ---
 
@@ -422,11 +422,9 @@ access the SEC criticised, acceptable only because the desk is fictional and tra
 | 18 | Made the inputs-table ATR badge show the rehearsal value the plan used (E4, 15 Dec, user decision) | Live page tested in headless Edge with no override, a number override (0.70, above P97) and `stale`, at desktop and 390 px phone width | **Corrected:** the test found the long badge overflowed on a phone; made it wrap and retested; logged in `change_log` |
 | 19 | Checked the project against the brief (16 Dec) and drafted the one-page policy, the 600-word case study, the one-page handover note and the missing question/check lines in the insight register | Word counts; SEC quotes kept word for word; every added fact traced to the notebook or earlier records; each rewrite shown to the user | **Qualified:** the user reviewed each one and changed wording (rule 8 "scheduled news on the day", the case study's "losses repaid" and "news event ratings") |
 
-## A13. Tutor feedback trace
+---
 
-Comment-by-comment record, with the £10,000 split table at full and reduced size: `appendix/feedback_trace.md`.
-
-## A14. Implications of the emerging technology
+## A13. Implications of the emerging technology
 
 The emerging technology here is a large language model (Claude Opus 5.5) placed inside a trading-desk control process.
 This section weighs what it adds against what it puts at risk, using only what this project observed.

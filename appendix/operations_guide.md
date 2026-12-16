@@ -103,7 +103,7 @@ is done.
   `wrangler secret put` command in an ordinary PowerShell window, so that wrangler can prompt for it.
 - **Changing the model or the system prompt** (`MODEL` in `worker/src/index.js`, or `worker/src/prompt.js`) is a
   change like a threshold change: log it in `change_log`, with the Risk Manager's approval, and rerun the 8 questions in
-  `appendix/test_log.md` before relying on the new answers (appendix A14).
+  `appendix/test_log.md` before relying on the new answers (appendix A13).
 
 ## 6. Where everything lives
 

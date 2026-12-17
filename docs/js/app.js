@@ -298,7 +298,7 @@ function signOff() {
   const blank = (label) => h("span", { class: "so-field" }, h("span", { class: "so-label" }, label), h("span", { class: "so-line" }, ""));
   return h("div", { class: "signoff", "aria-label": "Sign-off line, to be completed by hand" },
     h("div", { class: "so-row" }, blank("Approved by:"), blank("Decision (approve / refuse):"), blank("Time (London):")),
-    h("p", { class: "note" }, "Completed by hand by the Head of Trading Operations. This page does not record or check approvals."));
+    h("p", { class: "note" }, "Completed by hand by the Head of Trading Operations."));
 }
 
 // ---------- folded sections: a one-line summary in each heading, so nothing is hidden without a hint ----------

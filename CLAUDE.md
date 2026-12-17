@@ -229,3 +229,5 @@ Next: **Day 4 (Mon 14 evening)**: test log of 8 questions (brief), rehearsal run
 
 - The Anthropic API price for `claude-opus-5-5`: check it on the day of testing and record it with the date.
 - The brief's sixth part = **Reflection, 300–500 words, in the student's own words** (user, 13 Dec): aims and findings; one named check/choice/dead end and what it taught; how AI was directed and checked, with an example; one concrete change for next time. Personal: Claude does NOT draft it and does NOT save anything about it in the repo (user, 13 Dec); guidance given in chat only. Due with the rest on Thu 17.
+
+**SUBMITTED (Thu 17 Dec 2026, user confirmed).** Project complete.

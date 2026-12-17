@@ -1,3 +1,4 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 38, "rankSpacing": 70}, "themeVariables": {"fontSize": "15px", "lineColor": "#6b7280", "edgeLabelBackground": "#ffffff"}}}%%
 flowchart LR
   HTO([Head of Trading Operations]) -->|opens, asks| PAGE[github.io page<br/>docs/ · policy.js]
   PAGE -->|reads at each question| SHEET[(Google Sheet<br/>sessions · events · change_log<br/>published CSV)]
@@ -10,3 +11,21 @@ flowchart LR
   W -->|computed plan + policy only| AI[Claude Opus 5.5<br/>Anthropic API<br/>key: ANTHROPIC_API_KEY]
   AI -->|explanation| W --> PAGE
   PAGE -->|plan, sources, times<br/>'a person makes the final decision'| HTO
+
+
+  classDef person fill:#fde7b0,stroke:#b58500,stroke-width:2px,color:#3d2c00,font-weight:bold
+  classDef code fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0b2a6b
+  classDef owned fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#0f3d22
+  classDef feed fill:#ffedd5,stroke:#c2410c,stroke-width:2px,color:#5a1f04
+  classDef ai fill:#ede9fe,stroke:#6d28d9,stroke-width:2px,color:#2e1065
+  classDef nb fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#1e293b
+  class HTO person
+  class PAGE,W code
+  class SHEET,SUM owned
+  class NB nb
+  class TD feed
+  class AI ai
+
+  linkStyle 0,11 stroke:#b58500,stroke-width:2.5px
+  linkStyle 8,9 stroke:#6d28d9,stroke-width:2.5px
+  linkStyle 5 stroke:#c2410c,stroke-width:2px

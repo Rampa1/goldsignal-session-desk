@@ -80,6 +80,8 @@ pre { font-size: 8pt; background: #f3f1ea; padding: 6pt; white-space: pre-wrap; 
 table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.2pt; line-height: 1.3; }
 th, td { border: 1px solid #d5d0c2; padding: 3pt 4pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
 th { background: #f6f1e2; }
+.legend { font-size: 8.4pt; line-height: 1.7; margin: 2pt 0 8pt; }
+.sw { display: inline-block; width: 11pt; height: 8pt; border: 1.5px solid; border-radius: 2px; vertical-align: -1pt; margin: 0 3pt 0 8pt; }
 tr { break-inside: avoid; }
 hr { border: 0; border-top: 1px solid #ddd; margin: 8pt 0; }
 img { max-width: 100%; }

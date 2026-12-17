@@ -309,6 +309,8 @@ Explanation: only the overlap's rate (0.611) is above 0.55; london_mid (0.537) a
 
 ![Who asks, the page, the Sheet, each source, the stored summary, the brain and the keys](assets/architecture.png)
 
+<p class="legend"><b>Colour key:</b> <span class="sw" style="background:#fde7b0;border-color:#b58500"></span>person <span class="sw" style="background:#dbeafe;border-color:#1d4ed8"></span>desk code (page and Worker) <span class="sw" style="background:#dcfce7;border-color:#15803d"></span>data the desk owns <span class="sw" style="background:#ffedd5;border-color:#c2410c"></span>outside data feed <span class="sw" style="background:#ede9fe;border-color:#6d28d9"></span>AI model <span class="sw" style="background:#f1f5f9;border-color:#475569"></span>notebook (run once). Gold arrows: the person's question and answer; purple arrows: what goes to and comes back from the AI.</p>
+
 Diagram source: `appendix/assets/architecture.mmd` (Mermaid). Code computes, the brain explains. The page and the
 Worker run the same `policy.js` on the same three inputs: the Sheet, the stored summary and the live feed. Since the
 15 Dec 2026 fix, both read fresh copies of the Sheet; before it, Google once served the Worker a copy a few minutes

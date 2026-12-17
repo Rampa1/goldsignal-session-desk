@@ -127,6 +127,19 @@ def main():
     if "include:" in "".join(pages):
         sys.exit("an include marker was not resolved")
 
+    # 0: glossary of abbreviations (one page, placed after the cover)
+    html = md_to_html((APP / "glossary.md").read_text(encoding="utf-8"), "Glossary of abbreviations",
+                      "@page { margin: 12mm 14mm; } body { font-size: 8.6pt; line-height: 1.3; } td, th { padding: 1.6pt 5pt; }")
+    tmp = APP / "_glossary_print.html"
+    tmp.write_text(html, encoding="utf-8")
+    out = PARTS / "0_glossary.pdf"
+    try:
+        print_pdf(tmp, out)
+    finally:
+        tmp.unlink(missing_ok=True)
+    n = len(PdfReader(str(out)).pages)
+    print(f"glossary: {n} page(s) -> one page: {n == 1}")
+
     # 4: handover note (must be one page)
     html = md_to_html((APP / "handover_note.md").read_text(encoding="utf-8"), "Handover note",
                       "@page { margin: 12mm 14mm; } body { font-size: 9.2pt; line-height: 1.36; }")

@@ -6,7 +6,7 @@ It asks for your name, your student number and the path to your reflection PDF. 
 cover page and to add the reflection. Nothing you type is saved, logged or written into the repository: the cover is
 made in a temporary folder that is deleted at the end, and the finished PDF goes to submission\\out\\ (git-ignored).
 
-Order (from the brief): cover -> deck -> technical appendix -> memo -> handover note -> reflection.
+Order (from the brief, with a glossary page after the cover): cover -> glossary -> deck -> technical appendix -> memo -> handover note -> reflection.
 Run submission\\build_parts.py first if submission\\parts\\ is missing or out of date.
 """
 import html
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "submission" / "parts"
 OUT = ROOT / "submission" / "out" / "GoldSignal_Session_Desk_submission.pdf"
 COVER_JSON = ROOT / "reference" / "cover_details.json"  # links only, no personal data
-PART_FILES = [("Presentation deck", "1_deck.pdf"), ("Technical appendix", "2_technical_appendix.pdf"),
+PART_FILES = [("Glossary of abbreviations", "0_glossary.pdf"), ("Presentation deck", "1_deck.pdf"), ("Technical appendix", "2_technical_appendix.pdf"),
               ("Memo", "3_memo.pdf"), ("Handover note", "4_handover_note.pdf")]
 
 

@@ -142,6 +142,14 @@ caption { caption-side: top; padding-bottom: 0.5rem; }
 tr.disabled td { color: var(--muted); }
 .note { font-size: 0.84rem; color: var(--muted); margin: 0.7rem 0 0; }
 
+/* ---------- sign-off line (filled in by hand; the page records nothing) ---------- */
+.signoff { margin-top: 0.9rem; padding: 0.8rem 0.95rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.so-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
+.so-field { display: flex; align-items: flex-end; gap: 0.5rem; flex: 1 1 14rem; min-width: 0; }
+.so-label { font-size: 0.84rem; font-weight: 650; color: var(--ink); white-space: nowrap; }
+.so-line { flex: 1; min-width: 5rem; border-bottom: 1px solid var(--muted); height: 1.1rem; }
+.signoff .note { margin-top: 0.6rem; }
+
 /* ---------- ask ---------- */
 textarea {
   width: 100%; font: inherit; padding: 0.75rem 0.85rem; border-radius: 12px; border: 1px solid var(--line-strong);

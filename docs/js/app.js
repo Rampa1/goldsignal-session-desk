@@ -289,6 +289,16 @@ function renderPlan(id, P, showStatus) {
   t.append(tb);
   labelCells(t, ["", "Level", "Risk", ...(showStatus ? ["Status"] : []), "Why"]);
   el.append(h("div", { class: "table-wrap" }, t), h("p", { class: "note" }, P.approval));
+  if (id === "plan-next") el.append(signOff());
+}
+
+// Sign-off line for tonight's plan: a form for a person to fill in by hand (on paper or a printout).
+// The page records nothing: the approval itself is not captured or checked.
+function signOff() {
+  const blank = (label) => h("span", { class: "so-field" }, h("span", { class: "so-label" }, label), h("span", { class: "so-line" }, ""));
+  return h("div", { class: "signoff", "aria-label": "Sign-off line, to be completed by hand" },
+    h("div", { class: "so-row" }, blank("Approved by:"), blank("Decision (approve / refuse):"), blank("Time (London):")),
+    h("p", { class: "note" }, "Completed by hand by the Head of Trading Operations. This page does not record or check approvals."));
 }
 
 // ---------- folded sections: a one-line summary in each heading, so nothing is hidden without a hint ----------
